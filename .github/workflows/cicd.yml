@@ -3,7 +3,11 @@ name: CI/CD
 on:
   push:
     branches: ["main"]
+    paths-ignore:
+      - "graphify-out/**"
   pull_request:
+    paths-ignore:
+      - "graphify-out/**"
   workflow_dispatch:
 
 env:

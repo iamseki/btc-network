@@ -16,11 +16,12 @@ This setup keeps the deploy path automated while leaving any future API DNS cuto
 
 ## CI/CD Flow
 
-The production workflow is [ci.yml](/home/chseki/projects/personal/btc-network/.github/workflows/ci.yml).
+The production workflow is [cicd.yml](/home/chseki/projects/personal/btc-network/.github/workflows/cicd.yml).
 
 It:
 
 - runs the normal build/test and dependency-security jobs
+- ignores pushes and pull requests that only change `graphify-out/**`
 - runs `deploy-web` only after those jobs succeed
 - deploys only on pushes to `main`
 - deploys only when the push changes files under `apps/web/**`
