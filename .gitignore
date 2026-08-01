@@ -15,6 +15,7 @@ apps/desktop/src-tauri/target
 # settings.json (no .local.) is safe to commit for shared project config.
 .claude/settings.local.json
 
+graphify-out/cost.json
 
 *.dat
 
