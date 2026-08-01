@@ -1,0 +1,22 @@
+{
+  "runs": [
+    {
+      "date": "2026-08-01T14:36:18.847017+00:00",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "files": 389,
+      "token_accounting_note": "Graphify semantic chunks were produced by Codex worker agents, but worker token usage was not available in saved chunk JSON. These zeros mean usage was not captured by graphify, not that the run used no model tokens.",
+      "run_note": "RUN_NOTES.md#first-run-2026-08-01"
+    }
+  ],
+  "total_input_tokens": 0,
+  "total_output_tokens": 0,
+  "token_accounting_note": "Totals include only token counts recorded by graphify extraction artifacts. The first run used Codex workers whose usage was not captured.",
+  "notes": [
+    {
+      "date": "2026-08-01T14:36:18.847017+00:00",
+      "kind": "manual_accounting_note",
+      "path": "RUN_NOTES.md#first-run-2026-08-01"
+    }
+  ]
+}

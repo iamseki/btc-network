@@ -1833,5 +1833,125 @@
     "mtime": 1773789199.3610623,
     "ast_hash": "dc8109149a754b06bdeb112b2eecf5c7",
     "semantic_hash": "dc8109149a754b06bdeb112b2eecf5c7"
+  },
+  ".githooks/post-checkout": {
+    "mtime": 1785596578.2094824,
+    "ast_hash": "6b73ef268bdf84c358402505e14fc9a0",
+    "semantic_hash": ""
+  },
+  ".githooks/post-commit": {
+    "mtime": 1785596578.2094824,
+    "ast_hash": "2f462e5489f67b6bcb3840108d920364",
+    "semantic_hash": ""
+  },
+  "docs/design_docs/BNDD-0012/implementation-plan.md": {
+    "mtime": 1779668158.6029024,
+    "ast_hash": "bb2025c46883d51b362121a075dab09e",
+    "semantic_hash": ""
+  },
+  "docs/design_docs/BNDD-0013/BNDD-0013.md": {
+    "mtime": 1777816490.3098283,
+    "ast_hash": "ec4275aeda409c7576aa8b7242a43c26",
+    "semantic_hash": ""
+  },
+  "docs/design_docs/BNDD-0013/implementation-plan.md": {
+    "mtime": 1779668158.6029024,
+    "ast_hash": "123917082e4616f4c69b7447d2f939e2",
+    "semantic_hash": ""
+  },
+  "docs/design_docs/BNDD-0014/BNDD-0014.md": {
+    "mtime": 1778023314.180497,
+    "ast_hash": "3a24f5c1275bd4a8cf1c5744b30f66f4",
+    "semantic_hash": ""
+  },
+  "docs/design_docs/BNDD-0015/BNDD-0015.md": {
+    "mtime": 1778023512.9625351,
+    "ast_hash": "0ef76eea50d322a7cc3219031d7ae4af",
+    "semantic_hash": ""
+  },
+  "docs/design_docs/BNDD-0015/implementation-plan.md": {
+    "mtime": 1779668158.6029024,
+    "ast_hash": "00aec4dc13f1f11424150df29d41846f",
+    "semantic_hash": ""
+  },
+  "docs/design_docs/BNDD-0016/BNDD-0016.md": {
+    "mtime": 1779668158.6039095,
+    "ast_hash": "b20be75c68d0f03de65604379fce7e5c",
+    "semantic_hash": ""
+  },
+  "docs/design_docs/BNDD-0016/implementation-plan.md": {
+    "mtime": 1779668158.6039095,
+    "ast_hash": "692cdfe01504a6cfa8a70f4d488d1794",
+    "semantic_hash": ""
+  },
+  "docs/design_docs/README.md": {
+    "mtime": 1779668158.6039095,
+    "ast_hash": "0e06c8999adcdd48421093a5f0851cb3",
+    "semantic_hash": ""
+  },
+  "docs/fundamentals.md": {
+    "mtime": 1777717435.6192794,
+    "ast_hash": "1e6166a35efcd7482637bac1ed13de15",
+    "semantic_hash": ""
+  },
+  "docs/observability.md": {
+    "mtime": 1774201329.427409,
+    "ast_hash": "8523fa4a4d43148214d2666daeab47cb",
+    "semantic_hash": ""
+  },
+  "docs/troubleshooting/README.md": {
+    "mtime": 1775684457.0123966,
+    "ast_hash": "b82b9359db8af372132bf6654c0fe366",
+    "semantic_hash": ""
+  },
+  "docs/troubleshooting/crawler-checkpoint-storage-postgres.md": {
+    "mtime": 1776042230.455458,
+    "ast_hash": "356a5b65c46bd10a7a65425cd7574da1",
+    "semantic_hash": ""
+  },
+  "docs/troubleshooting/crawler-checkpoint-storage.md": {
+    "mtime": 1776033813.3333535,
+    "ast_hash": "aa112c508cab312b78c78900323762db",
+    "semantic_hash": ""
+  },
+  "docs/troubleshooting/template.md": {
+    "mtime": 1775312988.4942818,
+    "ast_hash": "859fbddcbe49b762c5cccbcddf5944d9",
+    "semantic_hash": ""
+  },
+  "infra/README.md": {
+    "mtime": 1777125073.0045164,
+    "ast_hash": "74c87909108c1e293b3142d141280870",
+    "semantic_hash": ""
+  },
+  "infra/deployments/README.md": {
+    "mtime": 1777125059.2694898,
+    "ast_hash": "5cc310a2c742eaef13b298020906eda5",
+    "semantic_hash": ""
+  },
+  "infra/deployments/api/README.md": {
+    "mtime": 1777125059.2704897,
+    "ast_hash": "52880e0ee50ba3fa45f907cb8988315d",
+    "semantic_hash": ""
+  },
+  "infra/deployments/postgres/README.md": {
+    "mtime": 1777125059.2704897,
+    "ast_hash": "f75a93cbcc7df23551518a3ab469b6a2",
+    "semantic_hash": ""
+  },
+  "infra/linux/README.md": {
+    "mtime": 1777125545.7404544,
+    "ast_hash": "68331bf6ea7c6fcde15960ad00ae0f4e",
+    "semantic_hash": ""
+  },
+  "infra/linux/cloud-init/api.yaml": {
+    "mtime": 1777125467.7231224,
+    "ast_hash": "2c5bd5cbf5089b09cbb32ff66ac95b15",
+    "semantic_hash": ""
+  },
+  "infra/linux/cloud-init/base.yaml": {
+    "mtime": 1777125467.7231224,
+    "ast_hash": "a344b52308ea1e11b37875512ebccb24",
+    "semantic_hash": ""
   }
 }
