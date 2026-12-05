@@ -12,7 +12,9 @@ import { createPortal } from "react-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { TextInput } from "@/components/ui/text-input";
+import { DataProvenance } from "@/components/visualization/data-provenance";
 import {
   identityConcentrationArticle,
   type RiskArticleBlock,
@@ -28,6 +30,8 @@ import type {
 } from "@/lib/api/types";
 import { isDemoModeEnabled } from "@/lib/runtime-config";
 import { RiskArticleWidget } from "./risk-article-widgets";
+
+import "./risk-page.css";
 
 type RiskPageProps = {
   client: BtcAppClient;
@@ -206,10 +210,14 @@ export function RiskPage({
     networkOutcomes.length > 0;
   const topicFilterControl = (
     <div className="relative min-w-0 flex-1 sm:w-72 sm:flex-none">
-      <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+      {selectedTopic ? (
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+      ) : (
+        <PixelIcon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-platinum" />
+      )}
       <TextInput
         aria-label="Filter risk topics"
-        className="h-9 rounded-[8px] pl-9 pr-3 text-xs"
+        className={selectedTopic ? "h-9 rounded-[8px] pl-9 pr-3 text-xs" : "h-11 rounded-lg pl-12 pr-3 text-sm"}
         placeholder="Filter topics"
         value={topicFilter}
         onChange={(event) => setTopicFilter(event.target.value)}
@@ -218,9 +226,29 @@ export function RiskPage({
   );
 
   return (
-    <Card>
+    <Card className={selectedTopic ? undefined : "observatory-theme risk-library min-w-0"} data-page={selectedTopic ? "risk-article" : "risk-library"}>
       <CardContent className="space-y-5 p-3 sm:space-y-7 sm:p-6">
-        {showHeader ? (
+        {!selectedTopic ? (
+          <div className="space-y-4 border-b border-border pb-5">
+            <h1 className="sr-only">Risk</h1>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 space-y-2">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <h2 className="font-display text-sm leading-7 text-primary">Risk Library</h2>
+                  <DataProvenance kind={demoMode ? "demo" : "observed"} />
+                </div>
+                <p className="text-sm leading-6 text-muted-foreground">Explore crawler-visible signals and the evidence behind them.</p>
+                <p className="font-mono text-[10px] text-muted-foreground">
+                  {riskTopics.length} evidence topics · {riskTopics.filter((topic) => topic.isInteractive).length} draft available
+                </p>
+              </div>
+              <Button type="button" variant="ghost" size="icon" aria-label="Refresh risk metrics" title="Refresh risk metrics" onClick={() => void refreshRisk()} disabled={isLoading}>
+                <PixelIcon name="refresh" className="text-platinum" />
+              </Button>
+            </div>
+            {hasControlledTopicFilter ? null : topicFilterControl}
+          </div>
+        ) : showHeader ? (
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/80 pb-4 sm:items-center sm:pb-5">
             <div className="min-w-0">
               <h1 className="sr-only">Risk</h1>
@@ -309,9 +337,9 @@ export function RiskPage({
             {selectedTopic ? (
               <RiskTopicDetailView topic={selectedTopic} onBack={() => setSelectedTopicId(null)} />
             ) : (
-              <section className="space-y-3">
+              <section className="min-w-0 space-y-3" aria-label="Risk topics">
                 {filteredRiskTopics.length > 0 ? (
-                  <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
+                  <div className="risk-topics-grid">
                     {filteredRiskTopics.map((topic) => (
                       <RiskTopicCard
                         key={topic.id}
@@ -585,53 +613,43 @@ function RiskTopicCard({
   topic: RiskTopic;
   onSelect?: () => void;
 }) {
-  const baseClassName =
-    "group flex min-h-[12rem] flex-col rounded-[10px] border p-3 text-left shadow-[0_12px_22px_rgba(0,0,0,0.12)] transition-colors sm:p-4";
+  const baseClassName = "risk-topic group relative flex min-h-11 min-w-0 flex-col text-left";
   const interactiveClassName =
-    "cursor-pointer border-border/80 bg-background/70 hover:border-primary/45 hover:bg-background/86 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-  const unavailableClassName =
-    "cursor-not-allowed border-border/55 bg-muted/20 opacity-70";
+    "cursor-pointer rounded-lg transition-colors hover:bg-muted/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
   const body = (
     <>
-      <span className="flex items-start justify-between gap-3">
-        <span className="min-w-0 text-base font-semibold leading-6 text-foreground">{topic.title}</span>
+      <span className="mb-3 flex items-center justify-between gap-3">
+        <span className={`font-mono text-[9px] uppercase tracking-[0.12em] ${topic.isInteractive ? "text-primary" : "text-muted-foreground"}`}>{topic.category}</span>
         <Badge variant={topic.isInteractive ? "default" : "muted"}>
           {topic.isInteractive ? "Draft article" : "Coming soon"}
         </Badge>
       </span>
-      <span className="mt-3 min-w-0">
-        <span
-          className={
-            topic.isInteractive
-              ? "block font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-primary"
-              : "block font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground"
-          }
-        >
-          {topic.category}
+      <span className="flex min-w-0 items-start gap-3">
+        {topic.isInteractive ? <PixelIcon name="shield" className="shrink-0 text-primary" /> : null}
+        <span className="min-w-0 font-display text-[10px] leading-6 text-platinum">{topic.title}</span>
+      </span>
+      {topic.isInteractive ? (
+        <span className="mt-4 block text-sm leading-6 text-muted-foreground">
+          {topic.summary}
         </span>
-        {topic.isInteractive ? (
-          <span className="mt-2 block text-sm leading-6 text-muted-foreground">
-            {topic.summary}
-          </span>
-        ) : null}
-      </span>
-      <span className="mt-auto flex items-center justify-between gap-3 pt-4">
-        <span className="text-xs text-muted-foreground">{topic.highlight}</span>
-        {topic.isInteractive ? (
-          <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
+      ) : null}
+      {topic.isInteractive ? (
+        <span className="mt-auto flex items-center justify-between gap-3 pt-6">
+          <span className="text-xs text-muted-foreground">{topic.highlight}</span>
+          <span className="inline-flex items-center gap-2 font-display text-[9px] text-primary">
             Open
-            <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            <PixelIcon name="chevronRight" className="size-4" />
           </span>
-        ) : null}
-      </span>
+        </span>
+      ) : null}
     </>
   );
 
   if (!topic.isInteractive) {
     return (
-      <div className={`${baseClassName} ${unavailableClassName}`} aria-label={`${topic.title} is not available yet`}>
+      <article className={baseClassName} data-available="false" aria-label={`${topic.title} is not available yet`}>
         {body}
-      </div>
+      </article>
     );
   }
 
@@ -639,6 +657,7 @@ function RiskTopicCard({
     <button
       type="button"
       className={`${baseClassName} ${interactiveClassName}`}
+      data-available="true"
       onClick={onSelect}
       aria-label={`Open ${topic.title}`}
     >
@@ -1102,10 +1121,12 @@ function StatusPanel({
 }) {
   return (
     <div
+      role={tone === "error" ? "alert" : "status"}
+      data-tone={tone}
       className={
         tone === "error"
-          ? "rounded-[8px] border border-red-500/30 bg-red-500/8 px-4 py-3 text-sm text-red-200"
-          : "rounded-[8px] border border-border/80 bg-background/80 px-4 py-3 text-sm text-muted-foreground"
+          ? "risk-notice rounded-[8px] border border-red-500/30 bg-red-500/8 px-4 py-3 text-sm text-red-200"
+          : "risk-notice rounded-[8px] border border-border/80 bg-background/80 px-4 py-3 text-sm text-muted-foreground"
       }
     >
       {message}

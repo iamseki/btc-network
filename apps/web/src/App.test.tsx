@@ -366,7 +366,7 @@ describe("App sidebar shell", () => {
 
     expect(screen.getByRole("heading", { name: "Risk" })).toBeTruthy();
     expect(screen.getByTestId("page-subview-label").textContent).toBe("Risk Library");
-    expect(await screen.findByText("Risk Library")).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Risk Library" })).toBeTruthy();
     const topicFilter = screen.getByRole("textbox", { name: "Filter risk topics" });
     expect(screen.getAllByRole("textbox", { name: "Filter risk topics" })).toHaveLength(1);
     expect(screen.getByText("Identity Concentration Signals")).toBeTruthy();

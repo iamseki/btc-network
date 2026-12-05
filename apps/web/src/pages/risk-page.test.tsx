@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { BtcAppClient } from "@/lib/api/client";
@@ -9,6 +9,7 @@ import { RiskPage } from "./risk-page";
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllEnvs();
 });
 
 function makeClient(overrides: Partial<BtcAppClient> = {}): BtcAppClient {
@@ -99,8 +100,8 @@ describe("RiskPage", () => {
     expect(identityCard.className).toContain("cursor-pointer");
     expect(screen.getByText("Identity Concentration Signals")).toBeTruthy();
     expect(screen.getByText("Sybil-oriented evidence")).toBeTruthy();
-    expect(screen.getByText("Evidence topics")).toBeTruthy();
-    expect(screen.getByText("No verdict claims")).toBeTruthy();
+    expect(screen.getByText("4 evidence topics · 1 draft available")).toBeTruthy();
+    expect(screen.queryByText("No verdict claims")).toBeNull();
     expect(screen.getByText("Draft article")).toBeTruthy();
     expect(screen.getByText("Decentralization Review")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Open Decentralization Review" })).toBeNull();
@@ -192,6 +193,35 @@ describe("RiskPage", () => {
       />,
     );
 
-    expect(await screen.findByText("Risk metrics failed to load: api unavailable")).toBeTruthy();
+    expect((await screen.findByRole("alert")).textContent).toBe("Risk metrics failed to load: api unavailable");
+  });
+
+  it("labels demo provenance and keeps the filter when bounded reads refresh", async () => {
+    vi.stubEnv("VITE_DEMO_MODE", "true");
+    const client = makeClient();
+    render(<RiskPage client={client} />);
+    await screen.findByRole("button", { name: "Open Identity Concentration Signals" });
+    expect(screen.getByText("Demo replay")).toBeTruthy();
+    const filter = screen.getByRole("textbox", { name: "Filter risk topics" });
+    fireEvent.change(filter, { target: { value: "confidence" } });
+    fireEvent.click(screen.getByRole("button", { name: "Refresh risk metrics" }));
+    expect(await screen.findByText("Observation Confidence")).toBeTruthy();
+    expect((filter as HTMLInputElement).value).toBe("confidence");
+    expect(screen.queryByRole("button", { name: "Open Identity Concentration Signals" })).toBeNull();
+    await waitFor(() => expect(client.listCrawlRuns).toHaveBeenCalledTimes(2));
+    expect(client.listCrawlRuns).toHaveBeenLastCalledWith(1);
+    expect(client.listLastRunAsns).toHaveBeenLastCalledWith(10);
+    expect(client.listLastRunNetworkTypes).toHaveBeenLastCalledWith(10);
+  });
+
+  it("exposes loading and empty states without actionable topic placeholders", async () => {
+    render(<RiskPage client={makeClient({
+      listCrawlRuns: vi.fn().mockResolvedValue([]),
+      listLastRunAsns: vi.fn().mockResolvedValue([]),
+      listLastRunNetworkTypes: vi.fn().mockResolvedValue([]),
+    })} />);
+    expect(screen.getByRole("status").textContent).toBe("Loading risk signals and topic cards.");
+    expect((await screen.findByText(/No risk inputs are available yet/)).getAttribute("role")).toBe("status");
+    expect(screen.queryByRole("button", { name: "Open Identity Concentration Signals" })).toBeNull();
   });
 });

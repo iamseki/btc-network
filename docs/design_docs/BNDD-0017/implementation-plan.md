@@ -1,6 +1,6 @@
 # BNDD-0017 execution plan
 
-This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 the owner authorized phase 1: “ok so lets start phase 01 and let me know when I have to give feedback”. UI-01 through UI-04 have since received explicit approval. The owner authorized UI-05, which is now ready for feedback. The gold-shine interaction review (UI-16) remains deferred to the end. Authorization to implement does not approve the resulting visual design or later interfaces.
+This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 the owner authorized phase 1: “ok so lets start phase 01 and let me know when I have to give feedback”. UI-01 through UI-05 have since received explicit approval. UI-06 (Risk library) is now ready for feedback; stop before the article/detail interface, UI-07. The gold-shine interaction review (UI-16) remains deferred to the end. Authorization to implement does not approve the resulting visual design or later interfaces.
 
 **Human feedback is required for every interface change.** Work on one review unit at a time, incorporate the owner's feedback, and wait for explicit approval of that unit before implementing the next page or shared interface. Acceptance of the overall plan is not blanket approval of subsequent designs.
 
@@ -25,7 +25,7 @@ This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 t
 | --- | --- | --- | --- | --- |
 | 0. Design and execution review | accepted | 2026-12-05 | feat/BNDD-0017-design-system | Owner gave phase 1 go-ahead after documentation and feedback workflow |
 | 1. Design system and representative page | complete | 2026-12-05 | [PR #42](https://github.com/iamseki/btc-network/pull/42) | UI-01 approved and merged into main |
-| 2. Remaining pages and shell | in_progress | 2026-12-05 | local main, based on `b48154f` ([PR #46](https://github.com/iamseki/btc-network/pull/46)) | UI-05 round 7 minimal active marker ready for feedback; local commits only, UI-06 pending |
+| 2. Remaining pages and shell | in_progress | 2026-12-05 | local main, after UI-05 `18ef50a` | UI-06 Risk library ready for feedback; local commits only, UI-07 pending |
 | 3. R3F comparison and conditional migration | pending | 2026-12-05 | — | Replacement requires feature-parity and GPU evidence |
 | 4. Educational architecture conventions | pending | 2026-12-05 | — | Boundaries and conventions only; no lesson implementation |
 | 5. Final interaction polish | pending | 2026-12-05 | — | UI-16: one-shot gold shine after activation; implement last and request feedback |
@@ -46,7 +46,7 @@ Technical fixes within the current unit can proceed without asking about each co
 
 ## Page and interface review queue
 
-This is the sequence after plan acceptance. UI-01 round 2, UI-02 round 4, UI-03 round 2 and UI-04 round 1 are approved; remaining interfaces do not inherit visual approval. Each row is a separate feedback checkpoint, not a batch to implement together. Interface approval does not authorize merging PRs or starting all remaining interfaces together.
+This is the sequence after plan acceptance. UI-01 round 2, UI-02 round 4, UI-03 round 2, UI-04 round 1 and UI-05 round 7 are approved; remaining interfaces do not inherit visual approval. Each row is a separate feedback checkpoint, not a batch to implement together. Interface approval does not authorize merging PRs or starting all remaining interfaces together.
 
 | Order / ID | Review unit | Main feedback focus | Review status |
 | --- | --- | --- | --- |
@@ -54,8 +54,8 @@ This is the sequence after plan acceptance. UI-01 round 2, UI-02 round 4, UI-03 
 | 02 / UI-02 | Shared sidebar | Approved 16-bit platinum icons, pixel typography, minimal rows and gold selection | approved |
 | 03 / UI-03 | Shared header and page navigation | Approved selected gold icon and rounded game-key selection | approved |
 | 04 / UI-04 | Status page | Approved open totals/endpoint sections, status colors and accessible history controls | approved |
-| 05 / UI-05 | Crawler Runs page | Run selection, detail hierarchy, progress and failures | ready_for_feedback |
-| 06 / UI-06 | Risk library page | Topic discovery, card hierarchy and navigation | pending |
+| 05 / UI-05 | Crawler Runs page | Approved open run inspection and compact gold view selector with minimal marker | approved |
+| 06 / UI-06 | Risk library page | Topic discovery, card hierarchy and navigation | ready_for_feedback |
 | 07 / UI-07 | Risk article/detail interface | Long-form reading, evidence widgets and in-page navigation | pending |
 | 08 / UI-08 | API page | API positioning, documentation layout and existing action clarity | pending |
 | 09 / UI-09 | Agent Guide page | Technical reading, code blocks, links and copy actions | pending |
@@ -132,6 +132,10 @@ UI-05 feedback and round 5 result, 2026-12-05: owner finds the gold trigger too 
 UI-05 feedback and round 6 result, 2026-12-05: owner requests option text matching the compact button's size and centered with it. Matched option labels to 8px/16px typography, centered their text independently of the absolutely positioned checkmark, and centered the popup beneath the trigger while retaining viewport-edge clamping. Selection, target heights and press/rebound behavior remain unchanged. Verification: three focused combobox tests and demo production build passed. Chromium at 1440/900/390/320px asserted matching computed font sizes, centered label geometry, centered/clamped popup placement, keyboard/touch selection, refresh preservation, press/rebound and no overflow/page exceptions. Inspected `artifacts/BNDD-0017/ui05-r6-popup-{1440,320}.png`; other review views use the same revision prefix. Graphify refreshed AST relationships. Full-suite and WebView checks were not repeated for this alignment adjustment. Decision: ready for another review; local commit only, no push/PR, UI-06 pending.
 
 UI-05 feedback and round 7 result, 2026-12-05: owner requests the orange left marker in the open selector cover 50% or less of the active row. Replaced the full-height inset line with a 2px-wide, vertically centered marker spanning 40% of the row height. Typography, centering, options and interaction stay intact. Verification: three focused combobox tests and demo production build passed; Chromium at 1440/320px verified the marker's height/centering, existing option/popup alignment, selection, refresh and press/rebound behavior with no overflow/page exceptions. Inspected `artifacts/BNDD-0017/ui05-r7-popup-1440.png`; mobile and other views use the same revision prefix. Graphify refreshed relationships. Full-suite and WebView checks were not repeated for this CSS-only refinement. Decision: ready for review; local commit only, no push/PR, UI-06 pending.
+
+UI-05 approval and UI-06 authorization, 2026-12-05: owner said “cool,approved, lets go to the next step”. Treat UI-05 round 7 (`18ef50a`) as approved. Fetched origin, confirming local main is seven commits ahead with no remote commits missing; preserve unpublished work. Start Risk library only, keeping the library's theme separate from selected article/detail styling (UI-07). Carry forward open sections, restrained pixel headings/icons, platinum/gold states, compact discoverable controls and explicit availability. Preserve controlled filtering, bounded reads, topic opening/return and data contracts. No push/new PR, no UI-07 migration and no UI-16 shine implementation.
+
+UI-06, round 1 result, 2026-12-05: replaced the nested library frame/card grid with open topic sections, quiet separators and readable pixel/platinum titles. The draft article leads with a gold shield/open action beside compact noninteractive Coming soon topics on wide screens; phones stack them in reading order. Single filtered results span the available width. Added a compact visible library heading, provenance, topic/draft count and 44px refresh control. Controlled shell filtering stays singular; standalone filtering uses the pixel search glyph and 44px field. Preserved the one-run/ten-ASN/ten-network-type reads and content/data contracts. Refresh retains the filter; loading/empty/error states expose status/alert semantics. Scoped the theme to the library state so the article frame, reading navigation and widgets retain UI-07's existing treatment. Verification: 35 targeted tests, all 127 frontend tests / 26 files and demo production build passed. Chromium at 1440/900/390/320px passed open library layout, availability semantics, filter/no-results, refresh preservation, 44px actions, keyboard article opening/Cards return, unthemed article frame and no document overflow/page exceptions. Inspected `artifacts/BNDD-0017/ui06-library-{1440,320}.png`; no-results/mobile/tablet views and article-boundary evidence use the same prefix. Graphify refreshed AST relationships; generated files remain outside this UI slice. Existing Recharts/jsdom and bundle warnings remain; WebView/other browser engines were not checked. Decision: ready for human feedback; commit locally without push/PR, UI-07 remains pending.
 
 ## Phase 0: design and execution review
 
