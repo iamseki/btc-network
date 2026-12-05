@@ -4,7 +4,7 @@
 
 ## Scope and usage
 
-`apps/web/src/styles.css` imports `components/visualization/observatory.css`. Its `.observatory-theme` root scopes the palette, typography, chart colors, controls, tooltips and motion rules to Network Analytics, the approved header, Status and Crawler Runs, and the UI-06 Risk library candidate. Existing shared primitives retain their appearance elsewhere. The global font-face/display token is inert until explicitly used.
+`apps/web/src/styles.css` imports `components/visualization/observatory.css`. Its `.observatory-theme` root scopes the palette, typography, chart colors, controls, tooltips and motion rules to Network Analytics, the header, Status, Crawler Runs and the approved Risk library. Existing shared primitives retain their appearance elsewhere. The global font-face/display token is inert until explicitly used.
 
 - Keep existing `Card`, `Button` and `Badge` exports. Their `data-slot` attributes provide stable styling targets; button `data-variant` and `data-size` retain native behavior while allowing scoped adaptation.
 - Use `Button size="icon"` with an accessible name for a 44px action. Use the existing normal variants for other actions.
@@ -41,13 +41,13 @@ The owner approved UI-05 round 7 on 2026-12-05. Keep the run list and summary/de
 
 Preserve the ten-run request bound, selected run/panel on refresh, controlled panel callbacks and adapter boundaries. The summary must reflect the selected run while detail is loading. Keep provenance visible and expose loading/empty/error notices with status/alert semantics. Do not add a duplicate snapshot or implement the deferred shine. Preserve this approved reference when working on later pages; the local-main commit workflow and human review gates continue.
 
-## Risk library candidate (UI-06)
+## Approved Risk library (UI-06)
 
-UI-06 awaits human review. Theme only the topic-discovery state with `observatory-theme risk-library`; remove that root treatment when an article is selected so UI-07 retains its existing appearance. Use a visible pixel library heading, provenance and a quiet topic/draft count. Retain the controlled shell filter without duplication; standalone use gets a 44px local filter. Refresh uses the existing pixel glyph and 44px ghost control.
+The owner approved UI-06 round 1 on 2026-12-05. Theme only the topic-discovery state with `observatory-theme risk-library`; remove that root treatment when an article is selected so UI-07 retains its existing appearance. Use a visible pixel library heading, provenance and a quiet topic/draft count. Retain the controlled shell filter without duplication; standalone use gets a 44px local filter. Refresh uses the existing pixel glyph and 44px ghost control.
 
 Keep available and planned topics explicit. Use open sections with quiet top rules, a gold shield/open action for the draft article, readable platinum topic titles and compact noninteractive Coming soon rows. Avoid nested card frames, large empty placeholders, faded-out text, fabricated scores or new article content. On wide screens the available article leads beside the planned-topic list; single filtered results span the available width. Mobile stacks topics in reading order. Scope notice styling to the library; expose loading/empty/error states semantically.
 
-Preserve the existing one-run/ten-ASN/ten-network-type reads, controlled filtering, refresh, article opening and Cards return. Do not restyle article widgets, reading navigation or long-form content during UI-06. Commit locally without push/PR and wait for UI-06 approval before UI-07.
+Preserve the existing one-run/ten-ASN/ten-network-type reads, controlled filtering, refresh, article opening and Cards return. Do not restyle article widgets, reading navigation or long-form content during UI-06. UI-07 is the next review unit; keep the local-commit workflow and its separate human feedback gate.
 
 ## Deferred activation shine (UI-16)
 
