@@ -4,7 +4,7 @@
 
 ## Scope and usage
 
-`apps/web/src/styles.css` imports `components/visualization/observatory.css`. Its `.observatory-theme` root scopes the palette, typography, chart colors, controls, tooltips and motion rules to Network Analytics, the approved header and Status. Existing shared primitives retain their appearance elsewhere. The global font-face/display token is inert until explicitly used.
+`apps/web/src/styles.css` imports `components/visualization/observatory.css`. Its `.observatory-theme` root scopes the palette, typography, chart colors, controls, tooltips and motion rules to Network Analytics, the approved header and Status, and the UI-05 Crawler Runs candidate. Existing shared primitives retain their appearance elsewhere. The global font-face/display token is inert until explicitly used.
 
 - Keep existing `Card`, `Button` and `Badge` exports. Their `data-slot` attributes provide stable styling targets; button `data-variant` and `data-size` retain native behavior while allowing scoped adaptation.
 - Use `Button size="icon"` with an accessible name for a 44px action. Use the existing normal variants for other actions.
@@ -33,7 +33,13 @@ The snapshot entry is a quiet rounded control with an unboxed antenna glyph, com
 
 The owner approved UI-04 round 1 on 2026-12-05. Use open totals and endpoint sections with quiet separators; keep endpoint addresses, messages, timestamps and history details in functional fonts. Pixel headings, square status dots and mint/coral/gold/blue state colors carry the retro identity without nested frames or pulsing indicators. Label demo data explicitly and show unavailable totals while the initial read is pending or fails. Scope status label overrides to `status-page.css`; do not restyle `Status` globally.
 
-Reuse approved game-style buttons for the selected history window and 44px refresh/newer/older actions. Dense history remains capped at 96 clickable buckets. Provide one keyboard stop per history strip with ArrowLeft/ArrowRight/Home/End selection, plus named 44px newer/older controls for touch. Keep selected details textual, labeled and announced. Desktop retains a native table in a focusable scroll region; phones use open stacked endpoint sections. Preserve 30s polling, five-minute freshness, existing history aggregation, both Status entry paths and API boundaries. Crawler Runs (UI-05) is the next review unit.
+Reuse approved game-style buttons for the selected history window and 44px refresh/newer/older actions. Dense history remains capped at 96 clickable buckets. Provide one keyboard stop per history strip with ArrowLeft/ArrowRight/Home/End selection, plus named 44px newer/older controls for touch. Keep selected details textual, labeled and announced. Desktop retains a native table in a focusable scroll region; phones use open stacked endpoint sections. Preserve 30s polling, five-minute freshness, existing history aggregation, both Status entry paths and API boundaries.
+
+## Crawler Runs candidate (UI-05)
+
+UI-05 awaits human review. Keep the run list and summary/detail sections open; selected runs use a quiet gold background and pixel chevron with `aria-pressed`. Use pixel section headings and the shared refresh glyph, retaining functional fonts for IDs, counts, timestamps and table data. Local overrides in `crawler-runs-page.css` remove summary/DataList frames without changing their appearance on other pages. Native detail tables scroll within focusable, labeled regions on narrow screens; panel controls reuse approved game-style buttons.
+
+Preserve the ten-run request bound, selected run/panel on refresh, controlled panel callbacks and adapter boundaries. The summary must reflect the selected run while detail is loading. Keep provenance visible and expose loading/empty/error notices with status/alert semantics. Do not add a duplicate snapshot or implement the deferred shine. Under the owner workflow, commit locally on current main and wait for UI-05 feedback before Risk library (UI-06); do not push or create a PR.
 
 ## Deferred activation shine (UI-16)
 

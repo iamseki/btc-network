@@ -10,7 +10,7 @@ export function AnalyticsPanelButton({
   onClick: () => void;
 }) {
   return (
-    <Button type="button" variant={selected ? "default" : "secondary"} size="sm" onClick={onClick}>
+    <Button type="button" variant={selected ? "default" : "secondary"} size="sm" aria-pressed={selected} onClick={onClick}>
       {label}
     </Button>
   );
@@ -26,7 +26,7 @@ export function AnalyticsHeaderStat({
   detail: string;
 }) {
   return (
-    <div className="min-w-[8rem] rounded-[8px] border border-border/70 bg-background/75 px-2.5 py-2 text-left sm:min-w-[8.75rem]">
+    <div data-slot="analytics-header-stat" className="min-w-[8rem] rounded-[8px] border border-border/70 bg-background/75 px-2.5 py-2 text-left sm:min-w-[8.75rem]">
       <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
         {label}
       </p>

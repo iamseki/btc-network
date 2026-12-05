@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { BtcAppClient } from "@/lib/api/client";
@@ -10,6 +10,7 @@ import { CrawlerRunsPage } from "./crawler-runs-page";
 afterEach(() => {
   cleanup();
   window.localStorage.clear();
+  vi.unstubAllEnvs();
 });
 
 function makeClient(overrides: Partial<BtcAppClient> = {}): BtcAppClient {
@@ -144,6 +145,8 @@ describe("CrawlerRunsPage", () => {
     await waitFor(() => {
       expect(getRun).toHaveBeenCalledWith("crawl-2");
     });
+    expect(listRuns).toHaveBeenCalledWith(10);
+    expect(getRunSelectionButton("crawl-2").getAttribute("aria-pressed")).toBe("true");
     expect(screen.queryByText("Latest Snapshot")).toBeNull();
     expect(screen.queryByText("Crawler Snapshot")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Failures" }));
@@ -158,9 +161,7 @@ describe("CrawlerRunsPage", () => {
 
     render(<CrawlerRunsPage client={client} />);
 
-    expect(
-      await screen.findByText("Crawler runs failed to load: backend offline"),
-    ).toBeTruthy();
+    expect((await screen.findByRole("alert")).textContent).toBe("Crawler runs failed to load: backend offline");
   });
 
   it("loads a different run when the compact run picker selection changes", async () => {
@@ -252,6 +253,11 @@ describe("CrawlerRunsPage", () => {
       expect(getRun).toHaveBeenCalledWith("crawl-1");
     });
     fireEvent.click(getRunSelectionButton("crawl-2"));
+    expect(getRunSelectionButton("crawl-2").getAttribute("aria-pressed")).toBe("true");
+    expect(getRunSelectionButton("crawl-1").getAttribute("aria-pressed")).toBe("false");
+    const summary = within(screen.getByRole("region", { name: "Selected run summary" }));
+    expect(summary.getByText("failed")).toBeTruthy();
+    expect(summary.getByText("20.00%")).toBeTruthy();
 
     await waitFor(() => {
       expect(getRun).toHaveBeenCalledWith("crawl-2");
@@ -305,6 +311,7 @@ describe("CrawlerRunsPage", () => {
   });
 
   it("keeps crawler runs focused on run inspection without a duplicate snapshot section", async () => {
+    vi.stubEnv("VITE_DEMO_MODE", "true");
     const getRun = vi.fn().mockResolvedValue({
       run: {
         runId: "crawl-3",
@@ -373,6 +380,12 @@ describe("CrawlerRunsPage", () => {
     expect(screen.queryByText("Crawler Snapshot")).toBeNull();
     expect(screen.queryByRole("button", { name: "Open Latest Snapshot" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Hide Latest Snapshot" })).toBeNull();
+    expect(screen.getByText("Demo replay")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Failures" }));
+    expect(screen.getByRole("button", { name: "Failures" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText("No classified failures were recorded.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Network" }));
+    expect(screen.getByText("No network outcome rows were recorded.")).toBeTruthy();
   });
 });
 

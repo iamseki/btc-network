@@ -1,4 +1,3 @@
-import { LoaderCircle, RotateCw } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import {
@@ -9,11 +8,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { DataList } from "@/components/ui/data-list";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DataProvenance } from "@/components/visualization/data-provenance";
 import type { BtcAppClient } from "@/lib/api/client";
 import type { CrawlRunDetail, CrawlRunListItem } from "@/lib/api/types";
 import { isDemoModeEnabled } from "@/lib/runtime-config";
+
+import "./crawler-runs-page.css";
 
 export type CrawlerRunsPanel = "overview" | "checkpoints" | "failures" | "network";
 
@@ -100,7 +103,9 @@ export function CrawlerRunsPage({
   }
 
   const selectedRunSummary =
-    selectedDetail?.run ?? runs.find((run) => run.runId === selectedRunId) ?? runs[0] ?? null;
+    selectedDetail?.run.runId === selectedRunId
+      ? selectedDetail.run
+      : runs.find((run) => run.runId === selectedRunId) ?? null;
   const panelDescription =
     activePanel === "overview"
       ? demoMode
@@ -141,48 +146,42 @@ export function CrawlerRunsPage({
   ];
 
   return (
-    <Card>
-      <CardContent className="space-y-8 p-4 sm:p-6">
+    <Card className="observatory-theme crawler-runs-page min-w-0" data-page="crawler-runs">
+      <CardContent className="space-y-6 p-3 sm:space-y-8 sm:p-6">
         <SectionHeading
           eyebrow="Network Analytics"
           title="Crawler Runs"
+          titleAccessory={<DataProvenance kind={demoMode ? "demo" : "observed"} />}
           description={panelDescription}
           actions={
             <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
-              {headerStats.map((stat) => (
-                <AnalyticsHeaderStat
-                  key={stat.label}
-                  label={stat.label}
-                  value={stat.value}
-                  detail={stat.detail}
-                />
-              ))}
               <Button
                 type="button"
                 variant="ghost"
-                size="sm"
-                className="h-8 w-8 self-start rounded-md px-0 sm:self-auto"
+                size="icon"
                 aria-label="Refresh crawler runs"
                 title="Refresh crawler runs"
                 onClick={() => void refreshRuns(selectedRunId ?? undefined)}
                 disabled={isLoadingRuns || isLoadingDetail}
               >
-                {isLoadingRuns || isLoadingDetail ? (
-                  <LoaderCircle className="h-4 w-4 animate-spin" />
-                ) : (
-                  <RotateCw className="h-4 w-4" />
-                )}
+                <PixelIcon name="refresh" className="text-platinum" />
               </Button>
             </div>
           }
         />
 
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
-          <section className="space-y-4">
+        <section className="grid grid-cols-2 gap-x-6 gap-y-5 border-b border-border pb-6 sm:grid-cols-4" aria-label="Selected run summary">
+          {headerStats.map((stat) => (
+            <AnalyticsHeaderStat key={stat.label} label={stat.label} value={stat.value} detail={stat.detail} />
+          ))}
+        </section>
+
+        <div className="grid min-w-0 gap-8 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+          <section className="min-w-0 space-y-4" aria-label="Latest crawler runs">
             <div className="flex items-center gap-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">
+              <h2 className="font-display text-[10px] leading-5 text-primary">
                 Latest Runs
-              </p>
+              </h2>
               <Badge variant="muted">{runs.length} loaded</Badge>
             </div>
 
@@ -203,7 +202,7 @@ export function CrawlerRunsPage({
                 }
               />
             ) : (
-              <div className="space-y-2">
+              <div className="divide-y divide-border">
                 {runs.map((run) => {
                   const isSelected = run.runId === selectedRunId;
 
@@ -212,21 +211,25 @@ export function CrawlerRunsPage({
                       key={run.runId}
                       type="button"
                       aria-label={`Select run ${run.runId}`}
+                      aria-pressed={isSelected}
                       className={
                         isSelected
-                          ? "block w-full rounded-[8px] border border-primary/30 bg-primary/10 p-3 text-left shadow-[0_0_0_1px_rgba(245,179,1,0.08)] outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          : "block w-full cursor-pointer rounded-[8px] border border-border/80 bg-background/70 p-3 text-left transition-colors outline-none hover:border-primary/20 hover:bg-muted/35 focus-visible:ring-2 focus-visible:ring-ring"
+                          ? "block min-h-11 w-full cursor-pointer rounded-lg bg-primary/5 px-2 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                          : "block min-h-11 w-full cursor-pointer rounded-lg px-2 py-4 text-left transition-colors outline-none hover:bg-muted/35 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                       }
                       onClick={() => void loadRunDetail(run.runId)}
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="truncate font-mono text-xs text-foreground">{run.runId}</p>
+                        <div className="min-w-0 flex-1">
+                          <p className="flex items-start gap-2 break-all font-mono text-xs text-platinum">
+                            <PixelIcon name="chevronRight" className={`size-4 shrink-0 ${isSelected ? "text-primary" : "text-platinum"}`} />
+                            {run.runId}
+                          </p>
                           <p className="mt-1 text-[11px] text-muted-foreground">
                             {formatTimestamp(run.lastCheckpointedAt)}
                           </p>
                         </div>
-                        <Badge variant={phaseBadgeVariant(run.phase)}>{run.phase}</Badge>
+                        <Badge data-phase={run.phase} variant={phaseBadgeVariant(run.phase)}>{run.phase}</Badge>
                       </div>
                       <div className="mt-3 grid grid-cols-3 gap-2">
                         <RunMetric label="Tracked" value={run.uniqueNodes.toLocaleString()} />
@@ -240,12 +243,12 @@ export function CrawlerRunsPage({
             )}
           </section>
 
-          <section className="space-y-4">
+          <section className="min-w-0 space-y-4" aria-label="Selected crawler run detail">
             <div className="flex items-center gap-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">
+              <h2 className="font-display text-[10px] leading-5 text-primary">
                 Selected Run
-              </p>
-              <Badge variant="muted">
+              </h2>
+              <Badge data-phase={selectedRunSummary?.phase} variant="muted">
                 {selectedRunSummary ? selectedRunSummary.phase : "No run selected"}
               </Badge>
             </div>
@@ -256,7 +259,7 @@ export function CrawlerRunsPage({
               <StatusPanel tone="error" message={`Run detail failed to load: ${detailError}`} />
             ) : selectedDetail ? (
               <div className="space-y-6">
-                <div className="rounded-[8px] border border-border/80 bg-background/80 p-4">
+                <div>
                   <div className="flex flex-wrap items-center gap-3">
                     <p className="break-all font-mono text-sm text-foreground">
                       {selectedDetail.run.runId}
@@ -265,9 +268,6 @@ export function CrawlerRunsPage({
                       {formatTimestamp(selectedDetail.run.lastCheckpointedAt)}
                     </Badge>
                   </div>
-                  <p className="mt-3 text-sm text-muted-foreground">
-                    Review the latest public result and open only the slices you need.
-                  </p>
                 </div>
 
                 {showPanelNav ? (
@@ -297,6 +297,7 @@ export function CrawlerRunsPage({
 
                 {activePanel === "overview" ? (
                   <DataList
+                    className="run-detail-list"
                     items={[
                       { label: "Started", value: formatTimestamp(selectedDetail.run.startedAt) },
                       {
@@ -383,11 +384,11 @@ export function CrawlerRunsPage({
 
 function RunMetric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-[6px] border border-border/70 bg-background/65 px-2.5 py-2">
+    <div className="min-w-0">
       <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
         {label}
       </p>
-      <p className="mt-1 font-mono text-xs text-foreground">{value}</p>
+      <p className="mt-1 break-all font-mono text-xs text-platinum">{value}</p>
     </div>
   );
 }
@@ -404,14 +405,15 @@ function DetailTable({
   emptyMessage: string;
 }) {
   return (
-    <div className="space-y-3">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">{title}</p>
+    <div className="min-w-0 space-y-3">
+      <h3 className="font-display text-[10px] leading-5 text-primary">{title}</h3>
       {rows.length === 0 ? (
         <StatusPanel message={emptyMessage} />
       ) : (
-        <div className="overflow-hidden rounded-[8px] border border-border/80 bg-background/70">
-          <Table>
-            <TableHeader>
+        <div className="panel-scrollbar overflow-x-auto" role="region" aria-label={`${title} table`} tabIndex={0}>
+          <Table className={columns.length > 2 ? "min-w-[480px]" : "min-w-[260px]"}>
+            <caption className="sr-only">Selected run: {title}</caption>
+            <TableHeader className="bg-transparent font-display text-[9px] tracking-normal text-platinum">
               <TableRow>
                 {columns.map((column) => (
                   <TableHead key={column}>{column}</TableHead>
@@ -422,7 +424,7 @@ function DetailTable({
               {rows.map((row, index) => (
                 <TableRow key={`${title}-${index}`}>
                   {row.map((value, valueIndex) => (
-                    <TableCell key={`${title}-${index}-${valueIndex}`} className="font-mono">
+                    <TableCell key={`${title}-${index}-${valueIndex}`} className="break-words font-mono text-xs">
                       {value}
                     </TableCell>
                   ))}
@@ -445,13 +447,15 @@ function StatusPanel({
 }) {
   return (
     <div
+      role={tone === "error" ? "alert" : "status"}
       className={
         tone === "error"
-          ? "rounded-[8px] border border-red-500/30 bg-red-500/8 px-4 py-3 text-sm text-red-200"
-          : "rounded-[8px] border border-border/80 bg-background/80 px-4 py-3 text-sm text-muted-foreground"
+          ? "flex items-start gap-3 border-l-2 border-[color:var(--color-chart-5)] px-4 py-3 text-sm text-[color:var(--color-chart-5)]"
+          : "flex items-start gap-3 border-l-2 border-border px-4 py-3 text-sm text-muted-foreground"
       }
     >
-      {message}
+      <PixelIcon name={tone === "error" ? "shield" : "antenna"} className="shrink-0" />
+      <span>{message}</span>
     </div>
   );
 }
