@@ -2,7 +2,6 @@ import {
   Activity,
   Blocks,
   ChartColumn,
-  Coffee,
   Network,
   Radio,
   RadioTower,
@@ -22,6 +21,7 @@ import {
 } from "./components/crawler-live-signal";
 import { SessionLogPanel } from "./components/session-log-panel";
 import { TextInput } from "./components/ui/text-input";
+import { PixelIcon, type PixelIconName } from "./components/ui/pixel-icon";
 import {
   Sidebar,
   SidebarContent,
@@ -58,6 +58,17 @@ import type {
 import { analyticsModeLabel } from "./lib/runtime-config";
 
 const defaultNode = "seed.bitnodes.io:8333";
+const sidebarIcons = {
+  api: "terminal",
+  "crawler-runs": "peers",
+  "network-analytics": "chart",
+  risk: "shield",
+  status: "antenna",
+  connection: "antenna",
+  "peer-tools": "peers",
+  headers: "height",
+  blocks: "blocks",
+} satisfies Record<AppPageId, PixelIconName>;
 const sampleBlockHash =
   "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f";
 const DEFAULT_SUPPORT_URL = "https://buymeacoffee.com/chseki";
@@ -562,7 +573,7 @@ export function App() {
                 }
               >
                 {sidebarCollapsed ? null : (
-                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                  <p className="font-display text-[9px] leading-5 uppercase text-muted-foreground">
                     Menu
                   </p>
                 )}
@@ -580,7 +591,6 @@ export function App() {
                       entry={entry}
                       collapsed={sidebarCollapsed}
                       selectedPage={selectedPage}
-                      pageIcons={pageIcons}
                       onSelect={selectPage}
                     />
                   ))}
@@ -594,7 +604,6 @@ export function App() {
                       entry={entry}
                       collapsed={sidebarCollapsed}
                       selectedPage={selectedPage}
-                      pageIcons={pageIcons}
                       onSelect={selectPage}
                     />
                   ))}
@@ -618,11 +627,11 @@ export function App() {
                 title="Buy Me a Coffee and help fund analytics, research, and public infrastructure."
               >
                 <span className="flex size-5 shrink-0 items-center justify-center text-primary">
-                  <Coffee className="h-4 w-4" />
+                  <PixelIcon name="coffee" />
                 </span>
                 {sidebarCollapsed ? null : (
                   <span className="min-w-0">
-                    <span className="block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground">
+                    <span className="block font-display text-[9px] leading-5 uppercase text-foreground">
                       Buy Me a Coffee
                     </span>
                     <span className="block text-xs leading-5 text-muted-foreground">
@@ -856,22 +865,18 @@ function PageNavButton({
   entry,
   collapsed,
   selectedPage,
-  pageIcons,
   onSelect,
 }: {
   entry: (typeof appPages)[number];
   collapsed: boolean;
   selectedPage: AppPageId;
-  pageIcons: Record<AppPageId, typeof Radio>;
   onSelect: (pageId: AppPageId) => void;
 }) {
-  const Icon = pageIcons[entry.id];
-
   return (
     <SidebarNavButton
       type="button"
       active={entry.id === selectedPage}
-      icon={<Icon className="h-4 w-4" />}
+      icon={<PixelIcon name={sidebarIcons[entry.id]} />}
       collapsed={collapsed}
       title={entry.title}
       tooltip={entry.title}

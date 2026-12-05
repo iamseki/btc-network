@@ -1,8 +1,9 @@
-import { ChevronLeft, ChevronRight, ChevronUp, Settings2 } from "lucide-react";
+import { ChevronUp, Settings2 } from "lucide-react";
 import { type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/utils";
+import { PixelIcon } from "./pixel-icon";
 
 export function Sidebar({ className, ...props }: HTMLAttributes<HTMLElement>) {
   return (
@@ -21,8 +22,6 @@ export function SidebarTrigger({
   className,
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { collapsed?: boolean }) {
-  const Icon = collapsed ? ChevronRight : ChevronLeft;
-
   return (
     <button
       type="button"
@@ -33,7 +32,7 @@ export function SidebarTrigger({
       )}
       {...props}
     >
-      <Icon className="h-4 w-4" />
+      <PixelIcon name={collapsed ? "chevronRight" : "chevronLeft"} />
       <span className="sr-only">{collapsed ? "Expand sidebar" : "Collapse sidebar"}</span>
     </button>
   );
@@ -61,7 +60,7 @@ export function SidebarGroup({
   return (
     <section className={cn("space-y-2", className)} {...props}>
       {label ? (
-        <p className="px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+        <p className="px-2 font-display text-[9px] leading-5 uppercase text-muted-foreground">
           {label}
         </p>
       ) : null}
@@ -220,7 +219,7 @@ export function SidebarNavButton({
       </span>
       {collapsed ? null : (
         <span className="min-w-0">
-          <span className="block font-mono text-sm font-medium tracking-[0.02em] text-inherit">
+          <span className="block font-display text-[10px] leading-5 text-inherit">
             {title}
           </span>
         </span>
@@ -229,7 +228,7 @@ export function SidebarNavButton({
         <span
           id={tooltipId}
           role="tooltip"
-          className="pointer-events-none fixed z-50 max-w-xs -translate-y-1/2 rounded-lg border border-border bg-popover px-3 py-2 font-mono text-xs text-foreground shadow-md"
+          className="pointer-events-none fixed z-50 max-w-xs -translate-y-1/2 rounded-lg border border-border bg-popover px-3 py-2 font-display text-[9px] leading-5 text-foreground shadow-md"
           style={tooltipPosition}
         >
           {tooltip ?? title}

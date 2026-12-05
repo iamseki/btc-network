@@ -10,7 +10,7 @@
 - Use `Button size="icon"` with an accessible name for a 44px action. Use the existing normal variants for other actions.
 - Use open `instrument-panel` sections and spacing instead of nested bordered cards. `observatory-section` adds a single quiet separator between major sections; `visualization-tooltip` retains a small floating surface. Metadata badges are understated text, not framed chips.
 - Buttons have an 8px radius, one thin edge, a short lower shadow and a 2px pressed state. Keep ghost/icon controls quiet and preserve visible keyboard focus. Avoid decorative stepped frames or multiple outline layers. Approved reference tokens live in the scoped stylesheet; keep Tailwind's spacing scale.
-- Reserve `font-display` for short headings. Keep prose/data in existing functional fonts.
+- Use `font-display` for short headings and sidebar navigation labels. Keep prose, descriptive help, tables and protocol data in existing functional fonts.
 - Use `chartTheme`, `ChartContainer` and `ChartTooltipContent` for the current aggregate charts. `ChartDataTable` supplies native disclosures with full labels and exact counts. Preserve responsive sizing, readable labels and disabled chart-data animations.
 - Use `DataProvenance` to distinguish `observed`, `demo` and future `simulation` data. Country globe markers remain aggregates at representative locations; no observed peer edges or individual coordinates are implied.
 - New visual units, including shared shell changes, must follow the [feedback queue](../design_docs/BNDD-0017/implementation-plan.md#page-and-interface-review-queue).
@@ -18,6 +18,8 @@
 ## Sidebar candidate (UI-02)
 
 UI-02 sidebar candidate: keep navigation rows and icons unboxed, use quiet rounded hover states, and reserve one small gold marker plus `aria-current="page"` for the active destination. Triggers/rows/support actions have 44px targets. Collapsed tooltips render through a body portal so scroll containers do not clip them; they support pointer/focus, Escape, scroll/resize dismissal and listener cleanup. A closed mobile drawer uses CSS visibility to keep its offscreen controls out of keyboard navigation while the desktop rail remains visible. Preserve 72px/252px desktop widths, current routes, runtime capability gates, mobile selection closing, overlay dismissal and the support link. This sidebar candidate needs its own human approval; the general header is UI-03.
+
+After the owner's first sidebar feedback, use the self-hosted pixel font for navigation labels, group captions, short tooltip labels and the footer action. Use the local `PixelIcon` family for sidebar destinations, collapse arrows and coffee action. These are decorative integer-grid SVG silhouettes at 20px, using `currentColor` and `crispEdges`, without a new icon dependency. Preserve accessible text labels and keep footer descriptive copy in the functional font. Header destination icons remain part of the separate UI-03 review.
 
 ## Source and assets
 
