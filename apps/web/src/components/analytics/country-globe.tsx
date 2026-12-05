@@ -395,7 +395,7 @@ export function CountryGlobe({
         className={frameClass}
       >
         {interactive ? (
-          <div className="absolute right-2 top-2 z-[2] flex items-center gap-1 rounded-[9px] border border-border/60 bg-background/60 p-1 shadow-[0_12px_26px_rgba(0,0,0,0.24)] backdrop-blur sm:right-3 sm:top-3 sm:gap-1.5 sm:p-1.5">
+          <div data-slot="globe-toolbar" className="absolute right-2 top-2 z-[2] flex items-center gap-1 rounded-[9px] border border-border/60 bg-background/60 p-1 shadow-[0_12px_26px_rgba(0,0,0,0.24)] backdrop-blur sm:right-3 sm:top-3 sm:gap-1.5 sm:p-1.5">
             <GlobeControl label="Zoom out globe" onClick={() => zoom(0.22)}>
               <Minus className="h-4 w-4" />
             </GlobeControl>
@@ -408,7 +408,7 @@ export function CountryGlobe({
           </div>
         ) : null}
 
-        <div className="absolute left-2 top-2 z-[2] max-w-[calc(100%-7.5rem)] rounded-[9px] border border-primary/20 bg-[linear-gradient(180deg,rgba(10,10,10,0.86),rgba(10,10,10,0.66))] px-2.5 py-2 shadow-[0_12px_26px_rgba(0,0,0,0.28)] sm:left-3 sm:top-3 sm:max-w-none sm:px-3">
+        <div data-slot="globe-summary" className="absolute left-2 top-2 z-[2] max-w-[calc(100%-7.5rem)] rounded-[9px] border border-primary/20 bg-[linear-gradient(180deg,rgba(10,10,10,0.86),rgba(10,10,10,0.66))] px-2.5 py-2 shadow-[0_12px_26px_rgba(0,0,0,0.28)] sm:left-3 sm:top-3 sm:max-w-none sm:px-3">
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
             {activeCountry?.country ?? "Crawler sweep"}
           </p>
@@ -457,7 +457,7 @@ export function CountryGlobe({
           <GlobeFallback message="WebGL unavailable. Showing country replay controls and ranked buckets." />
         )}
 
-        <div className="pointer-events-none absolute bottom-2 left-2 right-2 z-[2] hidden flex-wrap items-center justify-between gap-2 rounded-[9px] border border-border/60 bg-background/55 px-3 py-2 backdrop-blur sm:flex">
+        <div data-slot="globe-footer" className="pointer-events-none absolute bottom-2 left-2 right-2 z-[2] hidden flex-wrap items-center justify-between gap-2 rounded-[9px] border border-border/60 bg-background/55 px-3 py-2 backdrop-blur sm:flex">
           <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
             react-globe.gl · country labels · aggregate nodes
           </p>
@@ -466,6 +466,12 @@ export function CountryGlobe({
           </p>
         </div>
       </div>
+
+      {variant === "analytics" ? (
+        <p className="mt-2 text-xs leading-5 text-muted-foreground">
+          Country totals at representative locations. Individual node coordinates and peer connections are not shown.
+        </p>
+      ) : null}
 
       <div className="mt-2 grid grid-cols-3 gap-2 sm:mt-3">
         {globeCountries.slice(0, 3).map((country) => (
@@ -501,7 +507,7 @@ function CountryShortcut({
 
   if (!interactive) {
     return (
-      <div className="rounded-[9px] border border-border/70 bg-background/48 px-2.5 py-2 text-left sm:px-3">
+      <div data-slot="country-shortcut" className="rounded-[9px] border border-border/70 bg-background/48 px-2.5 py-2 text-left sm:px-3">
         {content}
       </div>
     );
@@ -510,6 +516,7 @@ function CountryShortcut({
   return (
     <button
       type="button"
+      data-slot="country-shortcut"
       className="cursor-pointer rounded-[9px] border border-border/70 bg-background/48 px-2.5 py-2 text-left outline-none transition-colors hover:border-primary/35 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring sm:px-3"
       onClick={onClick}
     >
@@ -545,7 +552,7 @@ function GlobeControl({
 function GlobeFallback({ message }: { message: string }) {
   return (
     <div className="relative z-[1] flex min-h-[22rem] items-center justify-center px-4 text-center sm:min-h-[26rem] sm:px-6">
-      <div className="max-w-sm rounded-[12px] border border-primary/20 bg-background/72 p-4">
+      <div data-slot="globe-fallback" className="max-w-sm rounded-[12px] border border-primary/20 bg-background/72 p-4">
         <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
           Globe renderer
         </p>

@@ -13,6 +13,7 @@ import {
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllEnvs();
 });
 
 function makeClient(overrides: Partial<BtcAppClient> = {}): BtcAppClient {
@@ -77,6 +78,16 @@ describe("NetworkAnalyticsPage", () => {
     expect(
       await screen.findByText(/No crawler analytics are available yet\./i),
     ).toBeTruthy();
+    expect(screen.getByText("Crawler observations")).toBeTruthy();
+  });
+
+  it("labels the hosted demo as a replay rather than live observations", async () => {
+    vi.stubEnv("VITE_DEMO_MODE", "true");
+    render(<NetworkAnalyticsPage client={makeClient()} />);
+
+    expect(await screen.findByText("No demo analytics are configured for this build.")).toBeTruthy();
+    expect(screen.getByText("Demo replay")).toBeTruthy();
+    expect(screen.queryByText("Crawler observations")).toBeNull();
   });
 
   it("shows the latest active run on the globe even before a finished snapshot exists", async () => {
@@ -347,6 +358,7 @@ describe("NetworkAnalyticsPage", () => {
     expect(await screen.findByRole("img", { name: /Interactive 3D globe/i })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Zoom in globe" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Reset globe view" })).toBeTruthy();
+    expect(screen.getByText(/Country totals at representative locations\./)).toBeTruthy();
     expect(screen.getByText("Network Type Distribution")).toBeTruthy();
     expect(screen.getByText("Height Consensus")).toBeTruthy();
     expect(screen.getByText("Top ASN Distribution")).toBeTruthy();
@@ -373,6 +385,7 @@ describe("NetworkAnalyticsPage", () => {
     expect(
       await screen.findByText("Network analytics failed to load: api unavailable"),
     ).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain("api unavailable");
   });
 
   it("renders the home-page API spec and agent guide actions", async () => {
