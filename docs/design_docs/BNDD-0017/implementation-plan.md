@@ -1,6 +1,6 @@
 # BNDD-0017 execution plan
 
-This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 the owner authorized phase 1: “ok so lets start phase 01 and let me know when I have to give feedback”. UI-01 and UI-02 have since received explicit approval. The latest go-ahead authorizes UI-03 only; stop for feedback before UI-04. Authorization to implement does not approve the resulting visual design or later interfaces.
+This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 the owner authorized phase 1: “ok so lets start phase 01 and let me know when I have to give feedback”. UI-01 through UI-04 have since received explicit approval. UI-05 is the next page; the latest request schedules a final gold-shine interaction review (UI-16), without implementing it now. Authorization to implement does not approve the resulting visual design or later interfaces.
 
 **Human feedback is required for every interface change.** Work on one review unit at a time, incorporate the owner's feedback, and wait for explicit approval of that unit before implementing the next page or shared interface. Acceptance of the overall plan is not blanket approval of subsequent designs.
 
@@ -15,6 +15,7 @@ This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 t
 - [Phase 2: remaining pages and shell](#phase-2-remaining-pages-and-shell)
 - [Phase 3: R3F evaluation and conditional migration](#phase-3-r3f-evaluation-and-conditional-migration)
 - [Phase 4: educational architecture conventions](#phase-4-educational-architecture-conventions)
+- [Phase 5: final interaction polish](#phase-5-final-interaction-polish)
 - [Execution rules and rollback](#execution-rules-and-rollback)
 - [Current verification and withdrawn work](#current-verification-and-withdrawn-work)
 
@@ -24,9 +25,10 @@ This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 t
 | --- | --- | --- | --- | --- |
 | 0. Design and execution review | accepted | 2026-12-05 | feat/BNDD-0017-design-system | Owner gave phase 1 go-ahead after documentation and feedback workflow |
 | 1. Design system and representative page | reviewing | 2026-12-05 | [PR #42](https://github.com/iamseki/btc-network/pull/42) | UI-01 round 2 approved by owner; PR remains open, merge not requested |
-| 2. Remaining pages and shell | in_progress | 2026-12-05 | [PR #44](https://github.com/iamseki/btc-network/pull/44) | UI-02 approved in PR #43; UI-03 round 2 ready for feedback, UI-04 pending |
+| 2. Remaining pages and shell | in_progress | 2026-12-05 | [PR #45](https://github.com/iamseki/btc-network/pull/45) | UI-04 approved; PR remains open, UI-05 pending |
 | 3. R3F comparison and conditional migration | pending | 2026-12-05 | — | Replacement requires feature-parity and GPU evidence |
 | 4. Educational architecture conventions | pending | 2026-12-05 | — | Boundaries and conventions only; no lesson implementation |
+| 5. Final interaction polish | pending | 2026-12-05 | — | UI-16: one-shot gold shine after activation; implement last and request feedback |
 
 ## Human feedback cycle
 
@@ -44,14 +46,14 @@ Technical fixes within the current unit can proceed without asking about each co
 
 ## Page and interface review queue
 
-This is the sequence after plan acceptance. UI-01 round 2 and UI-02 round 4 are approved; remaining interfaces do not inherit visual approval. Each row is a separate feedback checkpoint, not a batch to implement together. Interface approval does not authorize merging PRs or starting all remaining interfaces together.
+This is the sequence after plan acceptance. UI-01 round 2, UI-02 round 4, UI-03 round 2 and UI-04 round 1 are approved; remaining interfaces do not inherit visual approval. Each row is a separate feedback checkpoint, not a batch to implement together. Interface approval does not authorize merging PRs or starting all remaining interfaces together.
 
 | Order / ID | Review unit | Main feedback focus | Review status |
 | --- | --- | --- | --- |
 | 01 / UI-01 | Network Analytics pilot | Approved reference: open sections, restrained retro typography and rounded game-style buttons | approved |
 | 02 / UI-02 | Shared sidebar | Approved 16-bit platinum icons, pixel typography, minimal rows and gold selection | approved |
-| 03 / UI-03 | Shared header and page navigation | Hierarchy, actions, active states and narrow-screen layout | ready_for_feedback |
-| 04 / UI-04 | Status page | Health/freshness hierarchy, history readability and table density | pending |
+| 03 / UI-03 | Shared header and page navigation | Approved selected gold icon and rounded game-key selection | approved |
+| 04 / UI-04 | Status page | Approved open totals/endpoint sections, status colors and accessible history controls | approved |
 | 05 / UI-05 | Crawler Runs page | Run selection, detail hierarchy, progress and failures | pending |
 | 06 / UI-06 | Risk library page | Topic discovery, card hierarchy and navigation | pending |
 | 07 / UI-07 | Risk article/detail interface | Long-form reading, evidence widgets and in-page navigation | pending |
@@ -63,6 +65,7 @@ This is the sequence after plan acceptance. UI-01 round 2 and UI-02 round 4 are 
 | 13 / UI-13 | Block Explorer page | Lookup/download actions, validation and block details | pending |
 | 14 / UI-14 | Latest Snapshot overlay | Overlay framing, dismissal, replay labeling and navigation | pending |
 | 15 / UI-15 | R3F globe candidate, if justified | Feature parity, visual layers, interaction, accessibility and measured performance | pending |
+| 16 / UI-16 | Final button and icon activation shine | Smooth, visible, one-shot gold-coin glint after activation; timing, restraint and reduced motion | pending |
 
 Use `in_progress` during implementation, `ready_for_feedback` when presented, `changes_requested` while revising, and `approved` only after explicit human approval. If the R3F candidate is rejected on evidence or feedback, record that outcome instead of forcing adoption. Any other new shared component treatment, visualization effect or future lesson interface must receive its own queue entry and feedback cycle.
 
@@ -105,6 +108,12 @@ UI-02 approval and UI-03 authorization, 2026-12-05: owner said “thats nice, wa
 UI-03, round 1 result, 2026-12-05: reused the approved pixel destination icons and typography in the header; removed the framed icon, boxed tab tray and nested snapshot badge. View buttons use a gold underline and `aria-current="page"`. Navigation takes its own row below desktop widths, with horizontal scrolling when needed. The Risk filter uses the same pixel icon family and a 44px field; peer addresses wrap without a frame. The snapshot entry has a named 44px mobile target, compact verified counts and explicit demo provenance; its state reads Updating/Ready. Routes, callbacks, polling and the UI-14 overlay remain intact. Verification: 38 targeted tests, the full frontend suite (120 tests / 25 files) and demo production build passed. Existing Recharts jsdom-size and bundle-size warnings remain. Chromium at 1440/900/390/320px passed active-view changes, keyboard snapshot opening/focus, overlay dismissal, Risk filtering, peer context, API-view selection, target sizing and overflow/exception checks. Screenshots inspected: ignored `artifacts/BNDD-0017/ui03-{overview,risk,peer}-{1440,900,390,320}.png`. `graphify update .` completed with existing parser/indexing limitations; generated graph files remain outside this slice. WebView and other browser engines were not checked. Decision: ready for human feedback; UI-04 must wait for explicit approval.
 
 UI-03 feedback and round 2 result, 2026-12-05: the owner likes the typography but requests selected gold for the current page icon and a more retro/game-like view selection instead of the underline. Applied the selected icon color and replaced the underline with a rounded gold key, dark text, a short lower shadow and a 2px pressed state. Inactive views remain unboxed and platinum; added vertical space to avoid clipping the key shadow. Verification: 29 App tests and demo production build passed. Chromium at 1440/390/320px verified gold selection, no underline, 8px corners, pressed movement, keyboard focus, selection changes, 44px targets and no document overflow/page exceptions. Inspected `artifacts/BNDD-0017/ui03-r2-{header,overview}-{1440,390,320}.png`. Graphify updated AST relationships; generated files remain outside the UI commit. The earlier full 120-test gate remains the broader baseline; it and WebView checks were not repeated for this styling-only revision. Decision: ready for another human review in PR #44; no UI-03 approval or progression to UI-04.
+
+UI-03 approval and UI-04 authorization, 2026-12-05: owner said “Cool ! Approved, lets go to the next phase”. UI-03 round 2 (`5193cef`) is approved. Start the next queued unit, Status (UI-04), on `feat/BNDD-0017-status`, based on the header branch. Carry forward open sections, pixel headings/icons, platinum inactive and gold selected states, rounded game-style controls and no nested frames. Scope: totals, freshness, history controls/table/mobile rows, loading/empty/error presentation and data provenance. Preserve API/adapter boundaries, polling, stale classification and bounded history. No merge of PR #44 or advance to UI-05 is authorized.
+
+UI-04, round 1 result, 2026-12-05: Status now uses open totals and endpoint sections, pixel headings/refresh icon, quiet separators and square mint/coral/gold/blue status indicators. Preserved functional endpoint/message/date fonts, native desktop table and stacked phone layout. History windows use approved game-style controls. Kept the 96-bucket bound and aggregation; added roving keyboard selection (ArrowLeft/ArrowRight/Home/End), selected semantics/details and named 44px newer/older actions so tiny history buckets are not the only touch controls. Demo data is labeled, pending/failed totals use dashes, and notices expose loading/empty/error states. No global Status primitive, API contract, freshness threshold, polling or adapter was changed. Verification: 36 targeted tests and the full 122-test frontend suite passed; demo production build passed. Browser review caught and corrected tablet intrinsic-width overflow and missing history color utilities. Final Chromium checks at 1440/900/390/320px passed table/mobile rendering, totals/provenance, history colors and window selection, keyboard focus/arrows, touch controls, refresh, direct `/status` and analytics-subview entry paths, and no document overflow/page exceptions. Screenshots inspected: `artifacts/BNDD-0017/ui04-status-{1440,900,390,320}.png`. Graphify updated AST relationships; generated files remain outside this UI slice. Existing Recharts/jsdom and bundle-size warnings remain; WebView/other browser engines were not checked. Decision: ready for human feedback; UI-05 must wait for explicit approval. Branch is stacked on approved UI-03, with no merge implied.
+
+UI-04 approval and UI-16 scheduling, 2026-12-05: owner approved Status (`fafdc7e`, PR #45) and requested a smooth, noticeable shine like a retro gold coin, playing once after clicking buttons or icons. Add this to the end of the review queue and execution plan. This authorizes planning the effect, not applying it now. UI-16 is a separate shared-interface feedback checkpoint after the remaining pages, the UI-15 decision (including a decision to retain the existing globe), and educational conventions. Current approved interfaces keep their existing effects until that review. UI-05 remains the next page; no PR merge is implied.
 
 ## Phase 0: design and execution review
 
@@ -175,6 +184,19 @@ Document the boundary for future `features/education/`: deterministic state tran
 Record when Motion or React Flow would earn their dependency cost. Fixed diagrams can use SVG/HTML; coordinated animation or interactive diagram editing requires a concrete experience first. Do not install either library or create empty framework directories now.
 
 Done: future agents can place a lesson without mixing simulations with observations, inventing network topology or introducing a global state framework. Implementing a handshake lesson, propagation simulator, challenges or achievements is a separate follow-up, not authorization granted by this plan.
+
+## Phase 5: final interaction polish
+
+Prerequisite: complete the preceding page/interface reviews, record the UI-15 renderer decision even if no replacement proceeds, and finish phase 4 conventions. UI-16 is the final visual review item, not an effect to add during earlier page migrations.
+
+Implement a restrained retro gold-coin shine on activated buttons and interactive icon controls. Use a smooth gold-to-pale glint that is noticeable at normal size and plays once per activation; start with roughly 600ms as a review candidate, then tune with human feedback. Keep the minimal layout and the existing rounded, raised/pressed control treatment.
+
+- Trigger from the control's native activation so mouse, touch and keyboard receive the same feedback. Decorative icons do not become controls; an icon inside a button shares one effect with its button. Disabled controls do not trigger it.
+- Do not loop or trigger the shine on idle, hover, focus, mount or polling. Rapid activations restart a single effect rather than queueing or stacking effects. It signals activation, not successful completion of an asynchronous action.
+- Preserve selected gold/platinum states, labels, keyboard focus, click handlers and layout. The decorative layer must not intercept input or obscure text. Respect `prefers-reduced-motion` by omitting the moving shine and retaining existing static/pressed feedback.
+- Prefer a small shared CSS treatment using transform/opacity and existing tokens, without an animation dependency. Inspect actual controls at implementation time rather than adding unused infrastructure now.
+
+Verification: check one visible pass per mouse/touch/keyboard activation, repeat clicks, disabled controls, no doubled button/icon effect, reduced motion, cleanup after navigation and no clipping or layout shifts. Review desktop and narrow-screen samples across previously approved interfaces, including selected and inactive icon controls. Run relevant behavior tests and the frontend build. Present the effect for its own human feedback; tune and obtain explicit UI-16 approval before treating this polish as complete.
 
 ## Execution rules and rollback
 

@@ -4,7 +4,7 @@
 
 ## Scope and usage
 
-`apps/web/src/styles.css` imports `components/visualization/observatory.css`. Its `.observatory-theme` root scopes the palette, typography, chart colors, controls, tooltips and motion rules to Network Analytics and the UI-03 header candidate. Existing shared primitives retain their appearance elsewhere. The global font-face/display token is inert until explicitly used.
+`apps/web/src/styles.css` imports `components/visualization/observatory.css`. Its `.observatory-theme` root scopes the palette, typography, chart colors, controls, tooltips and motion rules to Network Analytics, the approved header and Status. Existing shared primitives retain their appearance elsewhere. The global font-face/display token is inert until explicitly used.
 
 - Keep existing `Card`, `Button` and `Badge` exports. Their `data-slot` attributes provide stable styling targets; button `data-variant` and `data-size` retain native behavior while allowing scoped adaptation.
 - Use `Button size="icon"` with an accessible name for a 44px action. Use the existing normal variants for other actions.
@@ -23,11 +23,21 @@ Use the self-hosted pixel font for navigation labels, group captions, short tool
 
 Idle navigation uses `text-platinum` (`#cbd5e1`), hover uses `text-platinum-strong` (`#f1f5f9`), and the selected destination retains Bitcoin gold. Facets use a lighter 28% shadow and brighter 65% highlight. Preserve the distinct selected marker/background and avoid idle animation or extra glow.
 
-## Header candidate (UI-03)
+## Approved header (UI-03)
 
-UI-03 awaits human review. Reuse the destination icon map for the sidebar and header; the current page's header icon uses selected gold. Keep the title in pixel type and subview/node data in functional mono. Page-view navigation has no outer tray. Following round 2 feedback, the selected view uses a rounded gold game key with dark text, a short lower shadow and a 2px pressed state instead of an underline. Inactive views remain unboxed/platinum. Preserve `aria-current="page"`, native button keyboard behavior, visible focus and 44px targets. At narrower widths, navigation occupies its own horizontally scrollable row. Peer node addresses wrap without a frame, and the Risk filter retains its controlled value and callback.
+The owner approved UI-03 round 2 on 2026-12-05. Reuse the destination icon map for the sidebar and header; the current page's header icon uses selected gold. Keep the title in pixel type and subview/node data in functional mono. Page-view navigation has no outer tray. Following round 2 feedback, the selected view uses a rounded gold game key with dark text, a short lower shadow and a 2px pressed state instead of an underline. Inactive views remain unboxed/platinum. Preserve `aria-current="page"`, native button keyboard behavior, visible focus and 44px targets. At narrower widths, navigation occupies its own horizontally scrollable row. Peer node addresses wrap without a frame, and the Risk filter retains its controlled value and callback.
 
-The snapshot entry is a quiet rounded control with an unboxed antenna glyph, compact verified counts and explicit demo provenance. Its updating state does not claim live observation. Mobile retains a named 44px icon control. This review covers the entry only; the snapshot overlay remains UI-14. Preserve all existing page selection, snapshot opening/dismissal, runtime gates and data behavior. Wait for UI-03 approval before UI-04.
+The snapshot entry is a quiet rounded control with an unboxed antenna glyph, compact verified counts and explicit demo provenance. Its updating state does not claim live observation. Mobile retains a named 44px icon control. This approval covers the entry only; the snapshot overlay remains UI-14. Preserve all existing page selection, snapshot opening/dismissal, runtime gates and data behavior.
+
+## Approved Status (UI-04)
+
+The owner approved UI-04 round 1 on 2026-12-05. Use open totals and endpoint sections with quiet separators; keep endpoint addresses, messages, timestamps and history details in functional fonts. Pixel headings, square status dots and mint/coral/gold/blue state colors carry the retro identity without nested frames or pulsing indicators. Label demo data explicitly and show unavailable totals while the initial read is pending or fails. Scope status label overrides to `status-page.css`; do not restyle `Status` globally.
+
+Reuse approved game-style buttons for the selected history window and 44px refresh/newer/older actions. Dense history remains capped at 96 clickable buckets. Provide one keyboard stop per history strip with ArrowLeft/ArrowRight/Home/End selection, plus named 44px newer/older controls for touch. Keep selected details textual, labeled and announced. Desktop retains a native table in a focusable scroll region; phones use open stacked endpoint sections. Preserve 30s polling, five-minute freshness, existing history aggregation, both Status entry paths and API boundaries. Crawler Runs (UI-05) is the next review unit.
+
+## Deferred activation shine (UI-16)
+
+The owner requested a smooth, one-time retro gold-coin glint after activating buttons or interactive icons. It is scheduled as the final review item in the [execution plan](../design_docs/BNDD-0017/implementation-plan.md#phase-5-final-interaction-polish); do not implement it during intervening page work. Preserve the current effects until that separately reviewed polish. The future effect must support native keyboard/touch activation, avoid loops/double effects and omit moving shine under reduced motion.
 
 ## Source and assets
 
