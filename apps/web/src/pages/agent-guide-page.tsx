@@ -1,25 +1,32 @@
-import { Check, Clipboard, ExternalLink, LoaderCircle, RotateCw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { getAgentsGuideMarkdown, getAgentsGuideUrl } from "@/lib/api/docs-http";
+
+import "./agent-guide-page.css";
 
 export function AgentGuidePage() {
   const [markdown, setMarkdown] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string | null>(null);
+  const copyTimeout = useRef<number | undefined>(undefined);
   const guideUrl = getAgentsGuideUrl();
 
   useEffect(() => {
     void refreshGuide();
+    return () => window.clearTimeout(copyTimeout.current);
   }, []);
 
   async function refreshGuide() {
     setIsLoading(true);
     setError(null);
     setCopied(false);
+    setCopyError(null);
+    window.clearTimeout(copyTimeout.current);
 
     try {
       setMarkdown(await getAgentsGuideMarkdown());
@@ -32,77 +39,81 @@ export function AgentGuidePage() {
   }
 
   async function copyMarkdown() {
-    await navigator.clipboard.writeText(markdown);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
+    setCopyError(null);
+    try {
+      await navigator.clipboard.writeText(markdown);
+      setCopied(true);
+      window.clearTimeout(copyTimeout.current);
+      copyTimeout.current = window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopyError("Could not copy Markdown. Open Raw to copy the source manually.");
+    }
   }
 
   return (
-    <Card>
-      <CardContent className="space-y-5 p-3 sm:space-y-6 sm:p-6">
-        <div className="flex flex-col gap-4 border-b border-border/80 pb-5 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-2">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-primary">
-              Agent Guide
-            </p>
-            <p className="max-w-3xl text-sm text-muted-foreground">
-              Workflow-first Markdown for agents that need cheap API entry points, caching rules, and exact places to consult OpenAPI.
+    <section className="observatory-theme agent-guide-page min-w-0 space-y-6" data-page="agent-guide" aria-labelledby="agent-guide-title">
+        <header className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0 max-w-2xl space-y-3">
+            <Badge variant="muted">Markdown source</Badge>
+            <h1 id="agent-guide-title" className="agent-guide-title">Agent Guide</h1>
+            <p className="text-sm leading-6 text-muted-foreground">
+              API workflows, caching rules and when to consult OpenAPI. Copy the complete Markdown or open the raw source.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="agent-guide-actions flex shrink-0 flex-wrap items-center gap-2">
             <Button
               type="button"
               variant="ghost"
-              size="sm"
-              className="h-9 w-9 px-0"
+              size="icon"
               aria-label="Refresh agent guide"
               title="Refresh agent guide"
               onClick={() => void refreshGuide()}
               disabled={isLoading}
             >
-              {isLoading ? (
-                <LoaderCircle className="h-4 w-4 animate-spin" />
-              ) : (
-                <RotateCw className="h-4 w-4" />
-              )}
+              <PixelIcon name="refresh" className="size-5 text-platinum" />
             </Button>
             <Button
               type="button"
-              variant="secondary"
+              variant="default"
               size="sm"
+              className="min-w-40"
               onClick={() => void copyMarkdown()}
-              disabled={!markdown}
+              disabled={isLoading || !markdown}
             >
-              {copied ? <Check className="h-4 w-4" /> : <Clipboard className="h-4 w-4" />}
+              <PixelIcon name={copied ? "check" : "clipboard"} className="size-4 shrink-0" />
               {copied ? "Copied" : "Copy markdown"}
             </Button>
             <a
               href={guideUrl}
-              className="inline-flex h-9 items-center justify-center gap-2 rounded-[6px] border border-primary/25 bg-primary/10 px-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary transition-colors hover:bg-primary/14"
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
+              data-slot="button"
+              data-variant="ghost"
+              data-size="sm"
             >
-              <ExternalLink className="h-4 w-4" />
+              <PixelIcon name="externalLink" className="size-4 shrink-0" />
               Raw
             </a>
           </div>
-        </div>
+        </header>
+        <p role="status" className="sr-only">{copied ? "Markdown copied." : ""}</p>
+        {copyError ? <p role="alert" className="agent-guide-notice text-sm leading-6 text-destructive">{copyError}</p> : null}
 
         {isLoading ? (
-          <p className="text-sm text-muted-foreground">Loading agent guide markdown.</p>
+          <p role="status" className="agent-guide-notice text-sm text-muted-foreground">Loading agent guide markdown.</p>
         ) : error ? (
-          <div className="rounded-[10px] border border-red-500/30 bg-background/70 p-4">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-red-300">
+          <div role="alert" className="agent-guide-notice space-y-2 text-sm leading-6 text-destructive">
+            <p className="font-display text-[10px] leading-5">
               Guide unavailable
             </p>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            <p>
               Could not load agents.md: {error}
             </p>
           </div>
-        ) : (
-          <pre className="panel-scrollbar max-h-[calc(100vh-13rem)] overflow-auto rounded-[12px] border border-border/80 bg-background/78 p-4 text-[12px] leading-6 text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
+        ) : markdown ? (
+          <pre role="region" aria-label="Agent guide Markdown" tabIndex={0} className="agent-guide-source panel-scrollbar max-h-[calc(100svh-15rem)] overflow-auto border-t border-border pt-6 font-mono text-xs leading-6 text-platinum">
             <code>{markdown}</code>
           </pre>
-        )}
-      </CardContent>
-    </Card>
+        ) : <p role="status" className="agent-guide-notice text-sm text-muted-foreground">No guide content available.</p>}
+    </section>
   );
 }

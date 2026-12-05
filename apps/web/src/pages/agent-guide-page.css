@@ -1,0 +1,32 @@
+.agent-guide-page .agent-guide-title {
+  font: 12px/1.8 var(--font-display);
+  color: var(--color-platinum-strong);
+}
+
+.agent-guide-page .agent-guide-actions [data-slot="button"]:not([data-size="icon"]) {
+  padding-inline: 12px;
+  font: 8px/1.8 var(--font-display);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.agent-guide-page .agent-guide-source {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+
+.agent-guide-page .agent-guide-notice {
+  border-left: 2px solid var(--color-border);
+  padding-left: 1rem;
+}
+
+.agent-guide-page .agent-guide-notice[role="alert"] {
+  border-color: var(--color-destructive);
+}
+
+@media (min-width: 640px) {
+  .agent-guide-page .agent-guide-title {
+    font-size: 16px;
+  }
+}
