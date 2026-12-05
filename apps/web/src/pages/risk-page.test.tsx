@@ -1,15 +1,19 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { BtcAppClient } from "@/lib/api/client";
 
 import { RiskPage } from "./risk-page";
 
+const originalInnerWidth = window.innerWidth;
+
 afterEach(() => {
   cleanup();
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  window.innerWidth = originalInnerWidth;
 });
 
 function makeClient(overrides: Partial<BtcAppClient> = {}): BtcAppClient {
@@ -152,7 +156,7 @@ describe("RiskPage", () => {
     expect(screen.getAllByRole("button", { name: "Overview" })[0].getAttribute("aria-current")).toBe("true");
     expect(screen.getAllByRole("button", { name: "Dashboard" }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole("button", { name: "References" }).length).toBeGreaterThan(0);
-    const sectionsButton = screen.getByRole("button", { name: /Sections/ });
+    const sectionsButton = screen.getByRole("combobox", { name: "Article section" });
     expect(sectionsButton.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(sectionsButton);
     expect(sectionsButton.getAttribute("aria-expanded")).toBe("true");
@@ -160,10 +164,12 @@ describe("RiskPage", () => {
     expect(sectionsButton.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(sectionsButton);
     expect(sectionsButton.getAttribute("aria-expanded")).toBe("true");
-    const overviewButton = screen.getAllByRole("button", { name: "Overview" })[0];
-    expect(overviewButton.className).toContain("cursor-pointer");
+    const overviewButton = within(screen.getByRole("navigation", { name: "Identity Concentration Signals on this page" })).getByRole("button", { name: "Overview" });
+    expect(overviewButton.getAttribute("type")).toBe("button");
     expect(screen.queryByRole("link", { name: "Overview" })).toBeNull();
     expect(screen.getByText("Verified nodes")).toBeTruthy();
+    expect(screen.getAllByText("Example data")).toHaveLength(2);
+    expect(screen.queryByText("Latest run")).toBeNull();
     expect(screen.getByText("Top clusters to review")).toBeTruthy();
     expect(screen.getByText("A Sybil problem starts when one real participant can look like many independent participants. In a peer-to-peer network this matters because software often makes decisions from the identities it can see: which peers to connect to, which addresses to learn from, and how diverse the surrounding network appears.")).toBeTruthy();
     expect(screen.getAllByText("Top ASN share").length).toBeGreaterThan(0);
@@ -173,11 +179,14 @@ describe("RiskPage", () => {
     expect(document.body.textContent).not.toMatch(/\b(attacker|malicious)\b/i);
     expect(document.body.textContent).not.toMatch(/shared control|controlled by one entity/i);
 
-    fireEvent.click(overviewButton);
+    fireEvent.click(screen.getByRole("option", { name: "Overview" }));
 
     expect(window.location.hash).toBe("");
     expect(sectionsButton.getAttribute("aria-expanded")).toBe("false");
     expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
+    vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: true }));
+    fireEvent.click(overviewButton);
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ behavior: "auto", block: "start" });
 
     fireEvent.click(screen.getByRole("button", { name: "Cards" }));
 
@@ -194,6 +203,20 @@ describe("RiskPage", () => {
     );
 
     expect((await screen.findByRole("alert")).textContent).toBe("Risk metrics failed to load: api unavailable");
+  });
+
+  it("removes an open compact popup when switching to desktop navigation", async () => {
+    render(<RiskPage client={makeClient()} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Open Identity Concentration Signals" }));
+    fireEvent.click(screen.getByRole("combobox", { name: "Article section" }));
+    expect(screen.getAllByRole("option")).toHaveLength(6);
+    window.innerWidth = 1440;
+    fireEvent.resize(window);
+    expect(screen.queryByRole("combobox", { name: "Article section" })).toBeNull();
+    expect(screen.queryByRole("listbox")).toBeNull();
+    window.innerWidth = 900;
+    fireEvent.resize(window);
+    expect(screen.getByRole("combobox", { name: "Article section" }).getAttribute("aria-expanded")).toBe("false");
   });
 
   it("labels demo provenance and keeps the filter when bounded reads refresh", async () => {

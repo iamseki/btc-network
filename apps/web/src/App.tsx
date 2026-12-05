@@ -755,7 +755,6 @@ export function App() {
               {selectedPage === "risk" ? (
                 <RiskPage
                   client={client}
-                  showHeader={false}
                   topicFilter={riskTopicFilter}
                   onTopicFilterChange={setRiskTopicFilter}
                 />

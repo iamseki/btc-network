@@ -11,7 +11,7 @@ Web-first frontend, thin Tauri desktop adapter.
 
 ## Visual Direction
 
-- [BNDD-0017](../design_docs/BNDD-0017/BNDD-0017.md) governs the incremental refactor. Network Analytics, sidebar, header, Status, Crawler Runs and the Risk library are approved references. The Risk article/detail interface (UI-07) is next in the review queue. Use the [design conventions](./frontend-design-system.md); remaining interfaces await their own human review before migration. The requested activation shine is deferred to final polish (UI-16).
+- [BNDD-0017](../design_docs/BNDD-0017/BNDD-0017.md) governs the incremental refactor. Network Analytics, sidebar, header, Status, Crawler Runs and the Risk library are approved references. The Risk article/detail interface is the UI-07 review candidate, with separately scoped reading and widget styling. Use the [design conventions](./frontend-design-system.md); remaining interfaces await their own human review before migration. The requested activation shine is deferred to final polish (UI-16).
 
 - Keep the black / carbon base with restrained Bitcoin-gold highlights
 - Prefer a retro instrument-panel or terminal-console feel over a generic SaaS dashboard

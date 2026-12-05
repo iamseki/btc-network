@@ -23,7 +23,7 @@ type SybilSignal = {
 
 const SYBIL_DASHBOARD = {
   stats: [
-    { label: "Verified nodes", value: "1,284", detail: "latest finished crawler run" },
+    { label: "Verified nodes", value: "1,284", detail: "illustrative finished run" },
     { label: "Top ASN share", value: "9.7%", detail: "watch threshold: 8%" },
     { label: "Top prefix uniformity", value: "86%", detail: "review threshold: 80%" },
   ],
@@ -131,8 +131,12 @@ const riskArticleWidgets: Record<
 
 function SybilDashboardWidget() {
   return (
-    <div className="space-y-4">
-      <div className="grid gap-3 md:grid-cols-3">
+    <div className="space-y-6" data-article-widget="dashboard">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-mono text-[10px] text-muted-foreground">Illustrative snapshot</p>
+        <Badge variant="muted">Example data</Badge>
+      </div>
+      <div className="grid grid-cols-2 gap-6 md:grid-cols-3">
         {SYBIL_DASHBOARD.stats.map((stat) => (
           <SybilStatCard
             key={stat.label}
@@ -142,24 +146,23 @@ function SybilDashboardWidget() {
           />
         ))}
       </div>
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)]">
-        <div className="rounded-[10px] border border-border/80 bg-background/70 p-4">
+      <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+        <div className="min-w-0 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h4 className="text-base font-semibold text-foreground">Top clusters to review</h4>
-            <Badge variant="muted">Latest run</Badge>
+            <h4 className="risk-widget-title">Top clusters to review</h4>
           </div>
           <div className="mt-4 grid gap-3">
             {SYBIL_DASHBOARD.prefixClusters.map((prefix) => (
               <div key={prefix.prefix} className="space-y-2">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="font-mono text-xs text-foreground">{prefix.prefix}</p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="break-all font-mono text-xs text-platinum">{prefix.prefix}</p>
                   <p className="text-xs text-muted-foreground">
                     {prefix.nodes} nodes / {prefix.uniformity}% uniform
                   </p>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-muted">
+                <div className="h-1.5 overflow-hidden bg-muted" aria-hidden="true">
                   <div
-                    className="h-full rounded-full bg-primary"
+                    className="h-full bg-primary"
                     style={{ width: `${prefix.uniformity}%` }}
                   />
                 </div>
@@ -167,11 +170,11 @@ function SybilDashboardWidget() {
             ))}
           </div>
         </div>
-        <div className="rounded-[10px] border border-border/80 bg-background/70 p-4">
-          <h4 className="text-base font-semibold text-foreground">How to read it</h4>
-          <ul className="mt-3 grid gap-3 text-sm leading-6 text-muted-foreground">
+        <div className="min-w-0">
+          <h4 className="risk-widget-title">How to read it</h4>
+          <ul className="mt-3 grid list-disc gap-3 pl-4 text-sm leading-6 text-muted-foreground">
             {SYBIL_DASHBOARD.readingGuide.map((bullet) => (
-              <li key={bullet} className="border-l border-primary/35 pl-3">
+              <li key={bullet}>
                 {bullet}
               </li>
             ))}
@@ -184,9 +187,10 @@ function SybilDashboardWidget() {
 
 function SybilSignalsWidget() {
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-5" data-article-widget="signals">
+      <Badge variant="muted">Example data</Badge>
       {SYBIL_SIGNALS.map((signal) => (
-        <div key={`${signal.kind}-${signal.clusterKey}`} className="rounded-[10px] border border-border/80 bg-background/70 p-4">
+        <div key={`${signal.kind}-${signal.clusterKey}`} className="min-w-0 border-t border-border pt-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
@@ -197,7 +201,7 @@ function SybilSignalsWidget() {
                   {signal.kind}
                 </p>
               </div>
-              <h4 className="mt-2 text-base font-semibold text-foreground">
+              <h4 className="mt-2 break-words text-sm font-semibold text-platinum">
                 {signal.clusterType} {signal.clusterKey}: {signal.label}
               </h4>
             </div>
@@ -215,26 +219,26 @@ function SybilSignalsWidget() {
 
 function SybilBoundariesWidget() {
   return (
-    <div className="grid gap-3 md:grid-cols-2">
+    <ul className="grid list-disc gap-4 pl-4 text-sm leading-7 text-muted-foreground md:grid-cols-2 md:gap-x-8">
       {SYBIL_BOUNDARIES.map((boundary) => (
-        <div key={boundary} className="rounded-[10px] border border-border/70 bg-muted/20 p-3 text-sm leading-6 text-muted-foreground">
+        <li key={boundary}>
           {boundary}
-        </div>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 
 function SybilReferencesWidget() {
   return (
-    <div className="grid gap-3 md:grid-cols-2">
+    <div className="grid gap-x-8 gap-y-4 md:grid-cols-2">
       {SYBIL_REFERENCES.map((reference) => (
         <a
           key={reference.href}
           href={reference.href}
           target="_blank"
           rel="noreferrer"
-          className="block rounded-[10px] border border-border/80 bg-background/70 p-4 transition-colors hover:border-primary/45 hover:bg-background/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="block min-w-0 border-t border-border py-4 transition-colors hover:text-platinum-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <div className="grid gap-2">
             <Badge variant="muted">{reference.label}</Badge>
@@ -257,11 +261,11 @@ function SybilStatCard({
   detail: string;
 }) {
   return (
-    <div className="rounded-[10px] border border-border/80 bg-background/70 p-4">
-      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+    <div className="min-w-0 border-b border-border pb-4 last:col-span-2 md:last:col-span-1">
+      <p className="font-display text-[8px] leading-4 text-platinum">
         {label}
       </p>
-      <p className="mt-2 font-mono text-2xl font-semibold text-foreground">{value}</p>
+      <p className="mt-2 font-mono text-2xl text-platinum-strong">{value}</p>
       <p className="mt-1 text-xs leading-5 text-muted-foreground">{detail}</p>
     </div>
   );
@@ -269,7 +273,7 @@ function SybilStatCard({
 
 function UnknownRiskArticleWidget({ widgetType }: { widgetType: string }) {
   return (
-    <div className="rounded-[10px] border border-dashed border-primary/45 bg-primary/8 p-4">
+    <div role="status" className="border-l-2 border-primary/45 py-2 pl-4">
       <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
         Widget not implemented
       </p>

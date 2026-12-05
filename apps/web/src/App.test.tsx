@@ -383,8 +383,8 @@ describe("App sidebar shell", () => {
     fireEvent.change(topicFilter, { target: { value: "" } });
 
     fireEvent.click(screen.getByRole("button", { name: "Open Identity Concentration Signals" }));
-    fireEvent.click(screen.getByRole("button", { name: /Sections/ }));
-    fireEvent.click(screen.getAllByRole("button", { name: "Overview" })[0]);
+    fireEvent.click(screen.getByRole("combobox", { name: "Article section" }));
+    fireEvent.click(screen.getByRole("option", { name: "Overview" }));
 
     expect(window.location.pathname).toBe("/");
     expect(window.location.hash).toBe("");

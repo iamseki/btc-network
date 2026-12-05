@@ -34,3 +34,63 @@
     grid-row: span 3;
   }
 }
+
+.risk-article .risk-reading-section {
+  border-top: 1px solid var(--color-border);
+  padding-top: 1.5rem;
+}
+
+.risk-article .risk-reading-section > h3 {
+  font-family: var(--font-display);
+  font-size: 10px;
+  line-height: 1.75;
+  color: var(--color-primary);
+}
+
+/* Let the final heading reach the reading anchor without an unrelated tail spacer. */
+.risk-article .risk-reading-section:last-child {
+  min-height: calc(100svh - 10rem);
+}
+
+.risk-article .risk-reading-section > div > p,
+.risk-article .risk-reading-section > div > ul {
+  max-width: 70ch;
+}
+
+.risk-article .risk-section-link {
+  position: relative;
+  min-height: 44px;
+  border-radius: 6px;
+  padding: 10px 12px;
+  text-align: left;
+  font: 8px/20px var(--font-display);
+  color: var(--color-platinum);
+  cursor: pointer;
+}
+
+.risk-article .risk-section-link:hover {
+  background: var(--color-muted);
+  color: var(--color-platinum-strong);
+}
+
+.risk-article .risk-section-link[aria-current="true"] {
+  background: color-mix(in srgb, var(--color-primary) 5%, transparent);
+  color: var(--color-primary);
+}
+
+.risk-article .risk-section-link[aria-current="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 30%;
+  bottom: 30%;
+  width: 2px;
+  background: var(--color-primary);
+}
+
+.risk-article .risk-widget-title {
+  font-family: var(--font-display);
+  font-size: 9px;
+  line-height: 1.75;
+  color: var(--color-platinum);
+}

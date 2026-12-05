@@ -1,17 +1,10 @@
-import {
-  ArrowLeft,
-  ChevronRight,
-  CircleHelp,
-  LoaderCircle,
-  RotateCw,
-  Search,
-} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Combobox } from "@/components/ui/combobox";
 import { PixelIcon } from "@/components/ui/pixel-icon";
 import { TextInput } from "@/components/ui/text-input";
 import { DataProvenance } from "@/components/visualization/data-provenance";
@@ -35,7 +28,6 @@ import "./risk-page.css";
 
 type RiskPageProps = {
   client: BtcAppClient;
-  showHeader?: boolean;
   topicFilter?: string;
   onTopicFilterChange?: (value: string) => void;
 };
@@ -63,7 +55,6 @@ type RiskTopicSection = {
 
 export function RiskPage({
   client,
-  showHeader = true,
   topicFilter: controlledTopicFilter,
   onTopicFilterChange,
 }: RiskPageProps) {
@@ -210,14 +201,10 @@ export function RiskPage({
     networkOutcomes.length > 0;
   const topicFilterControl = (
     <div className="relative min-w-0 flex-1 sm:w-72 sm:flex-none">
-      {selectedTopic ? (
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-      ) : (
-        <PixelIcon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-platinum" />
-      )}
+      <PixelIcon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-platinum" />
       <TextInput
         aria-label="Filter risk topics"
-        className={selectedTopic ? "h-9 rounded-[8px] pl-9 pr-3 text-xs" : "h-11 rounded-lg pl-12 pr-3 text-sm"}
+        className="h-11 rounded-lg pl-12 pr-3 text-sm"
         placeholder="Filter topics"
         value={topicFilter}
         onChange={(event) => setTopicFilter(event.target.value)}
@@ -226,7 +213,7 @@ export function RiskPage({
   );
 
   return (
-    <Card className={selectedTopic ? undefined : "observatory-theme risk-library min-w-0"} data-page={selectedTopic ? "risk-article" : "risk-library"}>
+    <Card className={`observatory-theme min-w-0 ${selectedTopic ? "risk-article" : "risk-library"}`} data-page={selectedTopic ? "risk-article" : "risk-library"}>
       <CardContent className="space-y-5 p-3 sm:space-y-7 sm:p-6">
         {!selectedTopic ? (
           <div className="space-y-4 border-b border-border pb-5">
@@ -248,71 +235,7 @@ export function RiskPage({
             </div>
             {hasControlledTopicFilter ? null : topicFilterControl}
           </div>
-        ) : showHeader ? (
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/80 pb-4 sm:items-center sm:pb-5">
-            <div className="min-w-0">
-              <h1 className="sr-only">Risk</h1>
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-primary">
-                  Risk Library
-                </p>
-                <HeaderTooltip
-                  label="Risk Library context"
-                  tooltip={
-                    demoMode
-                      ? "Demo risk library with crawler-visible evidence and limitation notes."
-                      : "Crawler-visible risk library with evidence cards, scores, and limitation notes."
-                  }
-                />
-                <span className="hidden h-3 w-px bg-border/80 sm:inline-block" />
-                <span className="font-mono text-[11px] text-foreground">
-                  {latestRun?.phase ?? "Awaiting run"}
-                </span>
-              </div>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {riskTopics.length} evidence topics; filter by signal, category, or status
-              </p>
-            </div>
-            <div className="flex w-full flex-wrap items-center justify-start gap-2 sm:w-auto sm:justify-end">
-              {topicFilterControl}
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                <Badge variant="muted">Crawler-visible</Badge>
-                <Badge variant="muted">Evidence topics</Badge>
-                <Badge variant="muted">No verdict claims</Badge>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 w-8 rounded-md px-0"
-                  aria-label="Refresh risk metrics"
-                  title="Refresh risk metrics"
-                  onClick={() => void refreshRisk()}
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    <LoaderCircle className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <RotateCw className="h-4 w-4" />
-                  )}
-                </Button>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div
-            className={
-              hasControlledTopicFilter
-                ? "sr-only"
-                : "flex flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-4 sm:pb-5"
-            }
-          >
-            <h1 className="sr-only">Risk</h1>
-            <p className="min-w-0 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
-              {riskTopics.length} evidence topics
-            </p>
-            {hasControlledTopicFilter ? null : topicFilterControl}
-          </div>
-        )}
+        ) : <h1 className="sr-only">Risk</h1>}
 
         {isLoading ? (
           <StatusPanel
@@ -674,7 +597,6 @@ function RiskTopicDetailView({
   onBack: () => void;
 }) {
   const isSybilTopic = topic.id === "identity-concentration";
-  const [isSectionMenuOpen, setIsSectionMenuOpen] = useState(false);
   const [activeSectionId, setActiveSectionId] = useState(() => {
     return isSybilTopic ? identityConcentrationArticle.navItems[0].id : topic.sections[0]?.id ?? "metrics";
   });
@@ -769,54 +691,34 @@ function RiskTopicDetailView({
     };
   }, [menuItems, topic.id]);
 
-  useEffect(() => {
-    if (!isSectionMenuOpen) {
-      return;
-    }
-
-    function closeSectionMenuOnOutsidePointer(event: PointerEvent) {
-      if (event.target instanceof Element && event.target.closest("[data-risk-section-menu]")) {
-        return;
-      }
-
-      setIsSectionMenuOpen(false);
-    }
-
-    document.addEventListener("pointerdown", closeSectionMenuOnOutsidePointer);
-
-    return () => {
-      document.removeEventListener("pointerdown", closeSectionMenuOnOutsidePointer);
-    };
-  }, [isSectionMenuOpen]);
-
   function sectionDomId(sectionId: string) {
     return `risk-topic-${topic.id}-${sectionId}`;
   }
 
   function scrollToSection(sectionId: string) {
     document.getElementById(sectionDomId(sectionId))?.scrollIntoView({
-      behavior: "smooth",
+      behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
       block: "start",
     });
-    setIsSectionMenuOpen(false);
+    setActiveSectionId(sectionId);
   }
 
   return (
-    <article className="space-y-5">
+    <article className="min-w-0 space-y-6" aria-label={topic.title}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-4">
-        <Button type="button" variant="ghost" size="sm" className="h-8 rounded-md px-2" onClick={onBack}>
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Cards
+        <Button type="button" variant="ghost" size="sm" onClick={onBack}>
+          <PixelIcon name="chevronLeft" className="size-4" />
+          <span className="font-display text-[9px] tracking-normal">Cards</span>
         </Button>
         <Badge variant={topic.status === "ready" ? "muted" : "default"}>
           {topic.status === "ready" ? "Available card" : "Evidence article"}
         </Badge>
       </div>
 
-      <div className="grid gap-7 xl:grid-cols-[minmax(0,1fr)_13rem]">
-        <div className="min-w-0 space-y-6 pb-[45vh]">
-          <header>
-            <h2 className="text-2xl font-semibold text-foreground sm:text-3xl">
+      <div className="grid min-w-0 gap-8 xl:grid-cols-[minmax(0,1fr)_12rem] xl:gap-10">
+        <div className="risk-reading-content min-w-0 space-y-8">
+          <header className="space-y-3">
+            <h2 className="font-display text-xs leading-7 text-platinum sm:text-sm lg:text-base lg:leading-8">
               {topic.title}
             </h2>
             <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">
@@ -825,12 +727,10 @@ function RiskTopicDetailView({
           </header>
 
           <CompactSectionMenu
-            isOpen={isSectionMenuOpen}
             activeItemId={activeSectionId}
             items={menuItems}
             label={topic.title}
             onSelect={scrollToSection}
-            onToggle={() => setIsSectionMenuOpen((current) => !current)}
             portalElement={headerActionsElement}
           />
 
@@ -839,7 +739,7 @@ function RiskTopicDetailView({
           ) : (
             <>
               {topic.sections.map((section) => (
-                <section key={section.id} id={sectionDomId(section.id)} className="scroll-mt-6 space-y-3">
+                <section key={section.id} id={sectionDomId(section.id)} className="scroll-mt-40 space-y-4 xl:scroll-mt-28">
                   <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
                     {section.label}
                   </p>
@@ -861,7 +761,7 @@ function RiskTopicDetailView({
                 </section>
               ))}
 
-              <section id={sectionDomId("metrics")} className="scroll-mt-6 space-y-3">
+              <section id={sectionDomId("metrics")} className="scroll-mt-40 space-y-4 xl:scroll-mt-28">
                 <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
                   Metrics
                 </p>
@@ -880,7 +780,7 @@ function RiskTopicDetailView({
                 </div>
               </section>
 
-              <section id={sectionDomId("limits")} className="scroll-mt-6 space-y-3">
+              <section id={sectionDomId("limits")} className="scroll-mt-40 space-y-4 xl:scroll-mt-28">
                 <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
                   Limits
                 </p>
@@ -919,16 +819,16 @@ function OnThisPageMenu({
   onSelect: (sectionId: string) => void;
 }) {
   return (
-    <aside className="hidden xl:block">
+    <aside className="sticky top-28 hidden self-start xl:block">
       <nav
         aria-label={`${label} on this page`}
-        className="fixed right-6 top-[11rem] z-[8] w-56 max-h-[calc(100vh-12.5rem)] overflow-y-auto"
+        className="max-h-[calc(100vh-8rem)] overflow-y-auto"
       >
         <div className="pb-2">
-          <p className="text-sm font-semibold text-foreground">On this page</p>
+          <p className="font-display text-[9px] leading-5 text-platinum">On this page</p>
           <p className="mt-0.5 text-xs text-muted-foreground">Article sections</p>
         </div>
-        <div className="mt-3 grid gap-0.5 border-l border-border/80">
+        <div className="mt-3 grid gap-1">
           {items.map((item) => {
             const isActive = item.id === activeItemId;
 
@@ -937,11 +837,7 @@ function OnThisPageMenu({
                 key={item.id}
                 type="button"
                 aria-current={isActive ? "true" : undefined}
-                className={
-                  isActive
-                    ? "-ml-px cursor-pointer rounded-r-[8px] border-l-2 border-primary bg-primary/10 py-1.5 pl-3 pr-2 text-left text-sm font-medium text-primary transition-colors"
-                    : "-ml-px cursor-pointer rounded-r-[8px] border-l-2 border-transparent py-1.5 pl-3 pr-2 text-left text-sm text-muted-foreground transition-colors hover:border-border hover:bg-muted/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                }
+                className="risk-section-link"
                 onClick={() => onSelect(item.id)}
               >
                 {item.label}
@@ -956,73 +852,39 @@ function OnThisPageMenu({
 
 function CompactSectionMenu({
   activeItemId,
-  isOpen,
   items,
   label,
   onSelect,
-  onToggle,
   portalElement,
 }: {
   activeItemId: string;
-  isOpen: boolean;
   items: { id: string; label: string }[];
   label: string;
   onSelect: (sectionId: string) => void;
-  onToggle: () => void;
   portalElement: HTMLElement | null;
 }) {
-  const activeItemLabel = items.find((item) => item.id === activeItemId)?.label ?? "Overview";
+  const [wideViewport, setWideViewport] = useState(() => window.innerWidth >= 1280);
+
+  useEffect(() => {
+    function handleResize() { setWideViewport(window.innerWidth >= 1280); }
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   const menu = (
     <nav
       aria-label={`${label} compact section menu`}
-      data-risk-section-menu=""
-      className={portalElement ? "relative xl:hidden" : "sticky top-[4.75rem] z-[2] xl:hidden"}
+      className={portalElement ? "relative xl:hidden" : "sticky top-40 z-10 xl:hidden"}
     >
-      <button
-        type="button"
-        className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-[8px] border border-border/80 bg-card px-3 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        aria-expanded={isOpen}
-        onClick={onToggle}
-      >
-        <span>Sections</span>
-        <span className="hidden max-w-28 truncate text-muted-foreground sm:inline">
-          {activeItemLabel}
-        </span>
-        <ChevronRight
-          className={
-            isOpen
-              ? "h-4 w-4 rotate-90 text-primary transition-transform"
-              : "h-4 w-4 text-primary transition-transform"
-          }
-        />
-      </button>
-      {isOpen ? (
-        <div className="absolute right-0 top-[calc(100%+0.5rem)] z-30 grid max-h-[calc(100vh-6rem)] w-[min(calc(100vw-2rem),18rem)] gap-1 overflow-y-auto rounded-[10px] border border-border/80 bg-card/98 p-2 shadow-[0_18px_42px_rgba(0,0,0,0.34)] backdrop-blur">
-          {items.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              aria-current={item.id === activeItemId ? "true" : undefined}
-              className={
-                item.id === activeItemId
-                  ? "cursor-pointer rounded-[8px] bg-primary/10 px-3 py-2 text-left text-sm text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  : "cursor-pointer rounded-[8px] px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-primary/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              }
-              onClick={() => onSelect(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      ) : null}
+      {wideViewport ? null : <Combobox
+        label="Article section"
+        value={activeItemId}
+        options={items.map((item) => ({ value: item.id, label: item.label }))}
+        onValueChange={onSelect}
+      />}
     </nav>
   );
-
-  if (portalElement) {
-    return createPortal(menu, portalElement);
-  }
-
-  return menu;
+  return portalElement ? createPortal(menu, portalElement) : menu;
 }
 
 function RiskArticleContent({
@@ -1053,7 +915,7 @@ function RiskArticleSectionView({
   sectionDomId: (sectionId: string) => string;
 }) {
   return (
-    <section id={sectionDomId(section.id)} className="scroll-mt-6 space-y-4">
+    <section id={sectionDomId(section.id)} className="risk-reading-section scroll-mt-40 space-y-4 xl:scroll-mt-28">
       <h3
         className={
           section.id === "dashboard" || section.id === "references"
@@ -1090,26 +952,6 @@ function RiskArticleBlockView({ block }: { block: RiskArticleBlock }) {
   }
 
   return <RiskArticleWidget widgetType={block.widgetType} props={block.props} />;
-}
-
-function HeaderTooltip({ label, tooltip }: { label: string; tooltip: string }) {
-  return (
-    <span className="group/tooltip relative inline-flex">
-      <button
-        type="button"
-        aria-label={label}
-        className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <CircleHelp className="h-3.5 w-3.5" />
-      </button>
-      <span
-        role="tooltip"
-        className="pointer-events-none absolute left-0 top-[calc(100%+0.45rem)] z-10 w-64 rounded-[8px] border border-border/80 bg-popover/96 px-2.5 py-2 text-[11px] leading-4 text-popover-foreground opacity-0 shadow-[0_14px_28px_rgba(0,0,0,0.3)] transition-all duration-150 group-hover/tooltip:translate-y-0.5 group-hover/tooltip:opacity-100 group-focus-within/tooltip:translate-y-0.5 group-focus-within/tooltip:opacity-100"
-      >
-        {tooltip}
-      </span>
-    </span>
-  );
 }
 
 function StatusPanel({
