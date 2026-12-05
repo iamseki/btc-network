@@ -1,15 +1,3 @@
-import {
-  Activity,
-  Blocks,
-  ChartColumn,
-  Network,
-  Radio,
-  RadioTower,
-  Search,
-  ShieldAlert,
-  ShieldCheck,
-  Waypoints,
-} from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { appPages, type AppPageId } from "./app/page-registry";
@@ -55,10 +43,10 @@ import type {
   PingResult,
   UiLogEvent,
 } from "./lib/api/types";
-import { analyticsModeLabel } from "./lib/runtime-config";
+import { analyticsModeLabel, isDemoModeEnabled } from "./lib/runtime-config";
 
 const defaultNode = "seed.bitnodes.io:8333";
-const sidebarIcons = {
+const pageIcons = {
   api: "terminal",
   "crawler-runs": "peers",
   "network-analytics": "chart",
@@ -127,18 +115,6 @@ export function App() {
   const [apiPanel, setApiPanel] = useState<ApiPanel>(initialNav.apiPanel);
   const [client] = useState(() => getAppClient());
   const [node, setNode] = useState(defaultNode);
-  const pageIcons = {
-    api: ShieldCheck,
-    "crawler-runs": Activity,
-    "network-analytics": ChartColumn,
-    risk: ShieldAlert,
-    status: RadioTower,
-    connection: Radio,
-    "peer-tools": Network,
-    headers: Waypoints,
-    blocks: Blocks,
-  } satisfies Record<AppPageId, typeof Radio>;
-
   const [events, setEvents] = useState<UiLogEvent[]>(() => [
     {
       at: new Date().toISOString(),
@@ -645,46 +621,44 @@ export function App() {
         </Sidebar>
 
         <main className="flex min-h-screen min-w-0 flex-col bg-background md:col-start-2">
-          <header className="sticky top-0 z-10 border-b border-border bg-background/95 px-3 py-3 backdrop-blur md:px-4">
-            <div className="flex flex-col gap-3 md:grid md:grid-cols-[minmax(0,max-content)_minmax(0,1fr)_max-content] md:items-center md:gap-4">
-              <div className="flex min-w-0 items-center gap-3">
+          <header data-slot="app-header" className="observatory-theme sticky top-0 z-10 border-b border-border bg-background/95 px-3 py-3 backdrop-blur md:px-4">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] xl:gap-x-6">
+              <div className={`order-1 flex min-w-0 items-center gap-2 xl:col-start-1 ${showsNodeContext ? "col-span-2 xl:col-span-1" : ""}`}>
                   <SidebarTrigger
                     collapsed={sidebarCollapsed}
                     className="shrink-0 md:hidden"
                     aria-label={sidebarCollapsed ? "Open navigation" : "Close navigation"}
                     onClick={() => setSidebarCollapsed((current) => !current)}
                   />
-                  <div className="rounded-md border border-border bg-muted/60 p-2 text-muted-foreground">
-                    {(() => {
-                      const PageIcon = currentPageIcon;
-                      return <PageIcon className="h-4 w-4" />;
-                    })()}
-                  </div>
+                  <span className="hidden shrink-0 text-platinum sm:block">
+                    <PixelIcon name={currentPageIcon} />
+                  </span>
                   <div className="min-w-0">
+                    <p className="truncate font-display text-[10px] leading-5 text-platinum sm:text-[11px]">{page.title}</p>
                     <p
                       data-testid="page-subview-label"
-                      className="truncate font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground"
+                      className="truncate font-mono text-[9px] uppercase tracking-[0.1em] text-muted-foreground"
                     >
                       {currentSubnavItemTitle}
                     </p>
-                    <p className="truncate text-sm text-foreground">{page.title}</p>
                   </div>
                 </div>
               {currentSubnav ? (
                 <nav
                   aria-label={currentSubnav.label}
-                  className="min-w-0 overflow-x-auto md:flex md:justify-center"
+                  className="order-3 col-span-2 min-w-0 overflow-x-auto xl:order-2 xl:col-span-1 xl:col-start-2"
                 >
-                  <div className="inline-flex min-w-max items-center gap-1.5 rounded-xl bg-card/80 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
+                  <div className="flex min-w-max items-center gap-1">
                     {currentSubnav.items.map((item) => (
                       <button
                         key={item.id}
                         type="button"
-                        className={
+                        aria-current={item.id === currentSubnav.activeItem ? "page" : undefined}
+                        className={`relative inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-lg px-2 py-2 font-display text-[9px] leading-5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:px-3 ${
                           item.id === currentSubnav.activeItem
-                            ? "inline-flex h-10 cursor-pointer items-center rounded-lg border border-primary/25 bg-primary/10 px-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary shadow-[0_0_0_1px_rgba(245,158,11,0.10)]"
-                            : "inline-flex h-10 cursor-pointer items-center rounded-lg border border-transparent px-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:border-border/70 hover:bg-muted/70 hover:text-primary"
-                        }
+                            ? "text-primary after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-primary sm:after:inset-x-3"
+                            : "text-platinum hover:bg-muted hover:text-platinum-strong"
+                        }`}
                         onClick={() => currentSubnav.onSelect(item.id)}
                       >
                         {item.title}
@@ -693,12 +667,12 @@ export function App() {
                   </div>
                 </nav>
               ) : selectedPage === "risk" ? (
-                <div className="min-w-0 md:flex md:justify-center">
-                  <div className="relative w-full sm:max-w-sm md:w-80">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                <div className="order-3 col-span-2 min-w-0 xl:order-2 xl:col-span-1 xl:col-start-2">
+                  <div className="relative w-full sm:max-w-sm xl:w-80">
+                    <PixelIcon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-platinum" />
                     <TextInput
                       aria-label="Filter risk topics"
-                      className="h-9 rounded-[8px] pl-9 pr-3 text-xs"
+                      className="h-11 rounded-lg pl-12 pr-3 text-sm"
                       placeholder="Filter topics"
                       value={riskTopicFilter}
                       onChange={(event) => setRiskTopicFilter(event.target.value)}
@@ -706,13 +680,13 @@ export function App() {
                   </div>
                 </div>
               ) : null}
-              <div className="md:ml-auto">
+              <div className={`order-2 min-w-0 xl:order-3 xl:col-start-3 xl:justify-self-end ${showsNodeContext ? "col-span-2 xl:col-span-1" : "justify-self-end"}`}>
                 {showsNodeContext ? (
-                  <div className="rounded-md border border-border bg-card px-3 py-1.5 font-mono text-xs text-foreground break-all md:max-w-[24rem]">
+                  <div className="max-w-full break-all font-mono text-xs leading-5 text-platinum xl:max-w-[24rem]">
                     {node}
                   </div>
                 ) : selectedPage === "risk" ? (
-                  <div id="risk-header-actions" className="flex min-h-9 items-center justify-end" />
+                  <div id="risk-header-actions" className="flex min-h-11 items-center justify-end empty:hidden" />
                 ) : showsCrawlerPreviewControl && (latestCrawlerPreview || isLoadingCrawlerPreview) ? (
                   <CrawlerPulseButton
                     summary={
@@ -722,6 +696,7 @@ export function App() {
                       null
                     }
                     live={crawlerPreviewPlayback?.isLive ?? false}
+                    demo={isDemoModeEnabled()}
                     expanded={isCrawlerPreviewOpen}
                     disabled={!latestCrawlerPreview}
                     ariaLabel={
@@ -736,7 +711,7 @@ export function App() {
                     }}
                   />
                 ) : (
-                  <div className="rounded-md border border-border bg-card px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                  <div className="sr-only font-mono text-[10px] text-muted-foreground sm:not-sr-only">
                     {analyticsLabel}
                   </div>
                 )}
@@ -876,7 +851,7 @@ function PageNavButton({
     <SidebarNavButton
       type="button"
       active={entry.id === selectedPage}
-      icon={<PixelIcon name={sidebarIcons[entry.id]} />}
+      icon={<PixelIcon name={pageIcons[entry.id]} />}
       collapsed={collapsed}
       title={entry.title}
       tooltip={entry.title}
