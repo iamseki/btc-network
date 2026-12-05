@@ -605,6 +605,7 @@ describe("App sidebar shell", () => {
   it("shows page-specific sub-navigation for analytics pages", () => {
     render(<App />);
 
+    expect(screen.getByRole("button", { name: "Overview" }).getAttribute("aria-current")).toBe("page");
     expect(screen.getAllByRole("button", { name: "Network Analytics" })).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Risk" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Status" })).toBeTruthy();
@@ -613,6 +614,8 @@ describe("App sidebar shell", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Crawler Runs" }));
 
+    expect(screen.getByRole("button", { name: "Crawler Runs" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("button", { name: "Overview" }).hasAttribute("aria-current")).toBe(false);
     expect(screen.getByRole("navigation", { name: "Network Analytics Views" })).toBeTruthy();
     expect(screen.getByTestId("page-subview-label").textContent).toBe("Crawler Runs");
 
@@ -620,6 +623,7 @@ describe("App sidebar shell", () => {
 
     expect(screen.getByRole("button", { name: "Access" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Docs" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Docs" }).getAttribute("aria-current")).toBe("page");
   });
 
   it("updates the header eyebrow when the analytics sub-navigation changes", () => {

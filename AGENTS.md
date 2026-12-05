@@ -107,13 +107,17 @@ Run the smallest relevant scope while working. Run the broader gate before finis
 - Allowed PR title types are `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`, and `build`
 - CI validates PR titles against that semantic pattern; scope is recommended but optional
 - Developers may opt into the repo-local `commit-msg` hook with `make setup-git-hooks` to validate commit subjects locally
-- Never commit or push directly to `main`; verify `git branch --show-current` before `git commit` or `git push`, and switch to a feature branch first if needed
+- By default, never commit or push directly to `main`; verify `git branch --show-current` before `git commit` or `git push`, and switch to a feature branch first if needed. The temporary owner exception below overrides this default for the remaining BNDD-0017 refactor.
 - If an `implementation-plan.md` exists, keep its progress tracker aligned with the active branch or PR when the work spans multiple commits or PRs
 - When work is being done on a dedicated implementation branch, open the corresponding PR or update the existing PR before treating the task as complete unless the user explicitly says not to
 - Open PRs as ready for review by default; use draft only when the user explicitly asks for a draft PR or the work is knowingly incomplete
 - When opening a PR, use a short body with `## Summary`, `## Changes`, and `## Why` only when the reason is not already obvious from the summary and changes
 - Prefer a repository PR template when present instead of inventing a new structure
 - Repo-local PR workflow and description rules override generic agent publish workflow defaults
+
+### Temporary BNDD-0017 owner workflow (2026-12-05)
+
+The owner requested one final PR consolidating the approved UI and updated docs, then local commits without further automatic PRs. For subsequent BNDD-0017 work, fetch the latest `origin/main`, update local `main` without discarding unpublished work, and commit locally on `main`. The owner will push directly to `main`; agents must not push or open another PR unless explicitly requested. Preserve unrelated working-tree changes and keep per-interface human feedback gates. This temporary instruction overrides the default feature-branch/PR requirements above until the owner changes the workflow.
 
 ## Notes for Agents
 
