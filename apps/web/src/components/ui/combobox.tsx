@@ -52,7 +52,8 @@ export function Combobox({ label, options, value, onValueChange, disabled = fals
       const popup = popupRef.current;
       if (!trigger || !popup) return;
       const width = Math.min(188, window.innerWidth - 24);
-      const left = Math.max(12, Math.min(trigger.right - width, window.innerWidth - width - 12));
+      const centeredLeft = trigger.left + (trigger.width - width) / 2;
+      const left = Math.max(12, Math.min(centeredLeft, window.innerWidth - width - 12));
       const height = popup.getBoundingClientRect().height;
       const below = trigger.bottom + 8;
       const top = below + height <= window.innerHeight - 12

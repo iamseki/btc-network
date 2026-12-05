@@ -71,14 +71,21 @@
 }
 
 .retro-combobox-options [role="option"] {
+  position: relative;
   display: flex;
   min-height: 44px;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
   border-radius: 2px;
-  padding: 8px;
-  font: 9px/20px var(--font-display);
+  padding: 8px 24px;
+  font: 8px/16px var(--font-display);
+  text-align: center;
   cursor: pointer;
+}
+
+.retro-combobox-options [role="option"] > svg {
+  position: absolute;
+  left: 8px;
 }
 
 .retro-combobox-options [aria-selected="true"] {
