@@ -24,7 +24,7 @@ This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 t
 | --- | --- | --- | --- | --- |
 | 0. Design and execution review | accepted | 2026-12-05 | feat/BNDD-0017-design-system | Owner gave phase 1 go-ahead after documentation and feedback workflow |
 | 1. Design system and representative page | reviewing | 2026-12-05 | [PR #42](https://github.com/iamseki/btc-network/pull/42) | UI-01 round 2 approved by owner; PR remains open, merge not requested |
-| 2. Remaining pages and shell | in_progress | 2026-12-05 | [PR #43](https://github.com/iamseki/btc-network/pull/43) | UI-02 round 2 ready: pixel typography and icons; human feedback pending |
+| 2. Remaining pages and shell | in_progress | 2026-12-05 | [PR #43](https://github.com/iamseki/btc-network/pull/43) | UI-02 round 3 ready: shaded 16-bit-inspired icon candidate; feedback pending |
 | 3. R3F comparison and conditional migration | pending | 2026-12-05 | — | Replacement requires feature-parity and GPU evidence |
 | 4. Educational architecture conventions | pending | 2026-12-05 | — | Boundaries and conventions only; no lesson implementation |
 
@@ -91,6 +91,10 @@ UI-02, round 1, 2026-12-05: removed nested icon/row/footer frames; added quiet r
 UI-02 feedback, 2026-12-05: the owner found the layout much improved but requested more retro/8-bit/game-like fonts and icons instead of the retained mono labels and thin icons. Preserve the minimal layout, use the existing pixel display font for short navigation labels, and introduce a coherent local SVG pixel icon family. Decision: changes requested; return the revised sidebar for another review before UI-03.
 
 UI-02, round 2, 2026-12-05: navigation now uses the existing self-hosted Press Start 2P font (10px labels, 9px short captions/tooltips/footer action) and a coherent local 20px SVG pixel icon family, including collapse arrows and coffee action. Descriptive text keeps its functional font. No icon/font package was installed. Verification: 32 targeted shell/tooltip/scrollbar tests, demo production build and Chromium checks at 1440/390/320px passed. Expanded labels fit without wrapping/clipping; icons are decorative and use crisp integer-grid rendering; previous tooltip, active-state and mobile navigation checks still pass. Screenshots inspected at `artifacts/BNDD-0017/ui02-r2-{collapsed-1440,expanded-1440,mobile-390,mobile-320}.png`. `graphify update .` refreshed code relationships. Decision: ready for another human review; UI-03 remains pending. Full-suite and real-device/WebView checks were not repeated.
+
+UI-02 feedback, round 3, 2026-12-05: owner requested a 16-bit-like icon version to compare a more polished retro/modern mix. Scope this revision to icons: finer 24px geometry, stepped contours and restrained highlight/shadow facets. Keep the pixel typography and minimal layout unchanged. Provide actual-size and enlarged comparison artifacts with the previous flat icons. Decision: exploring a candidate; no UI-02 approval or progression to UI-03.
+
+UI-02, round 3 result, 2026-12-05: implemented the 24px faceted icon family, inheriting muted/gold state colors and adding restrained light/shadow layers. No new dependencies, application settings, fonts or animation were added. Verification: 32 targeted tests, demo production build and Chromium checks at 1440/390/320px passed; labels still fit and existing navigation/tooltip behavior remains intact. Screenshots inspected: `artifacts/BNDD-0017/ui02-r3-{expanded-1440,collapsed-1440,mobile-390,mobile-320}.png`. Comparison sheet `ui02-r3-icon-comparison.png` shows actual-size and 4× views of old/new icons, generated from actual rendered SVGs and archived previous paths. `graphify update .` refreshed code relationships. Decision: ready for owner review; UI-03 remains pending. Full-suite and WebView checks were not repeated for this icon-only iteration.
 
 ## Phase 0: design and execution review
 

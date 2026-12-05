@@ -213,7 +213,7 @@ export function SidebarNavButton({
       {active ? <span aria-hidden="true" className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full bg-primary" /> : null}
       <span
         aria-hidden="true"
-        className="flex size-5 shrink-0 items-center justify-center"
+        className="flex size-6 shrink-0 items-center justify-center"
       >
         {icon}
       </span>

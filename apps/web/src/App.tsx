@@ -626,7 +626,7 @@ export function App() {
                 aria-label="Buy Me a Coffee"
                 title="Buy Me a Coffee and help fund analytics, research, and public infrastructure."
               >
-                <span className="flex size-5 shrink-0 items-center justify-center text-primary">
+                <span className="flex size-6 shrink-0 items-center justify-center text-primary">
                   <PixelIcon name="coffee" />
                 </span>
                 {sidebarCollapsed ? null : (
