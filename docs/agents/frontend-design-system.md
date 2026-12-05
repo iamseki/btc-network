@@ -4,7 +4,7 @@
 
 ## Scope and usage
 
-`apps/web/src/styles.css` imports `components/visualization/observatory.css`. Its `.observatory-theme` root scopes the approved palette, typography, chart colors, controls, tooltips and motion rules to Network Analytics. Existing shared primitives retain their appearance elsewhere. The global font-face/display token is inert until used by the pilot.
+`apps/web/src/styles.css` imports `components/visualization/observatory.css`. Its `.observatory-theme` root scopes the palette, typography, chart colors, controls, tooltips and motion rules to Network Analytics and the UI-03 header candidate. Existing shared primitives retain their appearance elsewhere. The global font-face/display token is inert until explicitly used.
 
 - Keep existing `Card`, `Button` and `Badge` exports. Their `data-slot` attributes provide stable styling targets; button `data-variant` and `data-size` retain native behavior while allowing scoped adaptation.
 - Use `Button size="icon"` with an accessible name for a 44px action. Use the existing normal variants for other actions.
@@ -15,13 +15,19 @@
 - Use `DataProvenance` to distinguish `observed`, `demo` and future `simulation` data. Country globe markers remain aggregates at representative locations; no observed peer edges or individual coordinates are implied.
 - New visual units, including shared shell changes, must follow the [feedback queue](../design_docs/BNDD-0017/implementation-plan.md#page-and-interface-review-queue).
 
-## Sidebar candidate (UI-02)
+## Approved sidebar (UI-02)
 
-UI-02 sidebar candidate: keep navigation rows and icons unboxed, use quiet rounded hover states, and reserve one small gold marker plus `aria-current="page"` for the active destination. Triggers/rows/support actions have 44px targets. Collapsed tooltips render through a body portal so scroll containers do not clip them; they support pointer/focus, Escape, scroll/resize dismissal and listener cleanup. A closed mobile drawer uses CSS visibility to keep its offscreen controls out of keyboard navigation while the desktop rail remains visible. Preserve 72px/252px desktop widths, current routes, runtime capability gates, mobile selection closing, overlay dismissal and the support link. This sidebar candidate needs its own human approval; the general header is UI-03.
+The owner approved UI-02 round 4 on 2026-12-05. Keep navigation rows and icons unboxed, use quiet rounded hover states, and reserve one small gold marker plus `aria-current="page"` for the active destination. Triggers/rows/support actions have 44px targets. Collapsed tooltips render through a body portal so scroll containers do not clip them; they support pointer/focus, Escape, scroll/resize dismissal and listener cleanup. A closed mobile drawer uses CSS visibility to keep its offscreen controls out of keyboard navigation while the desktop rail remains visible. Preserve 72px/252px desktop widths, current routes, runtime capability gates, mobile selection closing, overlay dismissal and the support link.
 
-Use the self-hosted pixel font for navigation labels, group captions, short tooltip labels and the footer action. The current UI-02 revision explores 16-bit-inspired `PixelIcon` glyphs: a finer 24px integer grid, stepped contours, small highlights and shaded facets, retaining `currentColor` for the main face and active state. Icons remain decorative and use `crispEdges`; no icon dependency is added. Preserve accessible labels, readable footer descriptions and the unboxed layout. Header destination icons remain part of UI-03. The earlier flat 20px version is retained only in review artifacts for comparison, not as an application setting.
+Use the self-hosted pixel font for navigation labels, group captions, short tooltip labels and the footer action. The approved 16-bit-inspired `PixelIcon` glyphs use a finer 24px integer grid, stepped contours, small highlights and shaded facets, retaining `currentColor` for the main face and active state. Icons remain decorative and use `crispEdges`; no icon dependency is added. Preserve accessible labels, readable footer descriptions and the unboxed layout. The earlier flat 20px version is retained only in review artifacts for comparison, not as an application setting.
 
-The owner's follow-up asks for a livelier silver/platinum finish. Current candidate: idle navigation uses `text-platinum` (`#cbd5e1`), hover uses `text-platinum-strong` (`#f1f5f9`), and the selected destination retains Bitcoin gold. Facets use a lighter 28% shadow and brighter 65% highlight. Preserve the distinct selected marker/background and avoid idle animation or extra glow.
+Idle navigation uses `text-platinum` (`#cbd5e1`), hover uses `text-platinum-strong` (`#f1f5f9`), and the selected destination retains Bitcoin gold. Facets use a lighter 28% shadow and brighter 65% highlight. Preserve the distinct selected marker/background and avoid idle animation or extra glow.
+
+## Header candidate (UI-03)
+
+UI-03 awaits human review. Reuse the destination icon map for the sidebar and header; the current page's header icon uses selected gold. Keep the title in pixel type and subview/node data in functional mono. Page-view navigation has no outer tray. Following round 2 feedback, the selected view uses a rounded gold game key with dark text, a short lower shadow and a 2px pressed state instead of an underline. Inactive views remain unboxed/platinum. Preserve `aria-current="page"`, native button keyboard behavior, visible focus and 44px targets. At narrower widths, navigation occupies its own horizontally scrollable row. Peer node addresses wrap without a frame, and the Risk filter retains its controlled value and callback.
+
+The snapshot entry is a quiet rounded control with an unboxed antenna glyph, compact verified counts and explicit demo provenance. Its updating state does not claim live observation. Mobile retains a named 44px icon control. This review covers the entry only; the snapshot overlay remains UI-14. Preserve all existing page selection, snapshot opening/dismissal, runtime gates and data behavior. Wait for UI-03 approval before UI-04.
 
 ## Source and assets
 

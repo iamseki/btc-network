@@ -1,6 +1,6 @@
 # BNDD-0017 execution plan
 
-This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 the owner authorized phase 1: “ok so lets start phase 01 and let me know when I have to give feedback”. Implement UI-01 only, then stop for human feedback. This authorizes the work; it does not approve the resulting visual design or later interfaces.
+This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 the owner authorized phase 1: “ok so lets start phase 01 and let me know when I have to give feedback”. UI-01 and UI-02 have since received explicit approval. The latest go-ahead authorizes UI-03 only; stop for feedback before UI-04. Authorization to implement does not approve the resulting visual design or later interfaces.
 
 **Human feedback is required for every interface change.** Work on one review unit at a time, incorporate the owner's feedback, and wait for explicit approval of that unit before implementing the next page or shared interface. Acceptance of the overall plan is not blanket approval of subsequent designs.
 
@@ -24,7 +24,7 @@ This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 t
 | --- | --- | --- | --- | --- |
 | 0. Design and execution review | accepted | 2026-12-05 | feat/BNDD-0017-design-system | Owner gave phase 1 go-ahead after documentation and feedback workflow |
 | 1. Design system and representative page | reviewing | 2026-12-05 | [PR #42](https://github.com/iamseki/btc-network/pull/42) | UI-01 round 2 approved by owner; PR remains open, merge not requested |
-| 2. Remaining pages and shell | in_progress | 2026-12-05 | [PR #43](https://github.com/iamseki/btc-network/pull/43) | UI-02 round 4 ready: brighter platinum finish with distinct gold selection |
+| 2. Remaining pages and shell | in_progress | 2026-12-05 | [PR #44](https://github.com/iamseki/btc-network/pull/44) | UI-02 approved in PR #43; UI-03 round 2 ready for feedback, UI-04 pending |
 | 3. R3F comparison and conditional migration | pending | 2026-12-05 | — | Replacement requires feature-parity and GPU evidence |
 | 4. Educational architecture conventions | pending | 2026-12-05 | — | Boundaries and conventions only; no lesson implementation |
 
@@ -44,13 +44,13 @@ Technical fixes within the current unit can proceed without asking about each co
 
 ## Page and interface review queue
 
-This is the sequence after plan acceptance. UI-01 round 2 is approved; remaining interfaces are pending and do not inherit visual approval. Each row is a separate feedback checkpoint, not a batch to implement together. The phase 1 approval does not authorize merging the PR or starting all remaining interfaces together.
+This is the sequence after plan acceptance. UI-01 round 2 and UI-02 round 4 are approved; remaining interfaces do not inherit visual approval. Each row is a separate feedback checkpoint, not a batch to implement together. Interface approval does not authorize merging PRs or starting all remaining interfaces together.
 
 | Order / ID | Review unit | Main feedback focus | Review status |
 | --- | --- | --- | --- |
 | 01 / UI-01 | Network Analytics pilot | Approved reference: open sections, restrained retro typography and rounded game-style buttons | approved |
-| 02 / UI-02 | Shared sidebar | Retro typography/icons, collapsed/expanded states, overflow tooltips and mobile behavior | ready_for_feedback |
-| 03 / UI-03 | Shared header and page navigation | Hierarchy, actions, active states and narrow-screen layout | pending |
+| 02 / UI-02 | Shared sidebar | Approved 16-bit platinum icons, pixel typography, minimal rows and gold selection | approved |
+| 03 / UI-03 | Shared header and page navigation | Hierarchy, actions, active states and narrow-screen layout | ready_for_feedback |
 | 04 / UI-04 | Status page | Health/freshness hierarchy, history readability and table density | pending |
 | 05 / UI-05 | Crawler Runs page | Run selection, detail hierarchy, progress and failures | pending |
 | 06 / UI-06 | Risk library page | Topic discovery, card hierarchy and navigation | pending |
@@ -99,6 +99,12 @@ UI-02, round 3 result, 2026-12-05: implemented the 24px faceted icon family, inh
 UI-02 feedback, round 4, 2026-12-05: owner prefers the 16-bit direction but finds the gray finish lifeless. Request: a brighter silver/platinum appearance while preserving the distinct clicked/selected state. Scope: cooler platinum idle/hover colors and brighter facet highlights; retain gold selection, icon geometry, typography, layout and navigation behavior. Decision: small visual revision requested; UI-03 remains pending.
 
 UI-02, round 4 result, 2026-12-05: added semantic platinum idle/hover tokens, brightened facet highlights and softened shadows. Selected navigation still uses Bitcoin gold and its existing active marker/background. Verification: two focused tooltip/interaction tests and demo production build passed; Chromium at 1440/390/320px verified label fit, navigation behavior and no overflow/exceptions. Explicit color assertions confirmed platinum idle (`#cbd5e1`), near-white hover (`#f1f5f9`) and gold after selection (`#f5b301`). Screenshots inspected at `artifacts/BNDD-0017/ui02-r4-{expanded-1440,collapsed-1440,mobile-390,mobile-320}.png`. `graphify update .` refreshed code relationships. Decision: ready for human review; UI-03 remains pending. The full shell suite and WebView checks were not repeated for this color-only tweak.
+
+UI-02 approval and UI-03 authorization, 2026-12-05: owner said “thats nice, way better the last version, lets go ahead to the next phase”. Treat the platinum 16-bit sidebar (commit `39a19e5`) as approved, and proceed to the next queued interface, UI-03. Carry forward pixel typography/icons, platinum idle and gold selected states, unboxed groups and quiet rounded controls. UI-03 scope: header title, page-view navigation, risk filter/node context, and snapshot entry control; snapshot overlay and remaining pages stay pending. Branch `feat/BNDD-0017-header` starts from the approved sidebar branch, with no PR merge implied.
+
+UI-03, round 1 result, 2026-12-05: reused the approved pixel destination icons and typography in the header; removed the framed icon, boxed tab tray and nested snapshot badge. View buttons use a gold underline and `aria-current="page"`. Navigation takes its own row below desktop widths, with horizontal scrolling when needed. The Risk filter uses the same pixel icon family and a 44px field; peer addresses wrap without a frame. The snapshot entry has a named 44px mobile target, compact verified counts and explicit demo provenance; its state reads Updating/Ready. Routes, callbacks, polling and the UI-14 overlay remain intact. Verification: 38 targeted tests, the full frontend suite (120 tests / 25 files) and demo production build passed. Existing Recharts jsdom-size and bundle-size warnings remain. Chromium at 1440/900/390/320px passed active-view changes, keyboard snapshot opening/focus, overlay dismissal, Risk filtering, peer context, API-view selection, target sizing and overflow/exception checks. Screenshots inspected: ignored `artifacts/BNDD-0017/ui03-{overview,risk,peer}-{1440,900,390,320}.png`. `graphify update .` completed with existing parser/indexing limitations; generated graph files remain outside this slice. WebView and other browser engines were not checked. Decision: ready for human feedback; UI-04 must wait for explicit approval.
+
+UI-03 feedback and round 2 result, 2026-12-05: the owner likes the typography but requests selected gold for the current page icon and a more retro/game-like view selection instead of the underline. Applied the selected icon color and replaced the underline with a rounded gold key, dark text, a short lower shadow and a 2px pressed state. Inactive views remain unboxed and platinum; added vertical space to avoid clipping the key shadow. Verification: 29 App tests and demo production build passed. Chromium at 1440/390/320px verified gold selection, no underline, 8px corners, pressed movement, keyboard focus, selection changes, 44px targets and no document overflow/page exceptions. Inspected `artifacts/BNDD-0017/ui03-r2-{header,overview}-{1440,390,320}.png`. Graphify updated AST relationships; generated files remain outside the UI commit. The earlier full 120-test gate remains the broader baseline; it and WebView checks were not repeated for this styling-only revision. Decision: ready for another human review in PR #44; no UI-03 approval or progression to UI-04.
 
 ## Phase 0: design and execution review
 
