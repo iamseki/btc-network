@@ -549,8 +549,8 @@ export function App() {
 
         <Sidebar
           className={`fixed inset-y-0 left-0 z-20 w-[252px] transition-transform duration-200 ease-out ${
-            isMobileSidebarOpen ? "translate-x-0" : "-translate-x-full"
-          } shadow-[0_24px_48px_rgba(10,10,10,0.45)] md:sticky md:top-0 md:h-screen md:w-auto md:translate-x-0 md:shadow-none`}
+            isMobileSidebarOpen ? "visible translate-x-0" : "invisible -translate-x-full"
+          } shadow-[0_24px_48px_rgba(10,10,10,0.45)] md:visible md:sticky md:top-0 md:h-screen md:w-auto md:translate-x-0 md:shadow-none`}
         >
           <SidebarContent className="space-y-3 py-2">
             <SidebarGroup label={undefined}>
@@ -611,13 +611,13 @@ export function App() {
                 rel="noreferrer"
                 className={
                   sidebarCollapsed
-                    ? "flex h-10 items-center justify-center rounded-lg border border-border/80 bg-background/40 text-muted-foreground transition-colors hover:border-primary/30 hover:bg-muted hover:text-foreground"
-                    : "flex items-center gap-3 rounded-lg border border-border/80 bg-background/40 px-3 py-3 text-left text-muted-foreground transition-colors hover:border-primary/30 hover:bg-muted hover:text-foreground"
+                    ? "flex min-h-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    : "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-left text-muted-foreground transition-colors hover:bg-muted hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 }
                 aria-label="Buy Me a Coffee"
                 title="Buy Me a Coffee and help fund analytics, research, and public infrastructure."
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted/60 text-primary">
+                <span className="flex size-5 shrink-0 items-center justify-center text-primary">
                   <Coffee className="h-4 w-4" />
                 </span>
                 {sidebarCollapsed ? null : (

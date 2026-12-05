@@ -15,6 +15,10 @@
 - Use `DataProvenance` to distinguish `observed`, `demo` and future `simulation` data. Country globe markers remain aggregates at representative locations; no observed peer edges or individual coordinates are implied.
 - New visual units, including shared shell changes, must follow the [feedback queue](../design_docs/BNDD-0017/implementation-plan.md#page-and-interface-review-queue).
 
+## Sidebar candidate (UI-02)
+
+UI-02 sidebar candidate: keep navigation rows and icons unboxed, use quiet rounded hover states, and reserve one small gold marker plus `aria-current="page"` for the active destination. Triggers/rows/support actions have 44px targets. Collapsed tooltips render through a body portal so scroll containers do not clip them; they support pointer/focus, Escape, scroll/resize dismissal and listener cleanup. A closed mobile drawer uses CSS visibility to keep its offscreen controls out of keyboard navigation while the desktop rail remains visible. Preserve 72px/252px desktop widths, current routes, runtime capability gates, mobile selection closing, overlay dismissal and the support link. This sidebar candidate needs its own human approval; the general header is UI-03.
+
 ## Source and assets
 
 The initial adaptation used inspected [8bitcn card/button source](https://github.com/theorcdev/8bitcn-ui/tree/9642217f41d66d5410cc3fb54a4d582c14bd8d18/components/ui/8bit), revision `9642217f41d66d5410cc3fb54a4d582c14bd8d18`. The owner's first feedback removed the repeated stepped borders in favor of open sections and softer game-style buttons. Preserve the restrained carbon/gold palette, functional typography and existing native contracts. The MIT notice remains at `public/licenses/8bitcn.txt`.
