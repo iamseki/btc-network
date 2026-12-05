@@ -21,6 +21,8 @@ UI-02 sidebar candidate: keep navigation rows and icons unboxed, use quiet round
 
 Use the self-hosted pixel font for navigation labels, group captions, short tooltip labels and the footer action. The current UI-02 revision explores 16-bit-inspired `PixelIcon` glyphs: a finer 24px integer grid, stepped contours, small highlights and shaded facets, retaining `currentColor` for the main face and active state. Icons remain decorative and use `crispEdges`; no icon dependency is added. Preserve accessible labels, readable footer descriptions and the unboxed layout. Header destination icons remain part of UI-03. The earlier flat 20px version is retained only in review artifacts for comparison, not as an application setting.
 
+The owner's follow-up asks for a livelier silver/platinum finish. Current candidate: idle navigation uses `text-platinum` (`#cbd5e1`), hover uses `text-platinum-strong` (`#f1f5f9`), and the selected destination retains Bitcoin gold. Facets use a lighter 28% shadow and brighter 65% highlight. Preserve the distinct selected marker/background and avoid idle animation or extra glow.
+
 ## Source and assets
 
 The initial adaptation used inspected [8bitcn card/button source](https://github.com/theorcdev/8bitcn-ui/tree/9642217f41d66d5410cc3fb54a4d582c14bd8d18/components/ui/8bit), revision `9642217f41d66d5410cc3fb54a4d582c14bd8d18`. The owner's first feedback removed the repeated stepped borders in favor of open sections and softer game-style buttons. Preserve the restrained carbon/gold palette, functional typography and existing native contracts. The MIT notice remains at `public/licenses/8bitcn.txt`.

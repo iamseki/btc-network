@@ -77,8 +77,8 @@ export function PixelIcon({ name, ...props }: SVGProps<SVGSVGElement> & { name: 
       {...props}
     >
       <path d={glyph.base} fillRule="evenodd" />
-      <path d={glyph.shadow} fill="#000" opacity={0.35} />
-      <path d={glyph.highlight} fill="#fff" opacity={0.4} />
+      <path d={glyph.shadow} fill="#000" opacity={0.28} />
+      <path d={glyph.highlight} fill="#fff" opacity={0.65} />
       {glyph.detail ? <path d={glyph.detail} /> : null}
     </svg>
   );

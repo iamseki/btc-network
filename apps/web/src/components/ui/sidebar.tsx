@@ -27,7 +27,7 @@ export function SidebarTrigger({
       type="button"
       aria-expanded={!collapsed}
       className={cn(
-        "inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring outline-none",
+        "inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-platinum transition-colors hover:bg-muted hover:text-platinum-strong focus-visible:ring-2 focus-visible:ring-ring outline-none",
         className,
       )}
       {...props}
@@ -182,7 +182,7 @@ export function SidebarNavButton({
         collapsed ? "items-center justify-center" : "items-center gap-3",
         active
           ? "bg-primary/8 text-primary"
-          : "bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
+          : "bg-transparent text-platinum hover:bg-muted hover:text-platinum-strong",
         className,
       )}
       aria-label={collapsed ? title : undefined}

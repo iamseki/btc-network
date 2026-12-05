@@ -24,7 +24,7 @@ This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 t
 | --- | --- | --- | --- | --- |
 | 0. Design and execution review | accepted | 2026-12-05 | feat/BNDD-0017-design-system | Owner gave phase 1 go-ahead after documentation and feedback workflow |
 | 1. Design system and representative page | reviewing | 2026-12-05 | [PR #42](https://github.com/iamseki/btc-network/pull/42) | UI-01 round 2 approved by owner; PR remains open, merge not requested |
-| 2. Remaining pages and shell | in_progress | 2026-12-05 | [PR #43](https://github.com/iamseki/btc-network/pull/43) | UI-02 round 3 ready: shaded 16-bit-inspired icon candidate; feedback pending |
+| 2. Remaining pages and shell | in_progress | 2026-12-05 | [PR #43](https://github.com/iamseki/btc-network/pull/43) | UI-02 round 4 ready: brighter platinum finish with distinct gold selection |
 | 3. R3F comparison and conditional migration | pending | 2026-12-05 | — | Replacement requires feature-parity and GPU evidence |
 | 4. Educational architecture conventions | pending | 2026-12-05 | — | Boundaries and conventions only; no lesson implementation |
 
@@ -95,6 +95,10 @@ UI-02, round 2, 2026-12-05: navigation now uses the existing self-hosted Press S
 UI-02 feedback, round 3, 2026-12-05: owner requested a 16-bit-like icon version to compare a more polished retro/modern mix. Scope this revision to icons: finer 24px geometry, stepped contours and restrained highlight/shadow facets. Keep the pixel typography and minimal layout unchanged. Provide actual-size and enlarged comparison artifacts with the previous flat icons. Decision: exploring a candidate; no UI-02 approval or progression to UI-03.
 
 UI-02, round 3 result, 2026-12-05: implemented the 24px faceted icon family, inheriting muted/gold state colors and adding restrained light/shadow layers. No new dependencies, application settings, fonts or animation were added. Verification: 32 targeted tests, demo production build and Chromium checks at 1440/390/320px passed; labels still fit and existing navigation/tooltip behavior remains intact. Screenshots inspected: `artifacts/BNDD-0017/ui02-r3-{expanded-1440,collapsed-1440,mobile-390,mobile-320}.png`. Comparison sheet `ui02-r3-icon-comparison.png` shows actual-size and 4× views of old/new icons, generated from actual rendered SVGs and archived previous paths. `graphify update .` refreshed code relationships. Decision: ready for owner review; UI-03 remains pending. Full-suite and WebView checks were not repeated for this icon-only iteration.
+
+UI-02 feedback, round 4, 2026-12-05: owner prefers the 16-bit direction but finds the gray finish lifeless. Request: a brighter silver/platinum appearance while preserving the distinct clicked/selected state. Scope: cooler platinum idle/hover colors and brighter facet highlights; retain gold selection, icon geometry, typography, layout and navigation behavior. Decision: small visual revision requested; UI-03 remains pending.
+
+UI-02, round 4 result, 2026-12-05: added semantic platinum idle/hover tokens, brightened facet highlights and softened shadows. Selected navigation still uses Bitcoin gold and its existing active marker/background. Verification: two focused tooltip/interaction tests and demo production build passed; Chromium at 1440/390/320px verified label fit, navigation behavior and no overflow/exceptions. Explicit color assertions confirmed platinum idle (`#cbd5e1`), near-white hover (`#f1f5f9`) and gold after selection (`#f5b301`). Screenshots inspected at `artifacts/BNDD-0017/ui02-r4-{expanded-1440,collapsed-1440,mobile-390,mobile-320}.png`. `graphify update .` refreshed code relationships. Decision: ready for human review; UI-03 remains pending. The full shell suite and WebView checks were not repeated for this color-only tweak.
 
 ## Phase 0: design and execution review
 
