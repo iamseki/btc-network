@@ -23,7 +23,7 @@ This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 t
 | Phase | Status | Updated | Branch / PR | Notes |
 | --- | --- | --- | --- | --- |
 | 0. Design and execution review | accepted | 2026-12-05 | feat/BNDD-0017-design-system | Owner gave phase 1 go-ahead after documentation and feedback workflow |
-| 1. Design system and representative page | reviewing | 2026-12-05 | [PR #42](https://github.com/iamseki/btc-network/pull/42) | UI-01 round 2 ready: open sections and softer game-style buttons; feedback pending |
+| 1. Design system and representative page | reviewing | 2026-12-05 | [PR #42](https://github.com/iamseki/btc-network/pull/42) | UI-01 round 2 approved by owner; PR remains open, merge not requested |
 | 2. Remaining pages and shell | pending | 2026-12-05 | — | One interface at a time, with approval between entries |
 | 3. R3F comparison and conditional migration | pending | 2026-12-05 | — | Replacement requires feature-parity and GPU evidence |
 | 4. Educational architecture conventions | pending | 2026-12-05 | — | Boundaries and conventions only; no lesson implementation |
@@ -44,11 +44,11 @@ Technical fixes within the current unit can proceed without asking about each co
 
 ## Page and interface review queue
 
-This is the sequence after plan acceptance. Only UI-01 is authorized for the current iteration; none inherits visual approval from the withdrawn prototype. Each row is a separate feedback checkpoint, not a batch to implement together.
+This is the sequence after plan acceptance. UI-01 round 2 is approved; remaining interfaces are pending and do not inherit visual approval. Each row is a separate feedback checkpoint, not a batch to implement together. The phase 1 approval does not authorize merging the PR or starting all remaining interfaces together.
 
 | Order / ID | Review unit | Main feedback focus | Review status |
 | --- | --- | --- | --- |
-| 01 / UI-01 | Network Analytics pilot | Candidate tokens, typography, information density, charts, globe framing, provenance and mobile composition | ready_for_feedback |
+| 01 / UI-01 | Network Analytics pilot | Approved reference: open sections, restrained retro typography and rounded game-style buttons | approved |
 | 02 / UI-02 | Shared sidebar | Navigation clarity, collapsed/expanded states, overflow tooltips and mobile behavior | pending |
 | 03 / UI-03 | Shared header and page navigation | Hierarchy, actions, active states and narrow-screen layout | pending |
 | 04 / UI-04 | Status page | Health/freshness hierarchy, history readability and table density | pending |
@@ -81,6 +81,8 @@ On 2026-12-05 the owner authorized starting phase 1 and asked to be told when fe
 UI-01, round 1, 2026-12-05: the owner found too many highlighted squares and nested frames, and requested a more minimalist retro treatment with softer, slightly rounded game-style buttons. Requested changes: remove repeated card/metadata/statistic outlines, separate major sections with space and quiet rules, and replace stepped button borders with a short raised/pressed key treatment. Decision: changes requested; no later interface may start. Apply this feedback to the candidate before reconsidering shared conventions for later pages.
 
 UI-01, round 2, 2026-12-05: removed the outer page frame and nested chart/statistic/metadata frames; retained spacing and quiet separators between major sections. Buttons now have 8px corners, one thin edge, a short lower shadow and a 2px pressed state. API actions use compact widths, and mobile status totals use two columns. Pixel heading, palette, data integrations and keyboard focus remain. Verification: 37 targeted page/shell/table tests and demo production build passed; Chromium at 320/390/1440px confirmed no overflow or page exceptions, borderless content panels, rounded/pressed buttons, 44px controls, chart-table keyboard access and unchanged Status styling. Screenshots: ignored `artifacts/BNDD-0017/review2-analytics-{1440,390,320}.png`. Decision: ready for another human review; no approval or progression to UI-02 implied. Normal-mode unit coverage ran; another normal production build and GPU/WebView benchmarks were not needed for this styling-only iteration.
+
+UI-01 approval, 2026-12-05: owner explicitly replied “approved it!” to the round 2 handoff (implementation commit `53a3caf`). Decision: approved. Carry forward open sections, quiet separators, understated metadata, sparse pixel typography, and 8px game-style buttons with subtle raised/pressed feedback. UI-02 (shared sidebar) is next in the queue and still needs its own implementation and human review. No PR merge or later interface approval was requested.
 
 ## Phase 0: design and execution review
 

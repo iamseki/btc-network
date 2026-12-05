@@ -1,15 +1,15 @@
 # Frontend design system pilot
 
-[BNDD-0017](../design_docs/BNDD-0017/BNDD-0017.md) governs the refactor. UI-01 (Network Analytics) is the only current visual review unit. Do not apply its candidate design to another interface until the owner gives feedback and approves moving on.
+[BNDD-0017](../design_docs/BNDD-0017/BNDD-0017.md) governs the refactor. The owner approved UI-01 (Network Analytics), round 2, on 2026-12-05. It is the visual reference for subsequent individually reviewed interfaces; do not apply it across the website in one batch.
 
 ## Scope and usage
 
-`apps/web/src/styles.css` imports `components/visualization/observatory.css`. Its `.observatory-theme` root scopes candidate palette, typography, chart colors, controls, tooltips and motion rules to Network Analytics. Existing shared primitives retain their appearance elsewhere. The global font-face/display token is inert until used by the pilot.
+`apps/web/src/styles.css` imports `components/visualization/observatory.css`. Its `.observatory-theme` root scopes the approved palette, typography, chart colors, controls, tooltips and motion rules to Network Analytics. Existing shared primitives retain their appearance elsewhere. The global font-face/display token is inert until used by the pilot.
 
 - Keep existing `Card`, `Button` and `Badge` exports. Their `data-slot` attributes provide stable styling targets; button `data-variant` and `data-size` retain native behavior while allowing scoped adaptation.
 - Use `Button size="icon"` with an accessible name for a 44px action. Use the existing normal variants for other actions.
 - Use open `instrument-panel` sections and spacing instead of nested bordered cards. `observatory-section` adds a single quiet separator between major sections; `visualization-tooltip` retains a small floating surface. Metadata badges are understated text, not framed chips.
-- Buttons have an 8px radius, one thin edge, a short lower shadow and a 2px pressed state. Keep ghost/icon controls quiet and preserve visible keyboard focus. Avoid decorative stepped frames or multiple outline layers. Candidate tokens live in the scoped stylesheet; keep Tailwind's spacing scale.
+- Buttons have an 8px radius, one thin edge, a short lower shadow and a 2px pressed state. Keep ghost/icon controls quiet and preserve visible keyboard focus. Avoid decorative stepped frames or multiple outline layers. Approved reference tokens live in the scoped stylesheet; keep Tailwind's spacing scale.
 - Reserve `font-display` for short headings. Keep prose/data in existing functional fonts.
 - Use `chartTheme`, `ChartContainer` and `ChartTooltipContent` for the current aggregate charts. `ChartDataTable` supplies native disclosures with full labels and exact counts. Preserve responsive sizing, readable labels and disabled chart-data animations.
 - Use `DataProvenance` to distinguish `observed`, `demo` and future `simulation` data. Country globe markers remain aggregates at representative locations; no observed peer edges or individual coordinates are implied.
