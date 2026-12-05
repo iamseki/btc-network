@@ -4,11 +4,12 @@
 
 ## Scope and usage
 
-`apps/web/src/styles.css` imports `components/visualization/observatory.css`. Its `.observatory-theme` root scopes candidate palette, pixel borders, typography, chart colors, tooltips and motion rules to Network Analytics. Existing shared primitives retain their appearance elsewhere. The global font-face/display token is inert until used by the pilot.
+`apps/web/src/styles.css` imports `components/visualization/observatory.css`. Its `.observatory-theme` root scopes candidate palette, typography, chart colors, controls, tooltips and motion rules to Network Analytics. Existing shared primitives retain their appearance elsewhere. The global font-face/display token is inert until used by the pilot.
 
 - Keep existing `Card`, `Button` and `Badge` exports. Their `data-slot` attributes provide stable styling targets; button `data-variant` and `data-size` retain native behavior while allowing scoped adaptation.
 - Use `Button size="icon"` with an accessible name for a 44px action. Use the existing normal variants for other actions.
-- Use `instrument-panel` for nested pilot panels and `visualization-tooltip` for its tooltips. Candidate tokens live in the scoped stylesheet; keep Tailwind's spacing scale.
+- Use open `instrument-panel` sections and spacing instead of nested bordered cards. `observatory-section` adds a single quiet separator between major sections; `visualization-tooltip` retains a small floating surface. Metadata badges are understated text, not framed chips.
+- Buttons have an 8px radius, one thin edge, a short lower shadow and a 2px pressed state. Keep ghost/icon controls quiet and preserve visible keyboard focus. Avoid decorative stepped frames or multiple outline layers. Candidate tokens live in the scoped stylesheet; keep Tailwind's spacing scale.
 - Reserve `font-display` for short headings. Keep prose/data in existing functional fonts.
 - Use `chartTheme`, `ChartContainer` and `ChartTooltipContent` for the current aggregate charts. `ChartDataTable` supplies native disclosures with full labels and exact counts. Preserve responsive sizing, readable labels and disabled chart-data animations.
 - Use `DataProvenance` to distinguish `observed`, `demo` and future `simulation` data. Country globe markers remain aggregates at representative locations; no observed peer edges or individual coordinates are implied.
@@ -16,7 +17,7 @@
 
 ## Source and assets
 
-The stepped borders and button bevels adapt inspected [8bitcn card/button source](https://github.com/theorcdev/8bitcn-ui/tree/9642217f41d66d5410cc3fb54a4d582c14bd8d18/components/ui/8bit), revision `9642217f41d66d5410cc3fb54a4d582c14bd8d18`, into the existing native components through scoped CSS. Differences: 2px steps, restrained carbon/gold colors, functional typography and no unused Radix/asChild wrappers. The MIT notice ships at `public/licenses/8bitcn.txt`.
+The initial adaptation used inspected [8bitcn card/button source](https://github.com/theorcdev/8bitcn-ui/tree/9642217f41d66d5410cc3fb54a4d582c14bd8d18/components/ui/8bit), revision `9642217f41d66d5410cc3fb54a4d582c14bd8d18`. The owner's first feedback removed the repeated stepped borders in favor of open sections and softer game-style buttons. Preserve the restrained carbon/gold palette, functional typography and existing native contracts. The MIT notice remains at `public/licenses/8bitcn.txt`.
 
 `components.json` registers `@8bitcn` at `https://www.8bitcn.com/r/{name}.json`; inspect source and dependencies before importing another component. No package installation was needed for the pilot.
 

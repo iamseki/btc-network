@@ -264,7 +264,7 @@ function CountryInteractiveBarChart({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-[10px] border border-border/70 bg-background/55 px-3 py-3">
+      <div className="chart-selection">
         <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
           Focus Country
         </p>

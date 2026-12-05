@@ -285,14 +285,14 @@ export function NetworkAnalyticsPage({
                   />
                 ) : null}
 
-                <section className="grid gap-3 sm:gap-4 xl:grid-cols-[minmax(0,1.14fr)_minmax(15rem,0.86fr)]">
+                <section className="observatory-section grid gap-6 xl:grid-cols-[minmax(0,1.14fr)_minmax(15rem,0.86fr)]">
                   <div className="instrument-panel sm:p-4">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="muted">Status</Badge>
                       <Badge variant="muted">DNS + P2P handshake</Badge>
                       <Badge variant="muted">Curated targets</Badge>
                     </div>
-                    <div className="mt-4 grid gap-2 sm:grid-cols-4">
+                    <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
                       <MiniStatusStat label="Healthy" value={statusSummary.healthy} />
                       <MiniStatusStat label="Failed" value={statusSummary.failed} />
                       <MiniStatusStat label="Stale" value={statusSummary.stale} />
@@ -317,7 +317,7 @@ export function NetworkAnalyticsPage({
                   </div>
                 </section>
 
-                <section className="instrument-panel sm:p-4">
+                <section className="observatory-section">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="muted">API product</Badge>
@@ -333,11 +333,10 @@ export function NetworkAnalyticsPage({
                         Pair the generated OpenAPI contract with a small agent guide that explains cheap first calls,
                         pagination discipline, cache posture, and when to drill into exact schemas.
                       </p>
-                      <div className="grid gap-2 sm:grid-cols-2">
+                      <div className="flex flex-wrap items-center gap-3">
                         <Button
                           type="button"
                           variant="secondary"
-                          className="w-full"
                           onClick={onOpenApiPage}
                         >
                           Open API spec
@@ -345,7 +344,6 @@ export function NetworkAnalyticsPage({
                         <Button
                           type="button"
                           variant="ghost"
-                          className="w-full border border-primary/20 bg-background/45"
                           onClick={onOpenAgentGuidePage}
                         >
                           Open agent guide

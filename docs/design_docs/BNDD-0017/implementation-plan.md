@@ -23,7 +23,7 @@ This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 t
 | Phase | Status | Updated | Branch / PR | Notes |
 | --- | --- | --- | --- | --- |
 | 0. Design and execution review | accepted | 2026-12-05 | feat/BNDD-0017-design-system | Owner gave phase 1 go-ahead after documentation and feedback workflow |
-| 1. Design system and representative page | reviewing | 2026-12-05 | feat/BNDD-0017-design-system | UI-01 technically verified and ready for human visual feedback |
+| 1. Design system and representative page | reviewing | 2026-12-05 | [PR #42](https://github.com/iamseki/btc-network/pull/42) | UI-01 round 2 ready: open sections and softer game-style buttons; feedback pending |
 | 2. Remaining pages and shell | pending | 2026-12-05 | — | One interface at a time, with approval between entries |
 | 3. R3F comparison and conditional migration | pending | 2026-12-05 | — | Replacement requires feature-parity and GPU evidence |
 | 4. Educational architecture conventions | pending | 2026-12-05 | — | Boundaries and conventions only; no lesson implementation |
@@ -74,11 +74,13 @@ Record one short entry per feedback round beneath this section when actual feedb
 
 Each entry must contain: review ID and round, date, presented scope/evidence, owner feedback, requested adjustments, how they were addressed, verification/remaining limits, explicit decision, and implications for the next pages. Scope preference changes to the current page or shared convention explicitly so that a page-specific exception does not become a global rule.
 
-Current feedback incorporated into the plan: the owner requested human feedback for each interface change and a page-by-page rollout so lessons from one page adjust the following pages. This defines the workflow; it does not approve any page design. No implementation review rounds have occurred.
+The owner requested human feedback for each interface change and a page-by-page rollout so lessons from one page adjust the following pages. This defines the workflow; it does not approve any page design.
 
 On 2026-12-05 the owner authorized starting phase 1 and asked to be told when feedback is needed. The current handoff will request feedback on UI-01's typography, palette, density, chart readability and mobile layout after technical checks. Do not start UI-02 while waiting.
 
-UI-01, round 1, 2026-12-05: scoped Network Analytics candidate presented for review. Desktop and mobile screenshots are in ignored `artifacts/BNDD-0017/phase1-analytics-{1440,390,320}.png`. Review focus: pixel heading, carbon/gold palette, frame strength, spacing/density, chart readability and mobile layout. The owner has not yet given feedback on this candidate. Decision: awaiting human feedback; no later interface may start.
+UI-01, round 1, 2026-12-05: the owner found too many highlighted squares and nested frames, and requested a more minimalist retro treatment with softer, slightly rounded game-style buttons. Requested changes: remove repeated card/metadata/statistic outlines, separate major sections with space and quiet rules, and replace stepped button borders with a short raised/pressed key treatment. Decision: changes requested; no later interface may start. Apply this feedback to the candidate before reconsidering shared conventions for later pages.
+
+UI-01, round 2, 2026-12-05: removed the outer page frame and nested chart/statistic/metadata frames; retained spacing and quiet separators between major sections. Buttons now have 8px corners, one thin edge, a short lower shadow and a 2px pressed state. API actions use compact widths, and mobile status totals use two columns. Pixel heading, palette, data integrations and keyboard focus remain. Verification: 37 targeted page/shell/table tests and demo production build passed; Chromium at 320/390/1440px confirmed no overflow or page exceptions, borderless content panels, rounded/pressed buttons, 44px controls, chart-table keyboard access and unchanged Status styling. Screenshots: ignored `artifacts/BNDD-0017/review2-analytics-{1440,390,320}.png`. Decision: ready for another human review; no approval or progression to UI-02 implied. Normal-mode unit coverage ran; another normal production build and GPU/WebView benchmarks were not needed for this styling-only iteration.
 
 ## Phase 0: design and execution review
 
