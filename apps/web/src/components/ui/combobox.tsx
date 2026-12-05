@@ -7,7 +7,7 @@ import "./combobox.css";
 
 type ComboboxOption = { value: string; label: string };
 
-/** Searchable popup adapted from 8bitcn's ComboBox example, using local primitives. */
+/** Compact select-only popup adapted from 8bitcn's ComboBox treatment. */
 export function Combobox({ label, options, value, onValueChange, disabled = false }: {
   label: string;
   options: readonly ComboboxOption[];
@@ -18,14 +18,10 @@ export function Combobox({ label, options, value, onValueChange, disabled = fals
   const id = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [position, setPosition] = useState<{ top: number; left: number; width: number } | null>(null);
   const visible = open && !disabled;
-  const positioned = position !== null;
-  const filtered = options.filter((option) => option.label.toLowerCase().includes(query.trim().toLowerCase()));
   const selected = options.find((option) => option.value === value);
 
   function close(restoreFocus = false) {
@@ -34,10 +30,10 @@ export function Combobox({ label, options, value, onValueChange, disabled = fals
   }
 
   function show() {
-    setQuery("");
     setActiveIndex(Math.max(0, options.findIndex((option) => option.value === value)));
     setPosition(null);
     setOpen(true);
+    triggerRef.current?.focus({ preventScroll: true });
   }
 
   function choose(option: ComboboxOption) {
@@ -55,7 +51,7 @@ export function Combobox({ label, options, value, onValueChange, disabled = fals
       const trigger = triggerRef.current?.getBoundingClientRect();
       const popup = popupRef.current;
       if (!trigger || !popup) return;
-      const width = Math.min(264, window.innerWidth - 24);
+      const width = Math.min(188, window.innerWidth - 24);
       const left = Math.max(12, Math.min(trigger.right - width, window.innerWidth - width - 12));
       const height = popup.getBoundingClientRect().height;
       const below = trigger.bottom + 8;
@@ -77,11 +73,7 @@ export function Combobox({ label, options, value, onValueChange, disabled = fals
       window.removeEventListener("scroll", reposition, true);
       document.removeEventListener("pointerdown", dismiss);
     };
-  }, [visible, filtered.length]);
-
-  useLayoutEffect(() => {
-    if (visible && positioned) searchRef.current?.focus();
-  }, [visible, positioned]);
+  }, [visible, options.length]);
 
   return (
     <>
@@ -93,54 +85,38 @@ export function Combobox({ label, options, value, onValueChange, disabled = fals
         aria-expanded={visible}
         aria-controls={`${id}-list`}
         aria-haspopup="listbox"
+        aria-activedescendant={visible && options[activeIndex] ? `${id}-option-${activeIndex}` : undefined}
         disabled={disabled}
         className="retro-combobox-trigger"
         onClick={() => visible ? close() : show()}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown" || event.key === "ArrowUp") {
             event.preventDefault();
-            show();
+            if (!visible) show();
+            else setActiveIndex((index) => event.key === "ArrowDown"
+              ? Math.min(index + 1, options.length - 1)
+              : Math.max(0, index - 1));
+          } else if (visible && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            if (options[activeIndex]) choose(options[activeIndex]);
+          } else if (visible && event.key === "Escape") {
+            event.preventDefault();
+            close(true);
+          } else if (visible && (event.key === "Home" || event.key === "End")) {
+            event.preventDefault();
+            setActiveIndex(event.key === "Home" ? 0 : options.length - 1);
+          } else if (event.key === "Tab") {
+            close();
           }
         }}
       >
         <span>{selected?.label ?? "Choose view"}</span>
-        <PixelIcon name="chevronsUpDown" className="size-4 shrink-0 text-platinum" />
+        <PixelIcon name="chevronsUpDown" className="size-4 shrink-0" />
       </button>
       {visible ? createPortal(
         <div ref={popupRef} className="retro-combobox-popup" style={{ ...position, visibility: position ? "visible" : "hidden" }}>
-          <div className="retro-combobox-search">
-            <PixelIcon name="search" className="size-4 shrink-0 text-platinum" />
-            <input
-              ref={searchRef}
-              role="combobox"
-              aria-label={`Search ${label.toLowerCase()}s`}
-              aria-autocomplete="list"
-              aria-expanded="true"
-              aria-controls={`${id}-list`}
-              aria-activedescendant={filtered[activeIndex] ? `${id}-option-${activeIndex}` : undefined}
-              placeholder="Find a view…"
-              value={query}
-              onChange={(event) => { setQuery(event.target.value); setActiveIndex(0); }}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") { event.preventDefault(); close(true); }
-                else if (event.key === "Tab") {
-                  if (event.shiftKey) event.preventDefault();
-                  close(true);
-                } else if (event.key === "ArrowDown") {
-                  event.preventDefault();
-                  setActiveIndex((index) => Math.min(index + 1, filtered.length - 1));
-                } else if (event.key === "ArrowUp") {
-                  event.preventDefault();
-                  setActiveIndex((index) => Math.max(0, index - 1));
-                } else if (event.key === "Enter") {
-                  event.preventDefault();
-                  if (filtered[activeIndex]) choose(filtered[activeIndex]);
-                }
-              }}
-            />
-          </div>
           <div id={`${id}-list`} role="listbox" aria-label={`${label} options`} className="retro-combobox-options">
-            {filtered.map((option, index) => (
+            {options.map((option, index) => (
               <div
                 id={`${id}-option-${index}`}
                 key={option.value}
@@ -156,7 +132,6 @@ export function Combobox({ label, options, value, onValueChange, disabled = fals
               </div>
             ))}
           </div>
-          {filtered.length === 0 ? <p role="status" className="retro-combobox-empty">No matching views.</p> : null}
         </div>, document.body,
       ) : null}
     </>

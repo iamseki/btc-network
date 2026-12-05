@@ -20,21 +20,17 @@ function Example({ disabled = false }: { disabled?: boolean }) {
 afterEach(cleanup);
 
 describe("Combobox", () => {
-  it("filters custom options, announces an empty match and preserves selected state", () => {
+  it("exposes all choices without a search field and preserves selected state", () => {
     render(<Example />);
     const trigger = screen.getByRole("combobox", { name: "Run detail view" });
     fireEvent.click(trigger);
     expect(screen.getAllByRole("option")[0]?.textContent).toBe("Overview");
     expect(screen.getByRole("option", { name: "Overview" }).getAttribute("aria-selected")).toBe("true");
     expect(screen.getByRole("listbox").closest(".retro-combobox-popup")?.parentElement).toBe(document.body);
-    const search = screen.getByRole("combobox", { name: "Search run detail views" });
-    expect(document.activeElement).toBe(search);
-    fireEvent.change(search, { target: { value: "missing" } });
-    expect(screen.getByRole("status").textContent).toBe("No matching views.");
-    fireEvent.keyDown(search, { key: "Enter" });
-    expect(trigger.textContent).toBe("Overview");
-    fireEvent.change(search, { target: { value: "check" } });
-    expect(screen.getAllByRole("option")).toHaveLength(1);
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.getAllByRole("combobox")).toHaveLength(1);
+    expect(document.activeElement).toBe(trigger);
+    expect(screen.getAllByRole("option")).toHaveLength(4);
     fireEvent.click(screen.getByRole("option", { name: "Checkpoints" }));
     expect(trigger.textContent).toBe("Checkpoints");
     expect(screen.queryByRole("listbox")).toBeNull();
@@ -47,17 +43,22 @@ describe("Combobox", () => {
     render(<Example />);
     const trigger = screen.getByRole("combobox", { name: "Run detail view" });
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
-    const search = screen.getByRole("combobox", { name: "Search run detail views" });
-    fireEvent.keyDown(search, { key: "ArrowDown" });
-    expect(search.getAttribute("aria-activedescendant")).toBe(screen.getByRole("option", { name: "Checkpoints" }).id);
-    fireEvent.keyDown(search, { key: "Enter" });
+    fireEvent.keyDown(trigger, { key: "ArrowDown" });
+    expect(trigger.getAttribute("aria-activedescendant")).toBe(screen.getByRole("option", { name: "Checkpoints" }).id);
+    fireEvent.keyDown(trigger, { key: "Enter" });
     expect(trigger.textContent).toBe("Checkpoints");
     fireEvent.click(trigger);
-    fireEvent.keyDown(screen.getByRole("combobox", { name: "Search run detail views" }), { key: "ArrowDown" });
-    fireEvent.keyDown(screen.getByRole("combobox", { name: "Search run detail views" }), { key: "Escape" });
+    fireEvent.keyDown(trigger, { key: "End" });
+    expect(trigger.getAttribute("aria-activedescendant")).toBe(screen.getByRole("option", { name: "Network" }).id);
+    fireEvent.keyDown(trigger, { key: "Home" });
+    expect(trigger.getAttribute("aria-activedescendant")).toBe(screen.getByRole("option", { name: "Overview" }).id);
+    fireEvent.keyDown(trigger, { key: "Escape" });
     expect(trigger.textContent).toBe("Checkpoints");
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(trigger);
+    fireEvent.click(trigger);
+    fireEvent.keyDown(trigger, { key: "Tab" });
+    expect(screen.queryByRole("listbox")).toBeNull();
   });
 
   it("dismisses outside and stays closed when disabled during loading", () => {
