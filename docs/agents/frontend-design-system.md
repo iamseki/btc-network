@@ -4,7 +4,7 @@
 
 ## Scope and usage
 
-`apps/web/src/styles.css` imports `components/visualization/observatory.css`. Its `.observatory-theme` root scopes the palette, typography, chart colors, controls, tooltips and motion rules to Network Analytics, the approved header and the UI-04 Status candidate. Existing shared primitives retain their appearance elsewhere. The global font-face/display token is inert until explicitly used.
+`apps/web/src/styles.css` imports `components/visualization/observatory.css`. Its `.observatory-theme` root scopes the palette, typography, chart colors, controls, tooltips and motion rules to Network Analytics, the approved header and Status. Existing shared primitives retain their appearance elsewhere. The global font-face/display token is inert until explicitly used.
 
 - Keep existing `Card`, `Button` and `Badge` exports. Their `data-slot` attributes provide stable styling targets; button `data-variant` and `data-size` retain native behavior while allowing scoped adaptation.
 - Use `Button size="icon"` with an accessible name for a 44px action. Use the existing normal variants for other actions.
@@ -29,11 +29,15 @@ The owner approved UI-03 round 2 on 2026-12-05. Reuse the destination icon map f
 
 The snapshot entry is a quiet rounded control with an unboxed antenna glyph, compact verified counts and explicit demo provenance. Its updating state does not claim live observation. Mobile retains a named 44px icon control. This approval covers the entry only; the snapshot overlay remains UI-14. Preserve all existing page selection, snapshot opening/dismissal, runtime gates and data behavior.
 
-## Status candidate (UI-04)
+## Approved Status (UI-04)
 
-Status awaits human feedback. Use open totals and endpoint sections with quiet separators; keep endpoint addresses, messages, timestamps and history details in functional fonts. Pixel headings, square status dots and mint/coral/gold/blue state colors carry the retro identity without nested frames or pulsing indicators. Label demo data explicitly and show unavailable totals while the initial read is pending or fails. Scope status label overrides to `status-page.css`; do not restyle `Status` globally.
+The owner approved UI-04 round 1 on 2026-12-05. Use open totals and endpoint sections with quiet separators; keep endpoint addresses, messages, timestamps and history details in functional fonts. Pixel headings, square status dots and mint/coral/gold/blue state colors carry the retro identity without nested frames or pulsing indicators. Label demo data explicitly and show unavailable totals while the initial read is pending or fails. Scope status label overrides to `status-page.css`; do not restyle `Status` globally.
 
-Reuse approved game-style buttons for the selected history window and 44px refresh/newer/older actions. Dense history remains capped at 96 clickable buckets. Provide one keyboard stop per history strip with ArrowLeft/ArrowRight/Home/End selection, plus named 44px newer/older controls for touch. Keep selected details textual, labeled and announced. Desktop retains a native table in a focusable scroll region; phones use open stacked endpoint sections. Preserve 30s polling, five-minute freshness, existing history aggregation, both Status entry paths and API boundaries. Wait for UI-04 approval before Crawler Runs (UI-05).
+Reuse approved game-style buttons for the selected history window and 44px refresh/newer/older actions. Dense history remains capped at 96 clickable buckets. Provide one keyboard stop per history strip with ArrowLeft/ArrowRight/Home/End selection, plus named 44px newer/older controls for touch. Keep selected details textual, labeled and announced. Desktop retains a native table in a focusable scroll region; phones use open stacked endpoint sections. Preserve 30s polling, five-minute freshness, existing history aggregation, both Status entry paths and API boundaries. Crawler Runs (UI-05) is the next review unit.
+
+## Deferred activation shine (UI-16)
+
+The owner requested a smooth, one-time retro gold-coin glint after activating buttons or interactive icons. It is scheduled as the final review item in the [execution plan](../design_docs/BNDD-0017/implementation-plan.md#phase-5-final-interaction-polish); do not implement it during intervening page work. Preserve the current effects until that separately reviewed polish. The future effect must support native keyboard/touch activation, avoid loops/double effects and omit moving shine under reduced motion.
 
 ## Source and assets
 
