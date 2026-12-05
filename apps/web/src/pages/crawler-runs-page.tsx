@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { DataList } from "@/components/ui/data-list";
 import { PixelIcon } from "@/components/ui/pixel-icon";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { Select } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DataProvenance } from "@/components/visualization/data-provenance";
 import type { BtcAppClient } from "@/lib/api/client";
@@ -243,12 +243,28 @@ export function CrawlerRunsPage({
 
           <section className="min-w-0 space-y-4" aria-label="Selected crawler run detail">
             <div className="flex items-center gap-3">
-              <h2 className="font-display text-[10px] leading-5 text-primary">
-                Selected Run
-              </h2>
-              <Badge data-phase={selectedRunSummary?.phase} variant="muted">
-                {selectedRunSummary ? selectedRunSummary.phase : "No run selected"}
-              </Badge>
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 sm:flex-none">
+                <h2 className="font-display text-[9px] leading-5 text-primary sm:text-[10px]">
+                  Selected Run
+                </h2>
+                <Badge data-phase={selectedRunSummary?.phase} variant="muted">
+                  {selectedRunSummary ? selectedRunSummary.phase : "No run selected"}
+                </Badge>
+              </div>
+              {showPanelNav ? (
+                <Combobox
+                  label="Run detail view"
+                  value={activePanel}
+                  options={[
+                    { value: "overview", label: "Overview" },
+                    { value: "checkpoints", label: "Checkpoints" },
+                    { value: "failures", label: "Failures" },
+                    { value: "network", label: "Network" },
+                  ]}
+                  disabled={!selectedDetail || isLoadingDetail || isLoadingRuns}
+                  onValueChange={(value) => selectPanel(value as CrawlerRunsPanel)}
+                />
+              ) : null}
             </div>
 
             {isLoadingDetail ? (
@@ -267,18 +283,6 @@ export function CrawlerRunsPage({
                     </Badge>
                   </div>
                 </div>
-
-                {showPanelNav ? (
-                  <label className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 sm:max-w-xs">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">View</span>
-                    <Select aria-label="Run detail view" value={activePanel} onChange={(event) => selectPanel(event.target.value as CrawlerRunsPanel)}>
-                      <option value="overview">Overview</option>
-                      <option value="checkpoints">Checkpoints</option>
-                      <option value="failures">Failures</option>
-                      <option value="network">Network</option>
-                    </Select>
-                  </label>
-                ) : null}
 
                 {activePanel === "overview" ? (
                   <DataList

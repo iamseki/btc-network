@@ -1,0 +1,102 @@
+.retro-combobox-trigger {
+  display: inline-flex;
+  width: 148px;
+  min-height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 10px;
+  background: var(--color-secondary);
+  color: var(--color-platinum-strong);
+  font: 9px/20px var(--font-display);
+  box-shadow: 0 3px 0 #050505, inset 0 1px 0 #ffffff12;
+  cursor: pointer;
+}
+
+.retro-combobox-trigger:hover,
+.retro-combobox-trigger[aria-expanded="true"] {
+  border-color: var(--color-platinum);
+}
+
+.retro-combobox-trigger:focus-visible {
+  outline: 2px solid var(--color-primary-strong);
+  outline-offset: 3px;
+}
+
+.retro-combobox-trigger:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.retro-combobox-popup {
+  position: fixed;
+  z-index: 50;
+  width: min(264px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  border: 2px solid var(--color-platinum);
+  border-radius: 4px;
+  padding: 6px;
+  background: var(--color-card);
+  color: var(--color-platinum-strong);
+  box-shadow: 4px 4px 0 #050505, 0 12px 24px #0008;
+}
+
+.retro-combobox-search {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--color-border);
+  padding: 0 8px;
+}
+
+.retro-combobox-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-platinum-strong);
+  font: 12px/20px var(--font-mono);
+  outline: none;
+}
+
+.retro-combobox-search:focus-within {
+  border-bottom-color: var(--color-primary);
+}
+
+.retro-combobox-options {
+  display: grid;
+  gap: 2px;
+  padding-top: 6px;
+}
+
+.retro-combobox-options [role="option"] {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  border-radius: 2px;
+  padding: 8px;
+  font: 9px/20px var(--font-display);
+  cursor: pointer;
+}
+
+.retro-combobox-options [aria-selected="true"] {
+  color: var(--color-primary);
+}
+
+.retro-combobox-options [data-active="true"] {
+  background: var(--color-muted);
+  box-shadow: inset 2px 0 0 var(--color-primary);
+}
+
+.retro-combobox-empty {
+  padding: 16px 8px;
+  color: var(--color-muted-foreground);
+  font: 12px/20px var(--font-mono);
+}

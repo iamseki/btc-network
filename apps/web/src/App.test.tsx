@@ -577,9 +577,9 @@ describe("App sidebar shell", () => {
       expect(screen.getByRole("heading", { name: "Crawler Runs" })).toBeTruthy();
     });
 
-    fireEvent.change(await screen.findByRole("combobox", { name: "Run detail view" }), {
-      target: { value: "checkpoints" },
-    });
+    await waitFor(() => expect(screen.getByRole("combobox", { name: "Run detail view" })).toHaveProperty("disabled", false));
+    fireEvent.click(screen.getByRole("combobox", { name: "Run detail view" }));
+    fireEvent.click(screen.getByRole("option", { name: "Checkpoints" }));
     expect(screen.getByTestId("page-subview-label").textContent).toBe("Crawler Runs");
 
     firstRender.unmount();

@@ -3,6 +3,16 @@ import type { SVGProps } from "react";
 type Glyph = { base: string; shadow: string; highlight: string; detail?: string };
 
 const glyphs = {
+  check: {
+    base: "M2 11h3v3h3v3h3v-3h3v-3h3V8h3V5h3v6h-3v3h-3v3h-3v3H8v-3H5v-3H2z",
+    shadow: "M8 17h3v3H8zM14 14h3v3h-3zM20 8h3v3h-3z",
+    highlight: "M2 11h3v1H2zM17 8h3v1h-3zM20 5h3v1h-3z",
+  },
+  chevronsUpDown: {
+    base: "M11 2h2v2h2v2h2v2h2v2h-4V8h-2V6h-2v2H9v2H5V8h2V6h2V4h2zM5 14h4v2h2v2h2v-2h2v-2h4v2h-2v2h-2v2h-2v2h-2v-2H9v-2H7v-2H5z",
+    shadow: "M13 4h2v2h2v2h2v2h-2V8h-2V6h-2zM13 18h2v2h-2v2h-2v-2h2z",
+    highlight: "M11 2h2v1h-2zM5 14h4v1H5zM15 14h4v1h-4z",
+  },
   refresh: {
     base: "M7 3h9v2h3V2h3v9h-9V8h4V6h-2V5H8v2H6v3H3V7h2V5h2zM2 13h9v3H7v2h2v1h7v-2h2v-3h3v3h-2v2h-2v2H8v-2H5v3H2z",
     shadow: "M19 2h3v9h-9v-1h6zM18 14h3v3h-2v2h-2v2H8v-1h8v-2h2z",

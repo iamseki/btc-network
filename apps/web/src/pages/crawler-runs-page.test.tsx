@@ -146,12 +146,11 @@ describe("CrawlerRunsPage", () => {
       expect(getRun).toHaveBeenCalledWith("crawl-2");
     });
     expect(listRuns).toHaveBeenCalledWith(10);
-    expect((screen.getByRole("combobox", { name: "Run detail view" }) as HTMLSelectElement).value).toBe("overview");
-    expect(screen.getAllByRole("option")[0]?.textContent).toBe("Overview");
+    expect(screen.getByRole("combobox", { name: "Run detail view" }).textContent).toBe("Overview");
     expect(getRunSelectionButton("crawl-2").getAttribute("aria-pressed")).toBe("true");
     expect(screen.queryByText("Latest Snapshot")).toBeNull();
     expect(screen.queryByText("Crawler Snapshot")).toBeNull();
-    fireEvent.change(screen.getByRole("combobox", { name: "Run detail view" }), { target: { value: "failures" } });
+    await selectRunView("Failures");
     expect(await screen.findByText("Failure Mix")).toBeTruthy();
     expect((await screen.findAllByText("connect")).length).toBeGreaterThan(0);
   });
@@ -264,7 +263,8 @@ describe("CrawlerRunsPage", () => {
     await waitFor(() => {
       expect(getRun).toHaveBeenCalledWith("crawl-2");
     });
-    fireEvent.change(await screen.findByRole("combobox", { name: "Run detail view" }), { target: { value: "failures" } });
+    await waitFor(() => expect(screen.getByRole("combobox", { name: "Run detail view" })).toHaveProperty("disabled", false));
+    await selectRunView("Failures");
     expect(await screen.findByText("Failure Mix")).toBeTruthy();
     expect((await screen.findAllByText("handshake")).length).toBeGreaterThan(0);
   });
@@ -301,7 +301,7 @@ describe("CrawlerRunsPage", () => {
     await waitFor(() => {
       expect(client.getCrawlRun).toHaveBeenCalledWith("crawl-1");
     });
-    fireEvent.change(screen.getByRole("combobox", { name: "Run detail view" }), { target: { value: "failures" } });
+    await selectRunView("Failures");
     expect(await screen.findByText("Failure Mix")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Refresh crawler runs" }));
@@ -383,14 +383,20 @@ describe("CrawlerRunsPage", () => {
     expect(screen.queryByRole("button", { name: "Open Latest Snapshot" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Hide Latest Snapshot" })).toBeNull();
     expect(screen.getByText("Demo replay")).toBeTruthy();
-    fireEvent.change(screen.getByRole("combobox", { name: "Run detail view" }), { target: { value: "failures" } });
-    expect((screen.getByRole("combobox", { name: "Run detail view" }) as HTMLSelectElement).value).toBe("failures");
+    await selectRunView("Failures");
+    expect(screen.getByRole("combobox", { name: "Run detail view" }).textContent).toBe("Failures");
     expect(screen.getByText("No classified failures were recorded.")).toBeTruthy();
-    fireEvent.change(screen.getByRole("combobox", { name: "Run detail view" }), { target: { value: "network" } });
+    await selectRunView("Network");
     expect(screen.getByText("No network outcome rows were recorded.")).toBeTruthy();
   });
 });
 
 function getRunSelectionButton(runId: string): HTMLButtonElement {
   return screen.getByRole("button", { name: `Select run ${runId}` }) as HTMLButtonElement;
+}
+
+async function selectRunView(label: string) {
+  await waitFor(() => expect(screen.getByRole("combobox", { name: "Run detail view" })).toHaveProperty("disabled", false));
+  fireEvent.click(screen.getByRole("combobox", { name: "Run detail view" }));
+  fireEvent.click(screen.getByRole("option", { name: label }));
 }
