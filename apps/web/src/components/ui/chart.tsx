@@ -30,10 +30,13 @@ export function ChartContainer({
   className,
   config,
   children,
+  style: callerStyle,
+  ...props
 }: React.ComponentProps<"div"> & {
   config: ChartConfig;
 }) {
   const style = {
+    ...callerStyle,
     ...Object.fromEntries(
       Object.entries(config).map(([key, value]) => [`--color-${key}`, value.color ?? "currentColor"]),
     ),
@@ -42,14 +45,15 @@ export function ChartContainer({
   return (
     <ChartContext.Provider value={config}>
       <div
+        {...props}
         data-slot="chart"
         data-chart={id}
         className={cn(
-          "flex h-[260px] w-full items-center justify-center text-xs",
-          "[&_.recharts-cartesian-axis-tick_text]:fill-[rgba(245,239,226,0.68)]",
-          "[&_.recharts-polar-angle-axis-tick_text]:fill-[rgba(245,239,226,0.68)]",
-          "[&_.recharts-polar-radius-axis-tick_text]:fill-[rgba(245,239,226,0.48)]",
-          "[&_.recharts-layer.recharts-pie-labels_text]:fill-[rgba(245,239,226,0.88)]",
+          "flex h-[260px] min-w-0 w-full items-center justify-center font-mono text-xs",
+          "[&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground",
+          "[&_.recharts-polar-angle-axis-tick_text]:fill-muted-foreground",
+          "[&_.recharts-polar-radius-axis-tick_text]:fill-muted-foreground",
+          "[&_.recharts-layer.recharts-pie-labels_text]:fill-foreground",
           "[&_.recharts-reference-line_line]:stroke-border",
           "[&_.recharts-tooltip-cursor]:stroke-border",
           className,
@@ -107,7 +111,7 @@ export function ChartTooltipContent({
   return (
     <div
       className={cn(
-        "min-w-[12rem] rounded-[10px] border border-border/80 bg-popover/96 px-3 py-2 text-[11px] text-popover-foreground shadow-[0_14px_28px_rgba(0,0,0,0.28)]",
+        "visualization-tooltip min-w-[12rem] px-3 py-2 font-mono text-xs",
         className,
       )}
     >
@@ -130,7 +134,7 @@ export function ChartTooltipContent({
             return (
               <div key={key} className="flex items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} />
+                  <span className="h-2.5 w-2.5" style={{ backgroundColor: color }} />
                   <span>{rendered[0]}</span>
                 </span>
                 <span className="font-mono text-foreground">{rendered[1]}</span>
@@ -141,7 +145,7 @@ export function ChartTooltipContent({
           return (
             <div key={key} className="flex items-center justify-between gap-3">
               <span className="inline-flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} />
+                <span className="h-2.5 w-2.5" style={{ backgroundColor: color }} />
                 <span>{item?.label ?? entry.name ?? key}</span>
               </span>
               <span className="font-mono text-foreground">{String(rendered ?? "")}</span>

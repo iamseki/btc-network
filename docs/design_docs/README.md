@@ -51,3 +51,4 @@ Use only the canonical status values below.
 | `BNDD-0014` | `Agent-first API guide` | `accepted` | [BNDD-0014/BNDD-0014.md](./BNDD-0014/BNDD-0014.md) |
 | `BNDD-0015` | `Bounded scans and targeted keyset pagination` | `implemented` | [BNDD-0015/BNDD-0015.md](./BNDD-0015/BNDD-0015.md) |
 | `BNDD-0016` | `Sybil-oriented crawler metrics` | `implemented` | [BNDD-0016/BNDD-0016.md](./BNDD-0016/BNDD-0016.md) |
+| `BNDD-0017` | `Retro observatory frontend foundations` | `accepted` | [BNDD-0017/BNDD-0017.md](./BNDD-0017/BNDD-0017.md) |

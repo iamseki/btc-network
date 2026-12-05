@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
+      data-slot="card"
       className={cn(
         "relative overflow-hidden rounded-[8px] border border-primary/20 bg-card/92 shadow-[0_0_0_1px_rgba(245,179,1,0.05),0_16px_42px_rgba(0,0,0,0.45)] before:pointer-events-none before:absolute before:inset-0 before:bg-[linear-gradient(180deg,rgba(245,179,1,0.04),transparent_22%,transparent_78%,rgba(245,179,1,0.03))] before:opacity-70",
         className,

@@ -1,6 +1,7 @@
 @layer scalar-base, scalar-theme, scalar-config, theme, base, components, utilities;
 @import "tailwindcss";
 @import "@scalar/api-reference-react/style.css";
+@import "./components/visualization/observatory.css";
 
 @theme {
   --font-sans:

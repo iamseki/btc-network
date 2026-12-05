@@ -19,6 +19,8 @@ import {
 } from "recharts";
 import { Badge } from "@/components/ui/badge";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { chartTheme } from "@/components/visualization/chart-theme";
+import { ChartDataTable, type ChartDataRow } from "@/components/visualization/chart-data-table";
 import type {
   LastRunAsnCountItem,
   LastRunCountryCountItem,
@@ -37,9 +39,9 @@ type LastRunSidebarChartsProps = {
   startHeights: LastRunStartHeightCountItem[];
 };
 
-const PIE_COLORS = ["#f5b301", "#d7921d", "#a56b20", "#70514e", "#445b62"];
-const BAR_COLOR = "#f5b301";
-const BAR_MUTED_COLOR = "rgba(245, 239, 226, 0.18)";
+const PIE_COLORS = chartTheme.series;
+const BAR_COLOR = chartTheme.primary;
+const BAR_MUTED_COLOR = chartTheme.muted;
 
 export const LastRunSidebarCharts = memo(function LastRunSidebarCharts({
   networkTypes,
@@ -55,6 +57,7 @@ export const LastRunSidebarCharts = memo(function LastRunSidebarCharts({
         subtitle="Latest run transport mix"
         tooltip="Shows which transport families verified nodes used in the latest crawl snapshot. Larger slices mean a bigger share of reachable peers on that transport."
         badge={`${networkTypes.length} buckets`}
+        rows={networkTypes.map((row, index) => ({ label: row.networkType, value: row.nodeCount, color: PIE_COLORS[index % PIE_COLORS.length] }))}
       >
         {networkTypes.length === 0 ? (
           <DashboardEmpty message="No verified network-type buckets were returned for the latest run." />
@@ -68,6 +71,7 @@ export const LastRunSidebarCharts = memo(function LastRunSidebarCharts({
         subtitle="Top 5 advertised start heights"
         tooltip="Shows how tightly verified peers cluster around one announced chain height. A dominant ring suggests strong height agreement; a spread suggests lag or mixed views."
         badge={`${consensusHeights.length} heights`}
+        rows={consensusHeights.map((row) => ({ label: formatHeightLabel(row.startHeight), value: row.nodeCount }))}
       >
         {consensusHeights.length === 0 ? (
           <DashboardEmpty message="No start-height buckets were returned for the latest run." />
@@ -96,6 +100,7 @@ export const LastRunDashboard = memo(function LastRunDashboard({
           subtitle="Verified nodes by network operator"
           tooltip="Highlights which networks host the most verified peers in the latest crawl snapshot. Higher bars mean more concentration inside one operator footprint."
           badge={runId ?? "Latest run"}
+          rows={topAsns.map((row) => ({ label: row.asnOrganization ?? `AS${row.asn}`, value: row.nodeCount }))}
         >
           {topAsns.length === 0 ? (
             <DashboardEmpty message="No ASN buckets were returned for the latest run." />
@@ -109,6 +114,7 @@ export const LastRunDashboard = memo(function LastRunDashboard({
           subtitle="Verified nodes by country code"
           tooltip="Shows where the latest crawl snapshot found verified nodes. Hover or tap a bar to compare top countries and read exact counts quickly."
           badge={`${topCountries.length} countries`}
+          rows={topCountries.map((row) => ({ label: row.country, value: row.nodeCount }))}
         >
           {topCountries.length === 0 ? (
             <DashboardEmpty message="No country buckets were returned for the latest run." />
@@ -135,6 +141,7 @@ function NetworkTypePieChart({
 
   return (
     <ChartContainer
+      aria-label="Verified nodes by transport family"
       config={Object.fromEntries(
         chartRows.map((row) => [
           row.networkType,
@@ -165,20 +172,13 @@ function NetworkTypePieChart({
             innerRadius={compact ? 34 : 42}
             outerRadius={compact ? 74 : 96}
             paddingAngle={3}
-            stroke="rgba(8,8,8,0.72)"
+            stroke={chartTheme.surface}
             strokeWidth={2}
             isAnimationActive={false}
           >
             {chartRows.map((row) => (
               <Cell key={row.networkType} fill={row.fill} />
             ))}
-            {compact ? null : (
-              <LabelList
-                dataKey="networkType"
-                position="outside"
-                className="font-mono text-[10px] uppercase"
-              />
-            )}
           </Pie>
         </PieChart>
       </ResponsiveContainer>
@@ -202,6 +202,7 @@ function AsnHorizontalBarChart({
 
   return (
     <ChartContainer
+      aria-label="Verified nodes by network operator"
       config={{
         nodeCount: {
           label: "Nodes",
@@ -212,7 +213,7 @@ function AsnHorizontalBarChart({
     >
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={chartRows} layout="vertical" margin={{ left: compact ? 0 : 12, right: compact ? 4 : 18 }}>
-          <CartesianGrid horizontal={false} stroke="rgba(245,239,226,0.08)" />
+          <CartesianGrid horizontal={false} stroke={chartTheme.grid} />
           <XAxis type="number" hide />
           <YAxis
             type="category"
@@ -220,6 +221,7 @@ function AsnHorizontalBarChart({
             width={compact ? 86 : 132}
             tickLine={false}
             axisLine={false}
+            tick={{ fill: "var(--color-muted-foreground)", fontSize: 12 }}
             tickFormatter={(value) => truncateLabel(String(value), compact ? 12 : 20)}
           />
           <ChartTooltip
@@ -233,7 +235,7 @@ function AsnHorizontalBarChart({
               />
             }
           />
-          <Bar dataKey="nodeCount" radius={5} fill={BAR_COLOR} isAnimationActive={false}>
+          <Bar dataKey="nodeCount" radius={0} fill={BAR_COLOR} isAnimationActive={false}>
             {compact ? null : (
               <LabelList
                 dataKey="nodeCount"
@@ -262,7 +264,7 @@ function CountryInteractiveBarChart({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-[10px] border border-border/70 bg-background/55 px-3 py-3">
+      <div className="chart-selection">
         <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
           Focus Country
         </p>
@@ -280,6 +282,7 @@ function CountryInteractiveBarChart({
       </div>
 
       <ChartContainer
+        aria-label="Verified nodes by country"
         config={{
           nodeCount: {
             label: "Nodes",
@@ -294,11 +297,11 @@ function CountryInteractiveBarChart({
               setActiveIndex(state.activeTooltipIndex);
             }
           }}>
-            <CartesianGrid vertical={false} stroke="rgba(245,239,226,0.08)" />
-            <XAxis dataKey="country" tickLine={false} axisLine={false} />
+            <CartesianGrid vertical={false} stroke={chartTheme.grid} />
+            <XAxis dataKey="country" tickLine={false} axisLine={false} tick={{ fill: "var(--color-muted-foreground)", fontSize: 12 }} />
             <YAxis hide />
             <ChartTooltip
-              cursor={{ fill: "rgba(245,179,1,0.08)" }}
+              cursor={{ fill: chartTheme.grid }}
               content={
                 <ChartTooltipContent
                   formatter={(value, _name, entry) => [
@@ -308,7 +311,7 @@ function CountryInteractiveBarChart({
                 />
               }
             />
-            <Bar dataKey="nodeCount" radius={[6, 6, 0, 0]} isAnimationActive={false}>
+            <Bar dataKey="nodeCount" radius={0} isAnimationActive={false}>
               {compact ? null : (
                 <LabelList
                   dataKey="nodeCount"
@@ -345,6 +348,7 @@ function StartHeightRadarChart({
 
   return (
     <ChartContainer
+      aria-label="Verified nodes by advertised start height"
       config={{
         nodeCount: {
           label: "Nodes",
@@ -354,7 +358,7 @@ function StartHeightRadarChart({
       className={compact ? "h-[240px]" : "h-[300px]"}
     >
       <ResponsiveContainer width="100%" height="100%">
-        <RadarChart data={chartRows} outerRadius={compact ? "60%" : "72%"}>
+        <RadarChart data={chartRows} outerRadius="58%">
           <ChartTooltip
             content={
               <ChartTooltipContent
@@ -365,8 +369,8 @@ function StartHeightRadarChart({
               />
             }
           />
-          <PolarGrid gridType="circle" stroke="rgba(245,239,226,0.12)" />
-          <PolarAngleAxis dataKey="heightLabel" tickLine={false} />
+          <PolarGrid gridType="polygon" stroke={chartTheme.grid} />
+          <PolarAngleAxis dataKey="heightLabel" tickLine={false} tick={{ fill: "var(--color-muted-foreground)", fontSize: 11 }} />
           <PolarRadiusAxis axisLine={false} tick={false} tickLine={false} />
           <Radar
             dataKey="nodeCount"
@@ -377,8 +381,8 @@ function StartHeightRadarChart({
             isAnimationActive={false}
             dot={{
               r: 4,
-              fill: "#ffd04f",
-              stroke: "#080808",
+              fill: chartTheme.highlight,
+              stroke: chartTheme.surface,
               strokeWidth: 1.5,
             }}
           />
@@ -393,16 +397,18 @@ function AnalyticsCard({
   subtitle,
   tooltip,
   badge,
+  rows,
   children,
 }: {
   title: string;
   subtitle: string;
   tooltip: string;
   badge: string;
+  rows: ChartDataRow[];
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-[14px] border border-border/80 bg-background/72 p-3 shadow-[0_16px_28px_rgba(0,0,0,0.16)] sm:p-4">
+    <div className="instrument-panel sm:p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
@@ -418,6 +424,7 @@ function AnalyticsCard({
         </Badge>
       </div>
       <div className="mt-4">{children}</div>
+      {rows.length > 0 ? <ChartDataTable title={title} rows={rows} /> : null}
     </div>
   );
 }
@@ -434,7 +441,7 @@ function InfoTooltip({ label, tooltip }: { label: string; tooltip: string }) {
       </button>
       <span
         role="tooltip"
-        className="pointer-events-none absolute right-0 top-[calc(100%+0.45rem)] z-10 w-56 rounded-[8px] border border-border/80 bg-popover/96 px-2.5 py-2 text-[11px] leading-4 text-popover-foreground opacity-0 shadow-[0_14px_28px_rgba(0,0,0,0.3)] transition-all duration-150 group-hover/tooltip:translate-y-0.5 group-hover/tooltip:opacity-100 group-focus-within/tooltip:translate-y-0.5 group-focus-within/tooltip:opacity-100"
+        className="visualization-tooltip pointer-events-none absolute right-0 top-[calc(100%+0.45rem)] z-10 w-56 px-2.5 py-2 text-xs leading-5 opacity-0 group-hover/tooltip:opacity-100 group-focus-within/tooltip:opacity-100"
       >
         {tooltip}
       </span>
@@ -444,7 +451,7 @@ function InfoTooltip({ label, tooltip }: { label: string; tooltip: string }) {
 
 function DashboardEmpty({ message }: { message: string }) {
   return (
-    <div className="rounded-[10px] border border-border/70 bg-background/55 px-4 py-6 text-sm text-muted-foreground">
+    <div className="instrument-panel px-4 py-6 text-sm text-muted-foreground">
       {message}
     </div>
   );
