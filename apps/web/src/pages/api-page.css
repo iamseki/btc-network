@@ -1,0 +1,63 @@
+.api-page .api-title {
+  font: 12px/1.8 var(--font-display);
+  color: var(--color-platinum-strong);
+}
+
+.api-page .api-section-title {
+  font: 10px/1.8 var(--font-display);
+  color: var(--color-primary);
+}
+
+.api-page .api-item-title {
+  font: 9px/1.8 var(--font-display);
+  color: var(--color-platinum);
+}
+
+.api-page .api-label {
+  font: 8px/1.8 var(--font-display);
+  color: var(--color-muted-foreground);
+}
+
+.api-page .api-notice {
+  border-left: 2px solid var(--color-border);
+  padding-left: 1rem;
+}
+
+.api-page .api-notice[role="alert"] {
+  border-left-color: var(--color-destructive);
+}
+
+.api-page .api-panel-nav [data-slot="button"] {
+  font: 8px/1.8 var(--font-display);
+}
+
+/* Keep Scalar's technical controls and code readable inside the themed shell. */
+.api-page .api-reference,
+.api-page .api-reference .dark-mode {
+  --scalar-font: var(--font-sans);
+  --scalar-font-code: var(--font-mono);
+  --scalar-color-1: var(--color-platinum-strong);
+  --scalar-color-2: var(--color-platinum);
+  --scalar-color-3: var(--color-muted-foreground);
+  --scalar-color-accent: var(--color-primary);
+  --scalar-background-1: var(--color-background);
+  --scalar-background-2: var(--color-card);
+  --scalar-background-3: var(--color-muted);
+  --scalar-background-accent: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  --scalar-border-color: var(--color-border);
+  --scalar-radius: 6px;
+  --scalar-radius-lg: 8px;
+  --scalar-radius-xl: 8px;
+}
+
+.api-page .api-reference .scalar-app {
+  height: 100%;
+  min-height: 100%;
+  background: transparent;
+}
+
+@media (min-width: 640px) {
+  .api-page .api-title {
+    font-size: 16px;
+  }
+}

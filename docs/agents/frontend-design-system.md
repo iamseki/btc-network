@@ -4,7 +4,7 @@
 
 ## Scope and usage
 
-`apps/web/src/styles.css` imports `components/visualization/observatory.css`. Its `.observatory-theme` root scopes the palette, typography, chart colors, controls, tooltips and motion rules to Network Analytics, the header, Status, Crawler Runs, the approved Risk library and the UI-07 article candidate. Existing shared primitives retain their appearance elsewhere. The global font-face/display token is inert until explicitly used.
+`apps/web/src/styles.css` imports `components/visualization/observatory.css`. Its `.observatory-theme` root scopes the palette, typography, chart colors, controls, tooltips and motion rules to Network Analytics, the header, Status, Crawler Runs, the approved Risk library/article and the UI-08 API candidate. Existing shared primitives retain their appearance elsewhere. The global font-face/display token is inert until explicitly used.
 
 - Keep existing `Card`, `Button` and `Badge` exports. Their `data-slot` attributes provide stable styling targets; button `data-variant` and `data-size` retain native behavior while allowing scoped adaptation.
 - Use `Button size="icon"` with an accessible name for a 44px action. Use the existing normal variants for other actions.
@@ -43,19 +43,27 @@ Preserve the ten-run request bound, selected run/panel on refresh, controlled pa
 
 ## Approved Risk library (UI-06)
 
-The owner approved UI-06 round 1 on 2026-12-05. Scope the topic-discovery treatment to `observatory-theme risk-library`. The article uses its separate `risk-article` root under UI-07 review; do not apply library topic-row rules to reading content. Use a visible pixel library heading, provenance and a quiet topic/draft count. Retain the controlled shell filter without duplication; standalone use gets a 44px local filter. Refresh uses the existing pixel glyph and 44px ghost control.
+The owner approved UI-06 round 1 on 2026-12-05. Scope the topic-discovery treatment to `observatory-theme risk-library`. The approved article uses its separate `risk-article` root; do not apply library topic-row rules to reading content. Use a visible pixel library heading, provenance and a quiet topic/draft count. Retain the controlled shell filter without duplication; standalone use gets a 44px local filter. Refresh uses the existing pixel glyph and 44px ghost control.
 
 Keep available and planned topics explicit. Use open sections with quiet top rules, a gold shield/open action for the draft article, readable platinum topic titles and compact noninteractive Coming soon rows. Avoid nested card frames, large empty placeholders, faded-out text, fabricated scores or new article content. On wide screens the available article leads beside the planned-topic list; single filtered results span the available width. Mobile stacks topics in reading order. Scope notice styling to the library; expose loading/empty/error states semantically.
 
 Preserve the existing one-run/ten-ASN/ten-network-type reads, controlled filtering, refresh, article opening and Cards return. Article widgets, reading navigation and long-form content belong to the separate UI-07 review. Keep the local-commit workflow and human feedback gates.
 
-## Risk article candidate (UI-07)
+## Approved Risk article (UI-07)
 
-UI-07 awaits human review. Use `observatory-theme risk-article` for the open reading layout, separate from the approved library. Keep short titles/section headings in the pixel font and prose, addresses, example metrics and bibliographic titles in functional fonts. Limit paragraph/list measure to 70ch, retain comfortable line spacing and use quiet separators between sections. Evidence stats, clusters, signals, boundaries and reference links have no nested card frames. Hardcoded dashboard/signal values must say Example data in both demo and normal builds; they do not claim to be the latest observed run.
+The owner approved UI-07 round 1 on 2026-12-05. Use `observatory-theme risk-article` for the open reading layout, separate from the approved library. Keep short titles/section headings in the pixel font and prose, addresses, example metrics and bibliographic titles in functional fonts. Limit paragraph/list measure to 70ch, retain comfortable line spacing and use quiet separators between sections. Evidence stats, clusters, signals, boundaries and reference links have no nested card frames. Hardcoded dashboard/signal values must say Example data in both demo and normal builds; they do not claim to be the latest observed run.
 
 The desktop reading menu is sticky within its grid column, with 44px rows and a short centered active marker. Compact reading navigation reuses the approved select-only Combobox, portaled into the existing header action slot when available. Retain filtering in the shell/library, section labels, active tracking, hash-free section jumps, reference destinations and Cards return. Scroll margins keep headings beneath the sticky shell; use instant jumps under reduced motion. Unmount the compact selector when switching to desktop navigation so its portaled popup cannot linger. Keep scroll-listener/RAF and popup cleanup. The final section has a viewport-relative minimum height so its heading and active marker can reach the reading anchor without an arbitrary trailing spacer.
 
-Keep numeric fixture values and article Markdown unchanged. The RiskPage no longer needs a duplicate library header/filter while reading or its former `showHeader` option. Commit locally without push/PR and wait for UI-07 approval before API (UI-08); the shine remains deferred to UI-16.
+Keep numeric fixture values and article Markdown unchanged. The RiskPage no longer needs a duplicate library header/filter while reading or its former `showHeader` option. Keep per-interface feedback gates and local commits without push/PR; the shine remains deferred to UI-16.
+
+## API candidate (UI-08)
+
+UI-08 awaits human review. Scope Docs, Overview and Access to `observatory-theme api-page` and local `api-page.css`; return Agent Guide outside this root until UI-09. Use open sections, native definition/ordered lists, quiet rules, short pixel headings, platinum data and the existing 44px pixel refresh control. Standalone panel navigation uses approved game-style buttons and selected semantics; the app shell suppresses this duplicate navigation.
+
+Docs remains the default panel. Keep generated OpenAPI/server configuration, lazy Scalar loading, search, operation navigation and request tools. The reference has a named bounded scroll region with viewport-relative height instead of an 820px minimum. Adapt Scalar's documented CSS variables to the carbon/gold palette and functional fonts, preserving its technical controls and internal layout. Loading and failure messages expose status/alert semantics without decorative frames.
+
+Commercial preview labels distinguish available public documentation from proposed keys, billing, pricing and service targets. Do not add nonfunctional signup or purchase controls. Keep one-run/six-ASN reads and refresh behavior. Snapshot signals retain demo/observed provenance; loading, empty and failure values use dashes instead of invented fallback numbers. Lead ASN share is explicitly a share of the six-ASN sample, not a network-wide claim. Keep prices/targets in proposal sections. No API adapter, dependency or Agent Guide change is part of this slice. Commit locally and wait for approval before UI-09.
 
 ## Deferred activation shine (UI-16)
 
