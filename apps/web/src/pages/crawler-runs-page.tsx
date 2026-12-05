@@ -1,15 +1,13 @@
 import { useEffect, useState } from "react";
 
-import {
-  AnalyticsHeaderStat,
-  AnalyticsPanelButton,
-} from "@/components/analytics/page-primitives";
+import { AnalyticsHeaderStat } from "@/components/analytics/page-primitives";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { DataList } from "@/components/ui/data-list";
 import { PixelIcon } from "@/components/ui/pixel-icon";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { Select } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DataProvenance } from "@/components/visualization/data-provenance";
 import type { BtcAppClient } from "@/lib/api/client";
@@ -271,28 +269,15 @@ export function CrawlerRunsPage({
                 </div>
 
                 {showPanelNav ? (
-                  <div className="flex flex-wrap gap-2">
-                    <AnalyticsPanelButton
-                      label="Overview"
-                      selected={activePanel === "overview"}
-                      onClick={() => selectPanel("overview")}
-                    />
-                    <AnalyticsPanelButton
-                      label="Checkpoints"
-                      selected={activePanel === "checkpoints"}
-                      onClick={() => selectPanel("checkpoints")}
-                    />
-                    <AnalyticsPanelButton
-                      label="Failures"
-                      selected={activePanel === "failures"}
-                      onClick={() => selectPanel("failures")}
-                    />
-                    <AnalyticsPanelButton
-                      label="Network"
-                      selected={activePanel === "network"}
-                      onClick={() => selectPanel("network")}
-                    />
-                  </div>
+                  <label className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 sm:max-w-xs">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">View</span>
+                    <Select aria-label="Run detail view" value={activePanel} onChange={(event) => selectPanel(event.target.value as CrawlerRunsPanel)}>
+                      <option value="overview">Overview</option>
+                      <option value="checkpoints">Checkpoints</option>
+                      <option value="failures">Failures</option>
+                      <option value="network">Network</option>
+                    </Select>
+                  </label>
                 ) : null}
 
                 {activePanel === "overview" ? (

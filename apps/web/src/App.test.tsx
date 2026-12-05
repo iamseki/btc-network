@@ -577,7 +577,9 @@ describe("App sidebar shell", () => {
       expect(screen.getByRole("heading", { name: "Crawler Runs" })).toBeTruthy();
     });
 
-    fireEvent.click(await screen.findByRole("button", { name: "Checkpoints" }));
+    fireEvent.change(await screen.findByRole("combobox", { name: "Run detail view" }), {
+      target: { value: "checkpoints" },
+    });
     expect(screen.getByTestId("page-subview-label").textContent).toBe("Crawler Runs");
 
     firstRender.unmount();

@@ -146,10 +146,12 @@ describe("CrawlerRunsPage", () => {
       expect(getRun).toHaveBeenCalledWith("crawl-2");
     });
     expect(listRuns).toHaveBeenCalledWith(10);
+    expect((screen.getByRole("combobox", { name: "Run detail view" }) as HTMLSelectElement).value).toBe("overview");
+    expect(screen.getAllByRole("option")[0]?.textContent).toBe("Overview");
     expect(getRunSelectionButton("crawl-2").getAttribute("aria-pressed")).toBe("true");
     expect(screen.queryByText("Latest Snapshot")).toBeNull();
     expect(screen.queryByText("Crawler Snapshot")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Failures" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Run detail view" }), { target: { value: "failures" } });
     expect(await screen.findByText("Failure Mix")).toBeTruthy();
     expect((await screen.findAllByText("connect")).length).toBeGreaterThan(0);
   });
@@ -262,7 +264,7 @@ describe("CrawlerRunsPage", () => {
     await waitFor(() => {
       expect(getRun).toHaveBeenCalledWith("crawl-2");
     });
-    fireEvent.click(await screen.findByRole("button", { name: "Failures" }));
+    fireEvent.change(await screen.findByRole("combobox", { name: "Run detail view" }), { target: { value: "failures" } });
     expect(await screen.findByText("Failure Mix")).toBeTruthy();
     expect((await screen.findAllByText("handshake")).length).toBeGreaterThan(0);
   });
@@ -299,7 +301,7 @@ describe("CrawlerRunsPage", () => {
     await waitFor(() => {
       expect(client.getCrawlRun).toHaveBeenCalledWith("crawl-1");
     });
-    fireEvent.click(screen.getByRole("button", { name: "Failures" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Run detail view" }), { target: { value: "failures" } });
     expect(await screen.findByText("Failure Mix")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Refresh crawler runs" }));
@@ -381,10 +383,10 @@ describe("CrawlerRunsPage", () => {
     expect(screen.queryByRole("button", { name: "Open Latest Snapshot" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Hide Latest Snapshot" })).toBeNull();
     expect(screen.getByText("Demo replay")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Failures" }));
-    expect(screen.getByRole("button", { name: "Failures" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.change(screen.getByRole("combobox", { name: "Run detail view" }), { target: { value: "failures" } });
+    expect((screen.getByRole("combobox", { name: "Run detail view" }) as HTMLSelectElement).value).toBe("failures");
     expect(screen.getByText("No classified failures were recorded.")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Network" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Run detail view" }), { target: { value: "network" } });
     expect(screen.getByText("No network outcome rows were recorded.")).toBeTruthy();
   });
 });
