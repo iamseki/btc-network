@@ -25,7 +25,7 @@ Idle navigation uses `text-platinum` (`#cbd5e1`), hover uses `text-platinum-stro
 
 ## Header candidate (UI-03)
 
-UI-03 awaits human review. Reuse the destination icon map for the sidebar and header. Keep the title in pixel type and subview/node data in functional mono. Page-view navigation is unboxed with a gold underline and `aria-current="page"`; retain native button keyboard behavior and 44px targets. At narrower widths, navigation occupies its own horizontally scrollable row. Peer node addresses wrap without a frame, and the Risk filter retains its controlled value and callback.
+UI-03 awaits human review. Reuse the destination icon map for the sidebar and header; the current page's header icon uses selected gold. Keep the title in pixel type and subview/node data in functional mono. Page-view navigation has no outer tray. Following round 2 feedback, the selected view uses a rounded gold game key with dark text, a short lower shadow and a 2px pressed state instead of an underline. Inactive views remain unboxed/platinum. Preserve `aria-current="page"`, native button keyboard behavior, visible focus and 44px targets. At narrower widths, navigation occupies its own horizontally scrollable row. Peer node addresses wrap without a frame, and the Risk filter retains its controlled value and callback.
 
 The snapshot entry is a quiet rounded control with an unboxed antenna glyph, compact verified counts and explicit demo provenance. Its updating state does not claim live observation. Mobile retains a named 44px icon control. This review covers the entry only; the snapshot overlay remains UI-14. Preserve all existing page selection, snapshot opening/dismissal, runtime gates and data behavior. Wait for UI-03 approval before UI-04.
 

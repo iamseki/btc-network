@@ -630,7 +630,7 @@ export function App() {
                     aria-label={sidebarCollapsed ? "Open navigation" : "Close navigation"}
                     onClick={() => setSidebarCollapsed((current) => !current)}
                   />
-                  <span className="hidden shrink-0 text-platinum sm:block">
+                  <span className="hidden shrink-0 text-primary sm:block">
                     <PixelIcon name={currentPageIcon} />
                   </span>
                   <div className="min-w-0">
@@ -648,15 +648,15 @@ export function App() {
                   aria-label={currentSubnav.label}
                   className="order-3 col-span-2 min-w-0 overflow-x-auto xl:order-2 xl:col-span-1 xl:col-start-2"
                 >
-                  <div className="flex min-w-max items-center gap-1">
+                  <div className="flex min-w-max items-center gap-1 py-1">
                     {currentSubnav.items.map((item) => (
                       <button
                         key={item.id}
                         type="button"
                         aria-current={item.id === currentSubnav.activeItem ? "page" : undefined}
-                        className={`relative inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-lg px-2 py-2 font-display text-[9px] leading-5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:px-3 ${
+                        className={`relative inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-lg border border-transparent px-2 py-2 font-display text-[9px] leading-5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:translate-y-0.5 active:shadow-[0_1px_0_#050505] sm:px-3 ${
                           item.id === currentSubnav.activeItem
-                            ? "text-primary after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-primary sm:after:inset-x-3"
+                            ? "border-[#d59b14] bg-primary text-primary-foreground shadow-[0_3px_0_#8b6210,inset_0_1px_0_#ffffff40]"
                             : "text-platinum hover:bg-muted hover:text-platinum-strong"
                         }`}
                         onClick={() => currentSubnav.onSelect(item.id)}
