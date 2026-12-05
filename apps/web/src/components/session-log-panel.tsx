@@ -2,10 +2,14 @@ import { ChevronDown, ChevronUp, Terminal, Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { cn } from "@/lib/utils";
 import type { UiLogEvent } from "@/lib/api/types";
 
+import "./session-log-panel.css";
+
 type SessionLogPanelProps = {
+  observatory?: boolean;
   events: UiLogEvent[];
   isOpen: boolean;
   onToggle: () => void;
@@ -19,29 +23,34 @@ const levelTone = {
 } as const;
 
 export function SessionLogPanel({
+  observatory = false,
   events,
   isOpen,
   onToggle,
   onClear,
 }: SessionLogPanelProps) {
   const latestEvent = events[0] ?? null;
+  const disclosureIcon = observatory ? (
+    <PixelIcon name="chevronRight" className={cn("size-4 shrink-0", isOpen ? "rotate-90" : "-rotate-90")} />
+  ) : isOpen ? <ChevronDown className="h-4 w-4 text-muted-foreground" /> : <ChevronUp className="h-4 w-4 text-muted-foreground" />;
 
   return (
-    <section className="border-t border-border bg-card/92 shadow-[0_-10px_30px_rgba(0,0,0,0.25)]">
+    <section data-slot="session-log" className={cn("border-t border-border bg-card/92 shadow-[0_-10px_30px_rgba(0,0,0,0.25)]", observatory && "observatory-theme")}>
       <div className="px-3 py-3 md:px-4 lg:px-6">
         <div className="flex items-center gap-3">
           <button
+            data-slot="session-log-trigger"
             type="button"
             className="flex min-w-0 w-full cursor-pointer items-start gap-3 rounded-[6px] border border-border/80 bg-background/70 px-3 py-2 text-left transition-colors hover:border-primary/40 hover:bg-muted/40 sm:items-center"
             aria-expanded={isOpen}
             aria-controls="session-log-panel"
             onClick={onToggle}
           >
-            <div className="mt-0.5 rounded-md border border-primary/30 bg-primary/10 p-2 text-primary sm:mt-0">
-              <Terminal className="h-4 w-4" />
+            <div data-slot="session-log-icon" className="mt-0.5 rounded-md border border-primary/30 bg-primary/10 p-2 text-primary sm:mt-0">
+              {observatory ? <PixelIcon name="terminal" className="size-6" /> : <Terminal className="h-4 w-4" />}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              <p data-slot="session-log-label" className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                 Session Log
               </p>
               <p className="truncate text-sm text-foreground">
@@ -74,11 +83,7 @@ export function SessionLogPanel({
                 {latestEvent.level}
               </Badge>
             ) : null}
-            {isOpen ? (
-              <ChevronDown className="h-4 w-4 text-muted-foreground" />
-            ) : (
-              <ChevronUp className="h-4 w-4 text-muted-foreground" />
-            )}
+            {observatory ? <span className="hidden sm:contents">{disclosureIcon}</span> : disclosureIcon}
           </button>
 
           <div className="flex shrink-0 items-center justify-end gap-2">
@@ -90,7 +95,7 @@ export function SessionLogPanel({
               disabled={events.length === 0}
               aria-label="Clear session log"
             >
-              <Trash2 className="h-4 w-4" />
+              {observatory ? <PixelIcon name="trash" className="size-4 shrink-0" /> : <Trash2 className="h-4 w-4" />}
               <span className="hidden sm:inline">Clear</span>
             </Button>
             <Button
@@ -99,8 +104,10 @@ export function SessionLogPanel({
               variant="secondary"
               onClick={onToggle}
               aria-label={isOpen ? "Collapse session log" : "Expand session log"}
+              aria-expanded={isOpen}
+              aria-controls="session-log-panel"
             >
-              {isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+              {observatory ? disclosureIcon : isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
               <span className="hidden sm:inline">{isOpen ? "Collapse" : "Expand"}</span>
             </Button>
           </div>
@@ -109,11 +116,15 @@ export function SessionLogPanel({
         {isOpen ? (
           <div
             id="session-log-panel"
+            role="region"
+            aria-label="Session events"
+            tabIndex={0}
             className="panel-scrollbar mt-3 max-h-[50vh] overflow-y-auto rounded-[8px] border border-border/80 bg-background/85 p-3 md:max-h-[22rem]"
           >
             <ul className="grid gap-3">
               {events.map((event) => (
                 <li
+                  data-slot="session-log-event"
                   key={`${event.at}-${event.message}`}
                   className="rounded-[6px] border border-border/70 bg-muted/30 px-4 py-3 text-sm"
                 >

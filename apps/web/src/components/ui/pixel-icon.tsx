@@ -3,6 +3,11 @@ import type { SVGProps } from "react";
 type Glyph = { base: string; shadow: string; highlight: string; detail?: string };
 
 const glyphs = {
+  trash: {
+    base: "M8 1h8v3h6v3H2V4h6zM4 9h16v12h-2v2H6v-2H4zM7 11v8h3v-8zM14 11v8h3v-8z",
+    shadow: "M18 9h2v12h-2v2H6v-2h12zM2 6h20v1H2z",
+    highlight: "M8 1h8v1H8zM2 4h20v1H2zM4 9h2v11H4z",
+  },
   clipboard: {
     base: "M8 1h8v2h4v2h2v16h-2v2H4v-2H2V5h2V3h4zM5 6v14h14V6h-3v2H8V6zM10 3v3h4V3z",
     shadow: "M19 6h3v15h-2v2H4v-2h15zM8 6h8v2H8z",

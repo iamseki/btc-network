@@ -1,0 +1,80 @@
+.connection-page .connection-title {
+  font: 12px/1.8 var(--font-display);
+  color: var(--color-platinum-strong);
+}
+
+.connection-page .connection-section-title {
+  font: 10px/1.8 var(--font-display);
+  color: var(--color-primary);
+}
+
+.connection-page .connection-label,
+.connection-page [data-slot="button"].connection-submit {
+  font: 8px/1.8 var(--font-display);
+}
+
+.connection-page .connection-label {
+  display: block;
+  color: var(--color-platinum);
+}
+
+.connection-page [data-slot="button"].connection-submit {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.connection-page .connection-state {
+  color: var(--color-platinum);
+}
+
+.connection-page .connection-state > span {
+  background: currentColor;
+}
+
+.connection-page .connection-state[data-state="pending"] {
+  color: var(--color-primary);
+}
+
+.connection-page .connection-state[data-state="received"] {
+  color: var(--color-chart-3);
+}
+
+.connection-page .connection-state[data-state="failed"] {
+  color: var(--color-destructive);
+}
+
+.connection-page .connection-summary {
+  gap: 0;
+}
+
+.connection-page .connection-summary > div {
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
+  padding: 1rem 0;
+}
+
+.connection-page .connection-summary > div:first-child {
+  padding-top: 0;
+}
+
+.connection-page .connection-summary > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.connection-page .connection-summary dd {
+  color: var(--color-platinum);
+}
+
+.connection-page .connection-notice {
+  border-left: 2px solid var(--color-destructive);
+  padding-left: 1rem;
+}
+
+@media (min-width: 640px) {
+  .connection-page .connection-title {
+    font-size: 16px;
+  }
+}

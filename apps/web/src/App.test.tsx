@@ -762,6 +762,28 @@ describe("App sidebar shell", () => {
     ).toHaveLength(2);
   });
 
+  it("shows handshake failures inline and clears them after a successful retry", async () => {
+    mockHandshake.mockRejectedValueOnce(new Error("peer unavailable")).mockResolvedValueOnce({
+      node: "[2001:db8::1]:8333",
+      protocolVersion: 70016,
+      services: "0x0000000000000009",
+      serviceNames: ["NODE_NETWORK", "NODE_WITNESS"],
+      userAgent: "/Satoshi:28.0.0/",
+      startHeight: 938408,
+      relay: true,
+    });
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Connection" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Peer address" }), { target: { value: "[2001:db8::1]:8333" } });
+    fireEvent.click(screen.getByRole("button", { name: "Run Handshake" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("peer unavailable");
+    fireEvent.click(screen.getByRole("button", { name: "Run Handshake" }));
+    await screen.findByText("70016");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(mockHandshake).toHaveBeenCalledTimes(2);
+    expect(mockHandshake).toHaveBeenLastCalledWith({ node: "[2001:db8::1]:8333" });
+  });
+
   it("refreshes the suggested host download path when the block hash changes", async () => {
     mockGetSuggestedBlockDownloadPath
       .mockResolvedValueOnce("downloads/blk-00000000-8ce26f.dat")

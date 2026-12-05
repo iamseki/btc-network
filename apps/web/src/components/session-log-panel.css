@@ -1,0 +1,56 @@
+.observatory-theme[data-slot="session-log"] {
+  background: transparent;
+  box-shadow: none;
+}
+
+.observatory-theme[data-slot="session-log"] > div {
+  padding-block: 1.5rem;
+}
+
+.observatory-theme [data-slot="session-log-trigger"] {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  padding: 8px 0;
+}
+
+.observatory-theme [data-slot="session-log-icon"] {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--color-platinum);
+}
+
+.observatory-theme [data-slot="session-log-trigger"][aria-expanded="true"] [data-slot="session-log-icon"] {
+  color: var(--color-primary);
+}
+
+.observatory-theme [data-slot="session-log-label"] {
+  font: 8px/1.8 var(--font-display);
+  letter-spacing: 0;
+}
+
+.observatory-theme[data-slot="session-log"] [data-slot="button"] {
+  font: 8px/1.8 var(--font-display);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.observatory-theme #session-log-panel {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.observatory-theme [data-slot="session-log-event"] {
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
+  padding: 1rem 0;
+}
+
+.observatory-theme [data-slot="session-log-event"] p {
+  overflow-wrap: anywhere;
+}

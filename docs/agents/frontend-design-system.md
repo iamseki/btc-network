@@ -4,7 +4,7 @@
 
 ## Scope and usage
 
-`apps/web/src/styles.css` imports `components/visualization/observatory.css`. Its `.observatory-theme` root scopes the palette, typography, chart colors, controls, tooltips and motion rules to Network Analytics, the header, Status, Crawler Runs, the approved Risk library/article and the API/Agent Guide candidates (UI-08/UI-09). Existing shared primitives retain their appearance elsewhere. The global font-face/display token is inert until explicitly used.
+`apps/web/src/styles.css` imports `components/visualization/observatory.css`. Its `.observatory-theme` root scopes the palette, typography, chart colors, controls, tooltips and motion rules to Network Analytics, the header, Status, Crawler Runs, the approved Risk library/article, API/Agent Guide and the Connection candidate (UI-10). Existing shared primitives retain their appearance elsewhere. The global font-face/display token is inert until explicitly used.
 
 - Keep existing `Card`, `Button` and `Badge` exports. Their `data-slot` attributes provide stable styling targets; button `data-variant` and `data-size` retain native behavior while allowing scoped adaptation.
 - Use `Button size="icon"` with an accessible name for a 44px action. Use the existing normal variants for other actions.
@@ -57,19 +57,27 @@ The desktop reading menu is sticky within its grid column, with 44px rows and a 
 
 Keep numeric fixture values and article Markdown unchanged. The RiskPage no longer needs a duplicate library header/filter while reading or its former `showHeader` option. Keep per-interface feedback gates and local commits without push/PR; the shine remains deferred to UI-16.
 
-## API candidate (UI-08)
+## Approved API (UI-08)
 
-UI-08 awaits human review. Scope Docs, Overview and Access to `observatory-theme api-page` and local `api-page.css`; Agent Guide uses its own matching root under UI-09. Use open sections, native definition/ordered lists, quiet rules, short pixel headings, platinum data and the existing 44px pixel refresh control. Standalone panel navigation uses approved game-style buttons and selected semantics; the app shell suppresses this duplicate navigation.
+The owner approved the API/Guide result on 2026-12-05 after the requested Guide alignment. Scope Docs, Overview and Access to `observatory-theme api-page` and local `api-page.css`; Agent Guide uses its own matching root under UI-09. Use open sections, native definition/ordered lists, quiet rules, short pixel headings, platinum data and the existing 44px pixel refresh control. Standalone panel navigation uses approved game-style buttons and selected semantics; the app shell suppresses this duplicate navigation.
 
 Docs remains the default panel. Keep generated OpenAPI/server configuration, lazy Scalar loading, search, operation navigation and request tools. The reference has a named bounded scroll region with viewport-relative height instead of an 820px minimum. Adapt Scalar's documented CSS variables to the carbon/gold palette and functional fonts, preserving its technical controls and internal layout. Loading and failure messages expose status/alert semantics without decorative frames.
 
-Commercial preview labels distinguish available public documentation from proposed keys, billing, pricing and service targets. Do not add nonfunctional signup or purchase controls. Keep one-run/six-ASN reads and refresh behavior. Snapshot signals retain demo/observed provenance; loading, empty and failure values use dashes instead of invented fallback numbers. Lead ASN share is explicitly a share of the six-ASN sample, not a network-wide claim. Keep prices/targets in proposal sections. No API adapter or dependency change is part of this slice. The owner's Agent Guide mismatch feedback authorizes the focused UI-09 alignment below; it does not approve UI-08.
+Commercial preview labels distinguish available public documentation from proposed keys, billing, pricing and service targets. Do not add nonfunctional signup or purchase controls. Keep one-run/six-ASN reads and refresh behavior. Snapshot signals retain demo/observed provenance; loading, empty and failure values use dashes instead of invented fallback numbers. Lead ASN share is explicitly a share of the six-ASN sample, not a network-wide claim. Keep prices/targets in proposal sections. No API adapter or dependency change is part of this slice.
 
-## Agent Guide candidate (UI-09)
+## Approved Agent Guide (UI-09)
 
-The owner requested matching styling during API review. Use `observatory-theme agent-guide-page` with local CSS: open framing, the same pixel title size as API, functional Markdown text, platinum icons and a gold Copy action. Refresh, Copy and the native Raw link retain 44px targets; use the existing button variants/data attributes for the link. Keep the Copy control wide enough that Copied does not shift the adjacent link. Clipboard/external-link glyphs extend the existing decorative pixel family without changing older icons.
+The owner approved UI-09 round 1 on 2026-12-05 after requesting matching styling during API review. Use `observatory-theme agent-guide-page` with local CSS: open framing, the same pixel title size as API, functional Markdown text, platinum icons and a gold Copy action. Refresh, Copy and the native Raw link retain 44px targets; use the existing button variants/data attributes for the link. Keep the Copy control wide enough that Copied does not shift the adjacent link. Clipboard/external-link glyphs extend the existing decorative pixel family without changing older icons.
 
-Preserve exact Markdown from the canonical API guide and its frontend symlink, HTTP/demo adapters and Raw destination. The named keyboard-focusable source region soft-wraps long lines/URLs for phones while copying the original string unchanged. Do not introduce a Markdown parser or execute content. Loading/empty/fetch failures and clipboard failures expose status/alert feedback; a clipboard failure retains readable content and Raw access. Clear the copied-state timeout on refresh and unmount. Commit locally, present the API/Guide result for review, and keep UI-10 and the UI-16 shine pending.
+Preserve exact Markdown from the canonical API guide and its frontend symlink, HTTP/demo adapters and Raw destination. The named keyboard-focusable source region soft-wraps long lines/URLs for phones while copying the original string unchanged. Do not introduce a Markdown parser or execute content. Loading/empty/fetch failures and clipboard failures expose status/alert feedback; a clipboard failure retains readable content and Raw access. Clear the copied-state timeout on refresh and unmount. Keep per-interface feedback gates and the local-commit workflow; the UI-16 shine remains deferred.
+
+## Connection candidate (UI-10)
+
+UI-10 awaits human review. Scope the open form and response to `observatory-theme connection-page`. Use the same pixel title, short gold section heading and game-style submit control; keep addresses, service names/flags, user agents and numeric values functional. Retain the native labeled text input/form and callbacks without adding frontend address/protocol parsing. The input hint describes host/port and bracketed IPv6. Pending submission is disabled and guarded; ready/pending/failed/response-received states use text plus restrained square color markers. A handshake response does not imply a persistent connected session. Browser mock versus real desktop behavior is stated explicitly.
+
+Keep the six-field DataList contract, with open rows scoped only to Connection. Empty named services say None reported while raw flags remain intact. App owns the handshake error alongside existing loading/result state; clear it on retry and show failure inline as well as in existing events. Preserve adapter calls and logging.
+
+Connection opts into the matching session-log theme with `observatory={selectedPage === "connection"}`. Other peer pages keep the default appearance until their reviews. The shared log retains toggle/clear callbacks, event order/counts/severity and bounds; use open rows, pixel terminal/trash/disclosure glyphs, 44px actions and a named focusable events region. Keep log padding aligned with page content and omit the duplicate summary chevron on phones. Do not broaden the theme opt-in before the next page is reviewed. Commit locally and wait for UI-10 approval before UI-11; no UI-16 shine yet.
 
 ## Deferred activation shine (UI-16)
 

@@ -126,6 +126,7 @@ export function App() {
 
   const [lastHandshake, setLastHandshake] = useState<HandshakeResult | null>(null);
   const [isHandshaking, setIsHandshaking] = useState(false);
+  const [handshakeError, setHandshakeError] = useState<string | null>(null);
 
   const [lastPing, setLastPing] = useState<PingResult | null>(null);
   const [isPinging, setIsPinging] = useState(false);
@@ -362,6 +363,7 @@ export function App() {
 
   async function handleHandshake() {
     setIsHandshaking(true);
+    setHandshakeError(null);
     setLastHandshake(null);
     pushEvent("info", `Running handshake against ${node}`);
 
@@ -374,6 +376,7 @@ export function App() {
       );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
+      setHandshakeError(message);
       pushEvent("error", `Handshake failed: ${message}`);
     } finally {
       setIsHandshaking(false);
@@ -776,6 +779,7 @@ export function App() {
                   node={node}
                   lastHandshake={lastHandshake}
                   isRunning={isHandshaking}
+                  error={handshakeError}
                   onNodeChange={setNode}
                   onHandshake={handleHandshake}
                 />
@@ -822,6 +826,7 @@ export function App() {
 
             {showsNodeContext ? (
               <SessionLogPanel
+                observatory={selectedPage === "connection"}
                 events={events}
                 isOpen={isSessionLogOpen}
                 onToggle={() => setIsSessionLogOpen((current) => !current)}

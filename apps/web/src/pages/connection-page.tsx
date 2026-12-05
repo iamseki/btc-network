@@ -1,90 +1,99 @@
-import { LoaderCircle } from "lucide-react";
 import type { FormEvent } from "react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { DataList } from "@/components/ui/data-list";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { TextInput } from "@/components/ui/text-input";
 
 import type { HandshakeResult } from "../lib/api/types";
+
+import "./connection-page.css";
 
 export type ConnectionPageProps = {
   node: string;
   lastHandshake: HandshakeResult | null;
   isRunning: boolean;
+  error?: string | null;
   onNodeChange: (value: string) => void;
   onHandshake: () => void | Promise<void>;
 };
-
-function formatServiceNames(serviceNames: string[]) {
-  return serviceNames.join(", ");
-}
 
 export function ConnectionPage({
   node,
   lastHandshake,
   isRunning,
+  error,
   onNodeChange,
   onHandshake,
 }: ConnectionPageProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void onHandshake();
+    if (!isRunning) void onHandshake();
   }
 
-  return (
-    <Card>
-      <CardContent className="space-y-8 p-6">
-        <SectionHeading
-          eyebrow="Session"
-          title="Connection"
-          description="Start each session by connecting to a peer and completing the Bitcoin handshake in the same order enforced by the Rust session layer."
-        />
+  const state = isRunning ? "pending" : error ? "failed" : lastHandshake ? "received" : "ready";
+  const status = isRunning ? "Handshaking" : error ? "Failed" : lastHandshake ? "Response received" : "Ready";
 
-        <form
-          className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]"
-          onSubmit={handleSubmit}
-        >
+  return (
+    <section className="observatory-theme connection-page min-w-0 space-y-8" data-page="connection" aria-labelledby="connection-title">
+      <header className="space-y-3">
+        <Badge variant="muted">Peer session</Badge>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h1 id="connection-title" className="connection-title">Connection</h1>
+          <p role="status" className="connection-state flex items-center gap-2 font-mono text-xs" data-state={state}>
+            <span aria-hidden="true" className="size-1.5 shrink-0" />
+            {status}
+          </p>
+        </div>
+        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">Connect to a peer and inspect its version metadata.</p>
+        <p className="text-xs leading-5 text-muted-foreground">Browser builds use mock responses. Real peer handshakes run in the desktop app.</p>
+      </header>
+
+      <form className="observatory-section space-y-3" onSubmit={handleSubmit} aria-busy={isRunning}>
+        <label htmlFor="node" className="connection-label">Peer address</label>
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
           <TextInput
             id="node"
             name="node"
             value={node}
+            className="h-11 min-w-0 rounded-lg bg-transparent shadow-none"
+            aria-describedby="connection-node-hint"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             onChange={(event) => onNodeChange(event.target.value)}
           />
-          <Button type="submit" disabled={isRunning} className="w-full sm:w-auto">
-            {isRunning ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}
+          <Button type="submit" disabled={isRunning} className="connection-submit w-full sm:min-w-52 sm:w-auto">
+            <PixelIcon name="antenna" className="size-4 shrink-0" />
             {isRunning ? "Handshaking..." : "Run Handshake"}
           </Button>
-        </form>
-
-        <div className="space-y-4">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">
-            Peer Summary
-          </p>
-          {lastHandshake ? (
-            <DataList
-              items={[
-                { label: "Node", value: lastHandshake.node },
-                { label: "Protocol version", value: lastHandshake.protocolVersion },
-                {
-                  label: "Services",
-                  value: formatServiceNames(lastHandshake.serviceNames),
-                },
-                { label: "Service flags", value: lastHandshake.services },
-                { label: "User agent", value: lastHandshake.userAgent },
-                { label: "Start height", value: lastHandshake.startHeight },
-              ]}
-            />
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              {isRunning
-                ? "Waiting for the handshake summary from the Rust backend."
-                : "No handshake result yet."}
-            </p>
-          )}
         </div>
-      </CardContent>
-    </Card>
+        <p id="connection-node-hint" className="text-xs leading-5 text-muted-foreground">Host and port, such as seed.bitnodes.io:8333. Use [address]:port for IPv6.</p>
+      </form>
+
+      {error ? <p role="alert" className="connection-notice text-sm leading-6 text-destructive">Handshake failed: {error}</p> : null}
+
+      <section aria-labelledby="connection-summary-title" className="observatory-section space-y-5" aria-busy={isRunning}>
+        <h2 id="connection-summary-title" className="connection-section-title">Peer summary</h2>
+        {lastHandshake ? (
+          <DataList
+            className="connection-summary"
+            items={[
+              { label: "Node", value: lastHandshake.node },
+              { label: "Protocol version", value: lastHandshake.protocolVersion },
+              { label: "Services", value: lastHandshake.serviceNames.join(", ") || "None reported" },
+              { label: "Service flags", value: lastHandshake.services },
+              { label: "User agent", value: lastHandshake.userAgent },
+              { label: "Start height", value: lastHandshake.startHeight },
+            ]}
+          />
+        ) : (
+          <p className="text-sm leading-6 text-muted-foreground">
+            {isRunning ? "Waiting for the peer response." : error ? "No peer summary was received. Check the address and session log, then try again." : "No handshake result yet. Run a handshake to inspect the peer."}
+          </p>
+        )}
+      </section>
+    </section>
   );
 }

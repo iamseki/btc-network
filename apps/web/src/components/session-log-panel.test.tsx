@@ -1,11 +1,30 @@
 // @vitest-environment jsdom
 
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SessionLogPanel } from "./session-log-panel";
 
+afterEach(cleanup);
+
 describe("SessionLogPanel", () => {
+  it("preserves controlled expansion and clear actions in the opt-in theme", () => {
+    const onToggle = vi.fn();
+    const onClear = vi.fn();
+    const events = [{ at: "2026-12-05T12:00:00Z", level: "error" as const, message: "Peer unavailable" }];
+    const { rerender } = render(<SessionLogPanel events={events} isOpen={false} onToggle={onToggle} onClear={onClear} />);
+    expect(screen.queryByRole("region", { name: "Session events" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Expand session log" }));
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    rerender(<SessionLogPanel observatory events={events} isOpen onToggle={onToggle} onClear={onClear} />);
+    expect(screen.getByRole("region", { name: "Session events" }).getAttribute("tabindex")).toBe("0");
+    expect(screen.getByRole("button", { name: "Collapse session log" }).getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Clear session log" }));
+    expect(onClear).toHaveBeenCalledTimes(1);
+    rerender(<SessionLogPanel observatory events={[]} isOpen onToggle={onToggle} onClear={onClear} />);
+    expect(screen.getByRole("button", { name: "Clear session log" }).hasAttribute("disabled")).toBe(true);
+  });
+
   it("keeps long summary and event content wrapped for narrow layouts", () => {
     const events = [
       {
