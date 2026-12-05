@@ -12,6 +12,7 @@ const originalInnerWidth = window.innerWidth;
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
   vi.useRealTimers();
   Object.defineProperty(window, "innerWidth", {
     configurable: true,
@@ -60,6 +61,19 @@ describe("StatusPage", () => {
     expect(historyButtons).toHaveLength(2);
     expect(historyButtons[0]?.getAttribute("aria-label")).toMatch(/^healthy at /);
     expect(historyButtons[1]?.getAttribute("aria-label")).toMatch(/^failed at /);
+
+    expect(historyButtons[0]?.tabIndex).toBe(0);
+    expect(historyButtons[1]?.tabIndex).toBe(-1);
+    fireEvent.keyDown(historyButtons[0]!, { key: "ArrowRight" });
+    expect(historyButtons[1]?.getAttribute("aria-pressed")).toBe("true");
+    expect(document.activeElement).toBe(historyButtons[1]);
+    expect(historyButtons[0]?.tabIndex).toBe(-1);
+    fireEvent.keyDown(historyButtons[1]!, { key: "Home" });
+    expect(historyButtons[0]?.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Sipa DNS Seed: older history" }));
+    expect(historyButtons[1]?.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Sipa DNS Seed: newer history" }));
+    expect(historyButtons[0]?.getAttribute("aria-pressed")).toBe("true");
   });
 
   it("renders mobile status rows as stacked cards instead of a wide table", async () => {
@@ -106,6 +120,8 @@ describe("StatusPage", () => {
     expect(historyButtons[0]?.getAttribute("aria-label")).toMatch(/^unknown at /);
 
     fireEvent.click(screen.getByRole("button", { name: "Last 30d" }));
+    expect(screen.getByRole("button", { name: "Last 30d" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Last 7d" }).getAttribute("aria-pressed")).toBe("false");
     expect(screen.getByText("260 checks in last 30d")).toBeTruthy();
     expect(screen.getByText("history buckets")).toBeTruthy();
 
@@ -132,6 +148,29 @@ describe("StatusPage", () => {
       await Promise.resolve();
     });
 
+    expect(listNodeStatus).toHaveBeenCalledTimes(2);
+  });
+
+  it("labels demo data and shows loading and empty states without claiming initial zero counts", async () => {
+    vi.stubEnv("VITE_DEMO_MODE", "true");
+    render(<StatusPage client={makeClient([])} />);
+
+    expect(screen.getByText("Demo data")).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe("Loading curated node status.");
+    expect(screen.getAllByText("—")).toHaveLength(4);
+    expect(await screen.findByText("No node status rows are available yet.")).toBeTruthy();
+    expect(screen.getAllByText("0")).toHaveLength(4);
+  });
+
+  it("shows an accessible failure and retries through refresh", async () => {
+    const listNodeStatus = vi.fn().mockRejectedValueOnce(new Error("API unavailable")).mockResolvedValueOnce([makeStatusRow()]);
+    render(<StatusPage client={{ listNodeStatus } as unknown as BtcAppClient} />);
+
+    expect((await screen.findByRole("alert")).textContent).toContain("API unavailable");
+    expect(screen.getAllByText("—")).toHaveLength(4);
+    fireEvent.click(screen.getByRole("button", { name: "Refresh node status" }));
+    expect(await screen.findByText("Sipa DNS Seed")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
     expect(listNodeStatus).toHaveBeenCalledTimes(2);
   });
 });

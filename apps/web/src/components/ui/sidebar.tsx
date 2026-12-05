@@ -1,13 +1,15 @@
-import { ChevronLeft, ChevronRight, ChevronUp, Settings2 } from "lucide-react";
-import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
+import { ChevronUp, Settings2 } from "lucide-react";
+import { type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, useEffect, useId, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/utils";
+import { PixelIcon } from "./pixel-icon";
 
 export function Sidebar({ className, ...props }: HTMLAttributes<HTMLElement>) {
   return (
     <aside
       className={cn(
-        "relative z-20 flex h-full flex-col overflow-hidden border-r border-border bg-card/70 backdrop-blur-sm",
+        "relative z-20 flex h-full flex-col overflow-hidden border-r border-border bg-background",
         className,
       )}
       {...props}
@@ -20,17 +22,17 @@ export function SidebarTrigger({
   className,
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { collapsed?: boolean }) {
-  const Icon = collapsed ? ChevronRight : ChevronLeft;
-
   return (
     <button
+      type="button"
+      aria-expanded={!collapsed}
       className={cn(
-        "inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-border/70 bg-background/50 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring outline-none",
+        "inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-platinum transition-colors hover:bg-muted hover:text-platinum-strong focus-visible:ring-2 focus-visible:ring-ring outline-none",
         className,
       )}
       {...props}
     >
-      <Icon className="h-4 w-4" />
+      <PixelIcon name={collapsed ? "chevronRight" : "chevronLeft"} />
       <span className="sr-only">{collapsed ? "Expand sidebar" : "Collapse sidebar"}</span>
     </button>
   );
@@ -58,7 +60,7 @@ export function SidebarGroup({
   return (
     <section className={cn("space-y-2", className)} {...props}>
       {label ? (
-        <p className="px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+        <p className="px-2 font-display text-[9px] leading-5 uppercase text-muted-foreground">
           {label}
         </p>
       ) : null}
@@ -145,49 +147,93 @@ export function SidebarNavButton({
   icon,
   title,
   tooltip,
+  onPointerEnter,
+  onPointerLeave,
+  onFocus,
+  onBlur,
+  onKeyDown,
   ...props
 }: SidebarNavButtonProps) {
+  const tooltipId = useId();
+  const [tooltipPosition, setTooltipPosition] = useState<{ left: number; top: number } | null>(null);
+
+  function showTooltip(button: HTMLButtonElement) {
+    if (!collapsed) return;
+    const rect = button.getBoundingClientRect();
+    setTooltipPosition({ left: rect.right + 10, top: rect.top + rect.height / 2 });
+  }
+
+  useEffect(() => {
+    if (!tooltipPosition) return;
+    const dismiss = () => setTooltipPosition(null);
+    window.addEventListener("scroll", dismiss, true);
+    window.addEventListener("resize", dismiss);
+    return () => {
+      window.removeEventListener("scroll", dismiss, true);
+      window.removeEventListener("resize", dismiss);
+    };
+  }, [tooltipPosition]);
+
   return (
     <button
+      type="button"
       className={cn(
-        "group relative flex w-full cursor-pointer rounded-md border px-3 py-2.5 text-left transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "group relative flex min-h-11 w-full cursor-pointer rounded-lg px-3 py-2.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
         collapsed ? "items-center justify-center" : "items-center gap-3",
         active
-          ? "border-border bg-muted text-foreground shadow-[0_0_0_1px_rgba(245,158,11,0.08)]"
-          : "border-transparent bg-transparent text-muted-foreground hover:border-primary/20 hover:bg-primary/8 hover:text-foreground hover:shadow-[0_12px_30px_rgba(10,10,10,0.18)]",
+          ? "bg-primary/8 text-primary"
+          : "bg-transparent text-platinum hover:bg-muted hover:text-platinum-strong",
         className,
       )}
       aria-label={collapsed ? title : undefined}
+      aria-current={active ? "page" : undefined}
+      aria-describedby={collapsed && tooltipPosition ? tooltipId : undefined}
       {...props}
+      onPointerEnter={(event) => {
+        onPointerEnter?.(event);
+        showTooltip(event.currentTarget);
+      }}
+      onPointerLeave={(event) => {
+        onPointerLeave?.(event);
+        setTooltipPosition(null);
+      }}
+      onFocus={(event) => {
+        onFocus?.(event);
+        showTooltip(event.currentTarget);
+      }}
+      onBlur={(event) => {
+        onBlur?.(event);
+        setTooltipPosition(null);
+      }}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        if (event.key === "Escape") setTooltipPosition(null);
+      }}
     >
+      {active ? <span aria-hidden="true" className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full bg-primary" /> : null}
       <span
-        className={cn(
-          "rounded-md border p-2 transition-colors",
-          active
-            ? "border-primary/20 bg-background text-primary"
-            : "border-border/70 bg-background/55 text-muted-foreground group-hover:border-primary/30 group-hover:bg-primary/12 group-hover:text-primary",
-        )}
+        aria-hidden="true"
+        className="flex size-6 shrink-0 items-center justify-center"
       >
         {icon}
       </span>
       {collapsed ? null : (
         <span className="min-w-0">
-          <span className="block font-mono text-sm font-medium tracking-[0.02em] text-inherit">
+          <span className="block font-display text-[10px] leading-5 text-inherit">
             {title}
           </span>
         </span>
       )}
-      {collapsed ? (
-        <span className="pointer-events-none absolute left-[calc(100%+0.65rem)] top-1/2 z-50 hidden -translate-y-1/2 group-hover:inline-flex group-focus-visible:inline-flex">
-          <span className="relative inline-flex items-center pl-2">
-            <span className="absolute left-0 top-1/2 h-5 w-2 -translate-y-1/2 overflow-hidden">
-              <span className="absolute left-[1px] top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-r-[4px] border-r border-t border-b border-primary/25 bg-card" />
-            </span>
-            <span className="relative whitespace-nowrap rounded-md border border-primary/25 bg-card px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-primary shadow-[0_12px_32px_rgba(10,10,10,0.32)]">
-              {tooltip ?? title}
-            </span>
-          </span>
-        </span>
+      {collapsed && tooltipPosition ? createPortal(
+        <span
+          id={tooltipId}
+          role="tooltip"
+          className="pointer-events-none fixed z-50 max-w-xs -translate-y-1/2 rounded-lg border border-border bg-popover px-3 py-2 font-display text-[9px] leading-5 text-foreground shadow-md"
+          style={tooltipPosition}
+        >
+          {tooltip ?? title}
+        </span>,
+        document.body,
       ) : null}
     </button>
   );

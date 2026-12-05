@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Activity, Eye } from "lucide-react";
+import { Eye } from "lucide-react";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { useEffect, useMemo, useState } from "react";
 
 import { CountryGlobe } from "@/components/analytics/country-globe";
@@ -188,6 +189,7 @@ export type CrawlPulseSummary = Pick<
 export function CrawlerPulseButton({
   summary,
   live = false,
+  demo = false,
   expanded = false,
   disabled = false,
   ariaLabel,
@@ -195,6 +197,7 @@ export function CrawlerPulseButton({
 }: {
   summary: CrawlPulseSummary | null;
   live?: boolean;
+  demo?: boolean;
   expanded?: boolean;
   disabled?: boolean;
   ariaLabel: string;
@@ -203,11 +206,7 @@ export function CrawlerPulseButton({
   return (
     <button
       type="button"
-      className={
-        disabled
-          ? "inline-flex h-11 w-11 shrink-0 items-center justify-center gap-3 rounded-[10px] border border-border/70 bg-background/45 px-0 text-left text-muted-foreground sm:h-auto sm:w-auto sm:min-w-[13rem] sm:justify-start sm:px-3 sm:py-2.5"
-          : "inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center gap-3 rounded-[10px] border border-border/80 bg-background/72 px-0 text-left transition-colors outline-none hover:border-primary/35 hover:bg-primary/8 focus-visible:ring-2 focus-visible:ring-ring sm:h-auto sm:w-auto sm:min-w-[13rem] sm:justify-start sm:px-3 sm:py-2.5"
-      }
+      className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg p-2 text-left text-platinum transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50 sm:justify-start sm:px-3"
       aria-expanded={disabled ? false : expanded}
       aria-label={ariaLabel}
       disabled={disabled}
@@ -216,34 +215,25 @@ export function CrawlerPulseButton({
       <span
         className={
           live
-            ? "relative flex h-9 w-9 items-center justify-center rounded-full border border-primary/25 bg-primary/10 text-primary"
-            : "relative flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-muted/55 text-primary"
+            ? "flex size-6 items-center justify-center text-primary"
+            : "flex size-6 items-center justify-center text-platinum"
         }
       >
-        {live ? (
-          <span className="absolute inline-flex h-full w-full rounded-full bg-primary/18 animate-ping" />
-        ) : null}
-        <Activity className="relative h-4 w-4" />
+        <PixelIcon name="antenna" />
       </span>
       <span className="hidden min-w-0 sm:block">
-        <span className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+        <span className="flex items-center gap-2 font-display text-[8px] leading-4">
           <span>Latest Snapshot</span>
-          <span className={live ? "text-primary" : "text-muted-foreground/80"}>
-            {live ? "Live" : "Resting"}
+          <span className={`font-mono text-[10px] ${live ? "text-primary" : "text-muted-foreground"}`}>
+            {live ? "Updating" : "Ready"}
           </span>
         </span>
-        <span className="mt-1 block font-mono text-sm text-foreground">
+        <span className="block font-mono text-[10px] leading-4 text-muted-foreground">
+          {demo ? "Demo replay · " : null}
           {summary
-            ? live
-              ? "Background snapshot updating"
-              : "Last snapshot ready"
+            ? `${summary.successfulHandshakes.toLocaleString()} / ${summary.scheduledTasks.toLocaleString()} verified`
             : "Waiting for latest snapshot"}
         </span>
-        {summary ? (
-          <span className="mt-1 block font-mono text-[11px] text-muted-foreground">
-            {summary.successfulHandshakes.toLocaleString()} / {summary.scheduledTasks.toLocaleString()} verified
-          </span>
-        ) : null}
       </span>
     </button>
   );

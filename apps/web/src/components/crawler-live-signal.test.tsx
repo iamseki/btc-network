@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { CrawlRunDetail } from "@/lib/api/types";
 
-import { CrawlerLiveSignal, type CrawlerSignalPlayback, useCrawlerSignalPlayback } from "./crawler-live-signal";
+import { CrawlerLiveSignal, CrawlerPulseButton, type CrawlerSignalPlayback, useCrawlerSignalPlayback } from "./crawler-live-signal";
 
 const STORAGE_KEY = "btc-network:crawler-signal-cycle:v2:crawl-demo";
 const IDLE_WINDOW_MS = 15 * 60 * 1000;
@@ -134,6 +134,31 @@ const COUNTRIES = [
   { country: "US", nodeCount: 320 },
   { country: "DE", nodeCount: 180 },
 ];
+
+describe("CrawlerPulseButton", () => {
+  afterEach(cleanup);
+
+  it("labels demo counts without implying a live observation and preserves the preview action", () => {
+    const onClick = vi.fn();
+    const { rerender } = render(
+      <CrawlerPulseButton summary={PLAYBACK.currentSummary} live demo expanded ariaLabel="Show snapshot" onClick={onClick} />,
+    );
+
+    expect(screen.getByText(/Demo replay · .* verified/)).toBeTruthy();
+    expect(screen.getByText("Updating")).toBeTruthy();
+    const button = screen.getByRole("button", { name: "Show snapshot" });
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledOnce();
+
+    rerender(<CrawlerPulseButton summary={null} disabled expanded ariaLabel="Show snapshot" onClick={onClick} />);
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.getByText("Waiting for latest snapshot")).toBeTruthy();
+    expect(screen.queryByText(/Demo replay/)).toBeNull();
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+});
 
 describe("useCrawlerSignalPlayback", () => {
   afterEach(() => {
