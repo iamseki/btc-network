@@ -1,12 +1,15 @@
-import { AlertTriangle, HelpCircle, LoaderCircle, RotateCw } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { Status } from "@/components/ui/status";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { BtcAppClient } from "@/lib/api/client";
 import type { NodeStatusHistoryItem, NodeStatusItem, NodeStatusValue } from "@/lib/api/types";
+import { isDemoModeEnabled } from "@/lib/runtime-config";
+
+import "./status-page.css";
 
 export const STATUS_POLL_INTERVAL_MS = 30_000;
 export const STATUS_STALE_AFTER_MS = 5 * 60_000;
@@ -85,47 +88,53 @@ export function StatusPage({ client }: StatusPageProps) {
   const summary = useMemo(() => summarizeRows(rows), [rows]);
 
   return (
-    <div className="space-y-4">
-      <h1 className="sr-only">Status</h1>
+    <div className="observatory-theme status-page min-w-0 space-y-6" data-slot="status-page">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-2">
+          <h1 className="font-display text-sm leading-7 text-primary">Node Status</h1>
+          <p className="text-sm text-muted-foreground">Curated endpoints, recent checks and availability history.</p>
+        </div>
+        <Badge variant="muted">{isDemoModeEnabled() ? "Demo data" : "Observed checks"}</Badge>
+      </div>
 
-      <section className="grid gap-2 sm:grid-cols-4">
-        <StatusBlock label="Healthy" value={summary.healthy} tone="healthy" />
-        <StatusBlock label="Failed" value={summary.failed} tone="failed" />
-        <StatusBlock label="Stale" value={summary.stale} tone="stale" />
-        <StatusBlock label="Unknown" value={summary.unknown} tone="unknown" />
-      </section>
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-b border-border pb-6 sm:grid-cols-4" aria-label="Node status totals">
+        <StatusBlock label="Healthy" value={isLoading || error ? "—" : summary.healthy} tone="healthy" />
+        <StatusBlock label="Failed" value={isLoading || error ? "—" : summary.failed} tone="failed" />
+        <StatusBlock label="Stale" value={isLoading || error ? "—" : summary.stale} tone="stale" />
+        <StatusBlock label="Unknown" value={isLoading || error ? "—" : summary.unknown} tone="unknown" />
+      </dl>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-border/70 bg-card/80 px-3 py-2 text-xs text-muted-foreground">
-        <span>{loadedAt ? `Last API read ${formatRelativeTime(loadedAt)}` : "Waiting for first API read"}</span>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-[6px] border border-border/80 bg-background/54 p-0.5" aria-label="History window">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-xs text-muted-foreground">
+        <div className="space-y-1">
+          <p>{loadedAt ? `Last API read ${formatRelativeTime(loadedAt)}` : "Waiting for first API read"}</p>
+          <p>Polls every 30s · Stale after 5 minutes</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-1 py-1" role="group" aria-label="History window">
             {HISTORY_WINDOWS.map((windowOption) => (
-              <button
+              <Button
                 key={windowOption.id}
                 type="button"
+                variant={historyWindow === windowOption.id ? "default" : "ghost"}
+                size="sm"
+                aria-label={`Last ${windowOption.label}`}
+                aria-pressed={historyWindow === windowOption.id}
                 onClick={() => setHistoryWindow(windowOption.id)}
-                className={`rounded-[4px] px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors ${
-                  historyWindow === windowOption.id
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                }`}
               >
-                Last {windowOption.label}
-              </button>
+                <span className="font-display text-[9px] tracking-normal">{windowOption.label}</span>
+              </Button>
             ))}
           </div>
-          <Badge variant="muted">Polls every 30s</Badge>
           <Button
             type="button"
             variant="ghost"
-            size="sm"
-            className="h-8 w-8 rounded-md px-0"
+            size="icon"
             aria-label="Refresh node status"
             title="Refresh node status"
             onClick={() => void refreshStatus()}
             disabled={isLoading}
           >
-            {isLoading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <RotateCw className="h-4 w-4" />}
+            <PixelIcon name="refresh" className="text-platinum" />
           </Button>
         </div>
       </div>
@@ -155,10 +164,11 @@ function NodeStatusTable({
   historyWindow: HistoryWindowId;
 }) {
   return (
-    <section className="overflow-hidden rounded-[8px] border border-border/80 bg-card/86">
-      <div className="panel-scrollbar overflow-x-auto">
+    <section>
+      <div className="panel-scrollbar overflow-x-auto" role="region" aria-label="Node status table" tabIndex={0}>
         <Table className="min-w-[940px]">
-          <TableHeader>
+          <caption className="sr-only">Curated endpoint status, last check and selectable availability history.</caption>
+          <TableHeader className="bg-transparent font-display text-[9px] tracking-normal text-platinum">
             <TableRow className="border-t-0">
               <TableHead className="w-[30%]">Endpoint</TableHead>
               <TableHead className="w-[18%]">Current</TableHead>
@@ -185,7 +195,7 @@ function NodeStatusCards({
   historyWindow: HistoryWindowId;
 }) {
   return (
-    <section className="grid gap-3" aria-label="Node status cards">
+    <section className="grid gap-6" aria-label="Node status cards">
       {rows.map((row) => (
         <NodeStatusCard key={row.endpoint} row={row} historyWindow={historyWindow} />
       ))}
@@ -205,20 +215,18 @@ function NodeStatusCard({
     displayStatus === "stale" ? "No fresh status check in the last 5 minutes" : row.message;
 
   return (
-    <article
-      className={`rounded-[8px] border border-border/80 bg-card/86 p-3 ${rowToneClass(displayStatus)}`}
-    >
+    <article className="border-t border-border pt-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1.5">
-          <h2 className="text-sm font-semibold text-foreground">{row.label}</h2>
+          <h2 className="font-display text-[10px] leading-5 text-platinum">{row.label}</h2>
           <div className="break-all font-mono text-[11px] text-muted-foreground">{row.endpoint}</div>
         </div>
-        <Status variant={statusVariant(displayStatus)}>{statusLabel(displayStatus)}</Status>
+        <Status className="status-label" data-status={displayStatus} pulse={false} variant={statusVariant(displayStatus)}>{statusLabel(displayStatus)}</Status>
       </div>
 
       <p className="mt-2 text-xs leading-5 text-muted-foreground">{row.description}</p>
 
-      <div className="mt-3 grid gap-3 border-t border-border/70 pt-3">
+      <div className="mt-3 grid gap-3">
         <div className="grid gap-1">
           <p className="text-xs leading-5 text-muted-foreground">{statusText}</p>
           <p className="font-mono text-[11px] text-muted-foreground">
@@ -243,17 +251,17 @@ function NodeStatusRow({
     displayStatus === "stale" ? "No fresh status check in the last 5 minutes" : row.message;
 
   return (
-    <TableRow className={rowToneClass(displayStatus)}>
+    <TableRow>
       <TableCell className="align-top">
         <div className="min-w-0 space-y-1.5">
-          <div className="text-sm font-semibold text-foreground">{row.label}</div>
+          <div className="font-display text-[10px] leading-5 text-platinum">{row.label}</div>
           <div className="break-all font-mono text-[11px] text-muted-foreground">{row.endpoint}</div>
           <p className="max-w-xl text-xs leading-5 text-muted-foreground">{row.description}</p>
         </div>
       </TableCell>
       <TableCell className="align-top">
         <div className="space-y-2">
-          <Status variant={statusVariant(displayStatus)}>{statusLabel(displayStatus)}</Status>
+          <Status className="status-label" data-status={displayStatus} pulse={false} variant={statusVariant(displayStatus)}>{statusLabel(displayStatus)}</Status>
           <p className="max-w-[14rem] text-xs leading-5 text-muted-foreground">{statusText}</p>
         </div>
       </TableCell>
@@ -276,26 +284,25 @@ function StatusBlock({
   tone,
 }: {
   label: string;
-  value: number;
+  value: number | string;
   tone: DisplayStatus;
 }) {
   return (
-    <div className="rounded-[8px] border border-border/80 bg-card/82 p-3">
-      <div className="flex items-center justify-between gap-2">
-        <Status variant={statusVariant(tone)} showIndicator={false}>
+    <div className="space-y-3">
+      <dt>
+        <Status className="status-label" data-status={tone} variant={statusVariant(tone)} pulse={false}>
           {label}
         </Status>
-        <p className="font-serif text-2xl text-foreground">{value}</p>
-      </div>
+      </dt>
+      <dd className="font-display text-xl text-platinum">{value}</dd>
     </div>
   );
 }
 
 function StatusNotice({ message, tone }: { message: string; tone: DisplayStatus }) {
-  const Icon = tone === "failed" ? AlertTriangle : HelpCircle;
   return (
-    <div className={`flex items-center gap-2 rounded-[8px] border px-4 py-3 text-sm ${noticeToneClass(tone)}`}>
-      <Icon className="h-4 w-4 shrink-0" />
+    <div role={tone === "failed" ? "alert" : "status"} className={`flex items-center gap-3 border-l-2 px-4 py-3 text-sm ${noticeToneClass(tone)}`}>
+      <PixelIcon name={tone === "failed" ? "shield" : "antenna"} className="shrink-0" />
       <span>{message}</span>
     </div>
   );
@@ -335,9 +342,9 @@ function StatusHistoryTimeline({
         <span className="font-mono uppercase tracking-[0.1em]">history buckets</span>
       </div>
 
-      <div className="rounded-[6px] border border-border/70 bg-background/44 p-1">
+      <div>
         <div
-          className="grid w-full gap-px"
+          className="grid w-full gap-px py-1"
           style={{ gridTemplateColumns: `repeat(${cells.length}, minmax(0, 1fr))` }}
         >
           {cells.map((cell, index) => (
@@ -345,11 +352,25 @@ function StatusHistoryTimeline({
               type="button"
               key={`${cell.startMs}-${index}`}
               aria-label={describeHistoryCell(cell)}
+              aria-pressed={index === selectedCellIndex}
+              tabIndex={index === selectedCellIndex ? 0 : -1}
+              onKeyDown={(event) => {
+                let nextIndex = index;
+                if (event.key === "ArrowRight") nextIndex = Math.min(index + 1, cells.length - 1);
+                else if (event.key === "ArrowLeft") nextIndex = Math.max(index - 1, 0);
+                else if (event.key === "Home") nextIndex = 0;
+                else if (event.key === "End") nextIndex = cells.length - 1;
+                else return;
+                event.preventDefault();
+                setSelectedCellIndex(nextIndex);
+                const buttons = event.currentTarget.parentElement?.querySelectorAll("button");
+                buttons?.[nextIndex]?.focus();
+              }}
               onClick={() => {
                 setSelectedCellIndex(index);
               }}
-              className={`h-5 min-w-[2px] rounded-[2px] border outline-none transition-[border-color,filter] focus-visible:ring-2 focus-visible:ring-ring ${
-                index === selectedCellIndex ? "border-foreground/80 brightness-125" : "border-background/70"
+              className={`h-11 min-w-0 cursor-pointer border-0 outline-none transition-[filter] focus-visible:relative focus-visible:z-10 ${
+                index === selectedCellIndex ? "history-selected brightness-125" : "opacity-70 hover:opacity-100"
               } ${historyToneClass(cell.status)}`}
               style={cell.count > 0 ? { backgroundImage: historyCellBackground(cell) } : undefined}
             />
@@ -361,9 +382,18 @@ function StatusHistoryTimeline({
         </div>
       </div>
 
-      <div className="grid gap-2 rounded-[6px] border border-border/70 bg-background/52 px-2.5 py-2">
-        <div className="grid gap-2 sm:grid-cols-[minmax(0,0.36fr)_minmax(0,1fr)] sm:items-center">
-          <Status variant={historyCellStatusVariant(selectedCell.status)} pulse={false}>
+      <div className="flex items-center gap-1">
+        <Button type="button" variant="ghost" size="icon" aria-label={`${label}: newer history`} disabled={selectedCellIndex === 0} onClick={() => setSelectedCellIndex((index) => Math.max(0, index - 1))}>
+          <PixelIcon name="chevronLeft" />
+        </Button>
+        <p className="flex-1 text-center font-mono text-[10px] text-muted-foreground">{selectedCellIndex + 1} / {cells.length}</p>
+        <Button type="button" variant="ghost" size="icon" aria-label={`${label}: older history`} disabled={selectedCellIndex === cells.length - 1} onClick={() => setSelectedCellIndex((index) => Math.min(cells.length - 1, index + 1))}>
+          <PixelIcon name="chevronRight" />
+        </Button>
+      </div>
+      <div className="grid gap-2" aria-live="polite">
+        <div className="grid gap-2">
+          <Status className="status-label" data-status={selectedCell.status} variant={historyCellStatusVariant(selectedCell.status)} pulse={false}>
             {historyCellStatusLabel(selectedCell.status)}
           </Status>
           <div className="min-w-0 font-mono text-[11px] text-muted-foreground">
@@ -410,27 +440,14 @@ function summarizeRows(rows: NodeStatusItem[]) {
   );
 }
 
-function rowToneClass(status: DisplayStatus): string {
-  if (status === "healthy") {
-    return "bg-[rgba(112,145,100,0.035)]";
-  }
-  if (status === "failed") {
-    return "bg-[rgba(176,88,63,0.055)]";
-  }
-  if (status === "stale") {
-    return "bg-primary/5";
-  }
-  return "bg-muted/30";
-}
-
 function noticeToneClass(status: DisplayStatus): string {
   if (status === "failed") {
-    return "border-[rgba(176,88,63,0.5)] bg-[rgba(176,88,63,0.14)] text-[rgb(241,171,149)]";
+    return "border-[color:var(--color-chart-5)] text-[color:var(--color-chart-5)]";
   }
   if (status === "stale") {
-    return "border-primary/42 bg-primary/12 text-[color:var(--color-primary-strong)]";
+    return "border-primary text-primary-strong";
   }
-  return "border-border/80 bg-card/80 text-muted-foreground";
+  return "border-border text-muted-foreground";
 }
 
 function statusVariant(status: DisplayStatus): "online" | "offline" | "degraded" | "maintenance" {
@@ -481,15 +498,15 @@ function historyCellStatusLabel(status: HistoryCellStatus): string {
 
 function historyToneClass(status: HistoryCellStatus): string {
   if (status === "healthy") {
-    return "bg-[rgb(112,145,100)]";
+    return "bg-[var(--color-chart-3)]";
   }
   if (status === "failed") {
-    return "bg-[rgb(176,88,63)]";
+    return "bg-[var(--color-chart-5)]";
   }
   if (status === "unknown") {
-    return "bg-primary";
+    return "bg-[var(--color-chart-2)]";
   }
-  return "bg-[rgba(245,239,226,0.12)]";
+  return "bg-muted";
 }
 
 function historyCellBackground(cell: HistoryCell): string {
@@ -517,15 +534,15 @@ function historyCellBackground(cell: HistoryCell): string {
 
 function statusColor(status: HistoryCellStatus): string {
   if (status === "healthy") {
-    return "rgb(112,145,100)";
+    return "var(--color-chart-3)";
   }
   if (status === "failed") {
-    return "rgb(176,88,63)";
+    return "var(--color-chart-5)";
   }
   if (status === "unknown") {
-    return "rgb(245,179,1)";
+    return "var(--color-chart-2)";
   }
-  return "rgba(245,239,226,0.12)";
+  return "var(--color-muted)";
 }
 
 function buildHistoryCells(history: NodeStatusHistoryItem[], historyWindow: HistoryWindowId): HistoryCell[] {

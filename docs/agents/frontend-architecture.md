@@ -11,12 +11,12 @@ Web-first frontend, thin Tauri desktop adapter.
 
 ## Visual Direction
 
-- [BNDD-0017](../design_docs/BNDD-0017/BNDD-0017.md) authorizes a scoped 8bitcn pilot on Network Analytics. Use the [pilot conventions](./frontend-design-system.md) for that interface; other pages and shared shell await their own human review before migration.
+- [BNDD-0017](../design_docs/BNDD-0017/BNDD-0017.md) governs the incremental refactor. Network Analytics, sidebar and header are approved references; Status is the current review candidate. Use the [design conventions](./frontend-design-system.md); remaining interfaces await their own human review before migration.
 
 - Keep the black / carbon base with restrained Bitcoin-gold highlights
 - Prefer a retro instrument-panel or terminal-console feel over a generic SaaS dashboard
 - Use mono-forward typography, compact labels, and strong information hierarchy
-- Favor squarer frames, panel borders, subtle glow, and scanline/grid texture only when they support the mood
+- Favor open sections and quiet separators; keep the retro identity in pixel typography, icons and restrained game-style controls
 - Avoid novelty effects that reduce readability or feel theatrical
 - Preserve the same visual discipline on desktop and web builds
 - Preserve shared shell hover behavior when fixing isolated visual artifacts; prefer targeted overflow, scrollbar, or stacking fixes before changing button color states
