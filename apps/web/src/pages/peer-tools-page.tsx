@@ -44,7 +44,7 @@ export function PeerToolsPage({
       <section aria-labelledby="peer-ping-title" className="observatory-section space-y-5" aria-busy={isPinging}>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 id="peer-ping-title" className="peer-tools-section-title">Ping</h2>
-          <Button type="button" className="peer-tools-action min-w-36" onClick={() => void onPing()} disabled={isPinging} aria-label={`Ping ${node}`}>
+          <Button type="button" className="peer-tools-action" onClick={() => void onPing()} disabled={isPinging} aria-label={`Ping ${node}`}>
             <PixelIcon name="antenna" className="size-4 shrink-0" />
             {isPinging ? "Pinging..." : "Ping Peer"}
           </Button>
@@ -63,7 +63,7 @@ export function PeerToolsPage({
       <section aria-labelledby="peer-addresses-title" className="observatory-section space-y-5" aria-busy={isGettingAddr}>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 id="peer-addresses-title" className="peer-tools-section-title">Addresses</h2>
-          <Button type="button" variant="secondary" className="peer-tools-action min-w-[11.5rem]" onClick={() => void onGetAddr?.()} disabled={isGettingAddr || !onGetAddr} aria-label={`Fetch Peer Addresses ${node}`}>
+          <Button type="button" variant="secondary" className="peer-tools-action" onClick={() => void onGetAddr?.()} disabled={isGettingAddr || !onGetAddr} aria-label={`Fetch Peer Addresses ${node}`}>
             <PixelIcon name="peers" className="size-4 shrink-0" />
             {isGettingAddr ? "Fetching..." : "Fetch Addresses"}
           </Button>

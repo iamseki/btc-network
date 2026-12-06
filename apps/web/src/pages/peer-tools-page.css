@@ -9,6 +9,9 @@
 }
 
 .peer-tools-page [data-slot="button"].peer-tools-action {
+  width: 11.5rem;
+  height: 44px;
+  flex-shrink: 0;
   font: 8px/1.8 var(--font-display);
   letter-spacing: 0;
   text-transform: none;
