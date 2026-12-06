@@ -1,14 +1,15 @@
-import { LoaderCircle } from "lucide-react";
-import type { FormEvent } from "react";
+import { useRef, type FormEvent } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { DataList } from "@/components/ui/data-list";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { PeerRequestProgress } from "@/components/ui/peer-request-progress";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { TextInput } from "@/components/ui/text-input";
 
 import type { BlockDownloadResult, BlockSummary } from "../lib/api/types";
+
+import "./blocks-page.css";
 
 export type BlocksPageProps = {
   node: string;
@@ -18,6 +19,8 @@ export type BlocksPageProps = {
   downloadResult: BlockDownloadResult | null;
   isLoadingBlock?: boolean;
   isDownloadingBlock?: boolean;
+  blockError?: string | null;
+  downloadError?: string | null;
   onBlockHashChange?: (value: string) => void;
   onDownloadPathChange?: (value: string) => void;
   onGetBlock?: () => void | Promise<void>;
@@ -25,141 +28,96 @@ export type BlocksPageProps = {
 };
 
 export function BlocksPage({
-  node,
   blockHash,
   downloadPath,
   blockSummary,
   downloadResult,
   isLoadingBlock = false,
   isDownloadingBlock = false,
+  blockError,
+  downloadError,
   onBlockHashChange,
   onDownloadPathChange,
   onGetBlock,
   onDownloadBlock,
 }: BlocksPageProps) {
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const hashInput = useRef<HTMLInputElement>(null);
+
+  function handleFetch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void onGetBlock?.();
+    if (!isLoadingBlock && event.currentTarget.reportValidity()) void onGetBlock?.();
+  }
+
+  function handleDownload(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!isDownloadingBlock && hashInput.current?.reportValidity()) void onDownloadBlock?.();
   }
 
   return (
-    <Card>
-      <CardContent className="space-y-8 p-6">
-        <SectionHeading
-          eyebrow="Block Data"
-          title="Block Explorer"
-          description="Request block details or write the raw Bitcoin `blk*.dat` record format without burying the file semantics."
-          actions={<Badge>Witness-aware getdata</Badge>}
-        />
+    <section className="observatory-theme blocks-page min-w-0 space-y-8" data-page="blocks" aria-labelledby="blocks-title">
+      <header className="space-y-3">
+        <Badge variant="muted">Block data</Badge>
+        <h1 id="blocks-title" className="blocks-title">Block Explorer</h1>
+        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">Inspect a block or save its raw Bitcoin blk record.</p>
+        <p className="text-xs leading-5 text-muted-foreground">Browser builds simulate five-second requests and do not write files. Desktop downloads write to the selected host path.</p>
+      </header>
 
-        <form className="grid gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]" onSubmit={handleSubmit}>
-          <div className="space-y-3 rounded-[8px] border border-border/80 bg-background/70 p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
-              Block Target
-            </p>
-            <TextInput
-              id="block-hash"
-              name="block-hash"
-              aria-label="Block hash"
-              value={blockHash}
-              onChange={(event) => onBlockHashChange?.(event.target.value)}
-            />
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Button type="submit" disabled={isLoadingBlock} className="w-full sm:w-auto">
-                {isLoadingBlock ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}
-                {isLoadingBlock ? "Loading..." : "Fetch Block"}
-              </Button>
-              <Badge variant="muted" className="max-w-full break-all">
-                {node}
-              </Badge>
-            </div>
-          </div>
-
-          <div className="space-y-3 rounded-[8px] border border-border/80 bg-background/70 p-4">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
-                Host Download Path
-              </p>
-              <Badge>blk record</Badge>
-            </div>
-            <TextInput
-              id="download-path"
-              name="download-path"
-              aria-label="Host download path"
-              value={downloadPath}
-              onChange={(event) => onDownloadPathChange?.(event.target.value)}
-            />
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={isDownloadingBlock}
-              onClick={() => void onDownloadBlock?.()}
-              className="w-full whitespace-normal text-center leading-tight sm:w-auto"
-            >
-              {isDownloadingBlock ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}
-              {isDownloadingBlock ? "Downloading..." : "Download to Host Path"}
-            </Button>
-          </div>
-        </form>
-
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">
-                Block Summary
-              </p>
-              <Badge variant="muted">Decoded</Badge>
-            </div>
-            {blockSummary ? (
-              <div className="space-y-4">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <MetricBlock label="Transactions" value={blockSummary.txCount} />
-                  <MetricBlock label="Serialized size" value={blockSummary.serializedSize} />
-                </div>
-                <DataList
-                  items={[
-                    { label: "Hash", value: blockSummary.hash },
-                    {
-                      label: "Coinbase detected",
-                      value: blockSummary.coinbaseTxDetected ? "yes" : "no",
-                    },
-                  ]}
-                />
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">No block loaded yet.</p>
-            )}
-          </div>
-
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">
-                Download Result
-              </p>
-              <Badge>blk record</Badge>
-            </div>
-            {downloadResult ? (
-              <div className="space-y-4">
-                <MetricBlock label="Raw bytes" value={downloadResult.rawBytes} />
-                <DataList items={[{ label: "Output path", value: downloadResult.outputPath }]} />
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">No block downloaded yet.</p>
-            )}
-          </div>
+      <form aria-labelledby="block-lookup-title" className="observatory-section space-y-5" onSubmit={handleFetch} aria-busy={isLoadingBlock}>
+        <div className="flex items-center justify-between gap-4">
+          <h2 id="block-lookup-title" className="blocks-section-title">Lookup</h2>
+          <Button type="submit" className="blocks-action" disabled={isLoadingBlock || !onGetBlock} aria-label={isLoadingBlock ? "Loading..." : "Fetch Block"}>
+            <PixelIcon name="blocks" className="size-4 shrink-0" />
+            {isLoadingBlock ? "Loading..." : "Fetch Block"}
+          </Button>
         </div>
-      </CardContent>
-    </Card>
+        <div className="space-y-2">
+          <label htmlFor="block-hash" className="blocks-label">Block hash</label>
+          <TextInput ref={hashInput} id="block-hash" name="block-hash" value={blockHash} required pattern="[0-9a-fA-F]{64}" title="Use a 64-character hexadecimal block hash." aria-describedby="block-hash-hint" autoCapitalize="none" autoCorrect="off" spellCheck={false} className="h-11 min-w-0 rounded-lg bg-transparent shadow-none" onChange={event => onBlockHashChange?.(event.target.value)} />
+          <p id="block-hash-hint" className="text-xs leading-5 text-muted-foreground">64 hexadecimal characters. Fetch and download both use this hash.</p>
+        </div>
+        {isLoadingBlock ? <PeerRequestProgress label="Block lookup in progress" message="Waiting for block details." /> : null}
+        {blockError ? <p role="alert" className="blocks-notice text-sm leading-6 text-destructive">Block fetch failed: {blockError}</p> : null}
+        {blockSummary ? (
+          <div className="space-y-6">
+            {blockSummary.hash !== blockHash ? <p className="text-xs text-muted-foreground">Result for a previous hash.</p> : null}
+            <dl className="grid gap-6 sm:grid-cols-2">
+              <BlockMetric label="Transactions" value={blockSummary.txCount} />
+              <BlockMetric label="Serialized size" value={blockSummary.serializedSize} />
+            </dl>
+            <DataList className="blocks-details" items={[{ label: "Hash", value: blockSummary.hash }, { label: "Coinbase detected", value: blockSummary.coinbaseTxDetected ? "yes" : "no" }]} />
+            {!isLoadingBlock && !blockError ? <p role="status" className="sr-only">Block summary updated.</p> : null}
+          </div>
+        ) : !isLoadingBlock && !blockError ? <p className="text-sm text-muted-foreground">No block loaded yet.</p> : null}
+      </form>
+
+      <form aria-labelledby="block-download-title" className="observatory-section space-y-5" onSubmit={handleDownload} aria-busy={isDownloadingBlock}>
+        <div className="flex items-center justify-between gap-4">
+          <h2 id="block-download-title" className="blocks-section-title">Download</h2>
+          <Button type="submit" variant="secondary" className="blocks-action" disabled={isDownloadingBlock || !onDownloadBlock} aria-label={isDownloadingBlock ? "Downloading..." : "Download Block to Host Path"}>
+            <PixelIcon name="download" className="size-4 shrink-0" />
+            {isDownloadingBlock ? "Downloading..." : "Download Block"}
+          </Button>
+        </div>
+        <div className="space-y-2">
+          <label htmlFor="download-path" className="blocks-label">Host download path</label>
+          <TextInput id="download-path" name="download-path" value={downloadPath} aria-describedby="block-path-hint" autoCapitalize="none" autoCorrect="off" spellCheck={false} className="h-11 min-w-0 rounded-lg bg-transparent shadow-none" onChange={event => onDownloadPathChange?.(event.target.value)} />
+          <p id="block-path-hint" className="text-xs leading-5 text-muted-foreground">Destination on the desktop host, using the suggested filename or your own path.</p>
+        </div>
+        {isDownloadingBlock ? <PeerRequestProgress label="Block download in progress" message="Waiting for the block record." /> : null}
+        {downloadError ? <p role="alert" className="blocks-notice text-sm leading-6 text-destructive">Block download failed: {downloadError}</p> : null}
+        {downloadResult ? (
+          <div className="space-y-6">
+            {downloadResult.hash !== blockHash ? <p className="text-xs text-muted-foreground">Result for a previous hash.</p> : null}
+            <dl><BlockMetric label="Raw bytes" value={downloadResult.rawBytes} /></dl>
+            <DataList className="blocks-details" items={[{ label: "Hash", value: downloadResult.hash }, { label: "Output path", value: downloadResult.outputPath }]} />
+            {!isDownloadingBlock && !downloadError ? <p role="status" className="sr-only">Download result updated.</p> : null}
+          </div>
+        ) : !isDownloadingBlock && !downloadError ? <p className="text-sm text-muted-foreground">No block downloaded yet.</p> : null}
+      </form>
+    </section>
   );
 }
 
-function MetricBlock({ label, value }: { label: string; value: string | number }) {
-  return (
-    <div className="rounded-[8px] border border-border/80 bg-background/80 p-4">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-        {label}
-      </p>
-      <p className="mt-3 font-mono text-2xl text-foreground">{value}</p>
-    </div>
-  );
+function BlockMetric({ label, value }: { label: string; value: number }) {
+  return <div className="min-w-0"><dt className="blocks-label">{label}</dt><dd className="mt-2 font-mono text-2xl tabular-nums text-platinum-strong">{value}</dd></div>;
 }

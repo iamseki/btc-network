@@ -147,6 +147,8 @@ export function App() {
   const [downloadResult, setDownloadResult] = useState<BlockDownloadResult | null>(null);
   const [isLoadingBlock, setIsLoadingBlock] = useState(false);
   const [isDownloadingBlock, setIsDownloadingBlock] = useState(false);
+  const [blockError, setBlockError] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
   const [latestCrawlerPreview, setLatestCrawlerPreview] = useState<CrawlRunDetail | null>(null);
   const [latestCrawlerPreviewCountries, setLatestCrawlerPreviewCountries] = useState<LastRunCountryCountItem[]>([]);
   const [riskTopicFilter, setRiskTopicFilter] = useState("");
@@ -449,6 +451,7 @@ export function App() {
 
   async function handleGetBlock() {
     setIsLoadingBlock(true);
+    setBlockError(null);
     setBlockSummary(null);
     pushEvent("info", `Fetching block ${blockHash} from ${node}`);
 
@@ -458,6 +461,7 @@ export function App() {
       pushEvent("info", `Loaded block ${result.hash} with ${result.txCount} transactions`);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
+      setBlockError(message);
       pushEvent("error", `Block fetch failed: ${message}`);
     } finally {
       setIsLoadingBlock(false);
@@ -466,6 +470,7 @@ export function App() {
 
   async function handleDownloadBlock() {
     setIsDownloadingBlock(true);
+    setDownloadError(null);
     setDownloadResult(null);
     pushEvent("info", `Downloading block ${blockHash} from ${node}`);
 
@@ -479,6 +484,7 @@ export function App() {
       pushEvent("info", `Saved block record to ${result.outputPath}`);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
+      setDownloadError(message);
       pushEvent("error", `Block download failed: ${message}`);
     } finally {
       setIsDownloadingBlock(false);
@@ -828,6 +834,8 @@ export function App() {
                   downloadResult={downloadResult}
                   isLoadingBlock={isLoadingBlock}
                   isDownloadingBlock={isDownloadingBlock}
+                  blockError={blockError}
+                  downloadError={downloadError}
                   onBlockHashChange={setBlockHash}
                   onDownloadPathChange={setDownloadPath}
                   onGetBlock={handleGetBlock}
@@ -838,7 +846,7 @@ export function App() {
 
             {showsNodeContext ? (
               <SessionLogPanel
-                observatory={selectedPage === "connection" || selectedPage === "peer-tools" || selectedPage === "headers"}
+                observatory
                 events={events}
                 isOpen={isSessionLogOpen}
                 onToggle={() => setIsSessionLogOpen((current) => !current)}

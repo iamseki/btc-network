@@ -137,9 +137,12 @@ describe("webClient", () => {
   });
 
   it("returns a deterministic block summary for the requested hash", async () => {
+    vi.useFakeTimers();
     const hash =
       "00000000000000000000772e80a1e5c0df1bc935b5f5c2cad5533234e068afde";
-    const result = await webClient.getBlock("seed.bitnodes.io:8333", hash);
+    const pending = webClient.getBlock("seed.bitnodes.io:8333", hash);
+    await vi.runAllTimersAsync();
+    const result = await pending;
 
     expect(result.hash).toBe(hash);
     expect(result.txCount).toBeGreaterThan(0);
@@ -148,12 +151,32 @@ describe("webClient", () => {
   });
 
   it("derives the default output filename for block downloads", async () => {
+    vi.useFakeTimers();
     const hash =
       "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f";
-    const result = await webClient.downloadBlock({ node: "node", hash });
+    const pending = webClient.downloadBlock({ node: "node", hash });
+    await vi.runAllTimersAsync();
+    const result = await pending;
 
     expect(result.outputPath).toBe("downloads/blk-00000000-8ce26f.dat");
     expect(result.rawBytes).toBeGreaterThan(284);
+  });
+
+  it("keeps both block mocks pending for five seconds and preserves custom paths", async () => {
+    vi.useFakeTimers();
+    const hash = "a".repeat(64);
+    const outputPath = "/tmp/research blocks/custom.dat";
+    const settled = vi.fn();
+    const lookup = webClient.getBlock("node", hash).then(result => { settled(); return result; });
+    const download = webClient.downloadBlock({ node: "node", hash, outputPath }).then(result => { settled(); return result; });
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(settled).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    const [summary, record] = await Promise.all([lookup, download]);
+    expect(settled).toHaveBeenCalledTimes(2);
+    expect(summary.hash).toBe(hash);
+    expect(summary.txCount).toBeGreaterThan(0);
+    expect(record).toEqual({ hash, outputPath, rawBytes: summary.serializedSize });
   });
 
   it("returns a suggested host download path for block downloads", async () => {

@@ -162,7 +162,7 @@ function makePeerAddresses(node: string): AddrResult["addresses"] {
 }
 
 function makeBlockSummary(hash: string): BlockSummary {
-  const seed = seedFromText(hash);
+  const seed = seedFromText(hash) >>> 0;
 
   return {
     hash,
@@ -1044,7 +1044,7 @@ export const webClient: BtcAppClient = {
   },
 
   async getBlock(node: string, hash: string): Promise<BlockSummary> {
-    const result = await delay(makeBlockSummary(hash));
+    const result = await delay(makeBlockSummary(hash), 5000);
     pushEvent("info", `Mock block summary loaded for ${hash} from ${node}.`);
     return result;
   },
@@ -1055,7 +1055,7 @@ export const webClient: BtcAppClient = {
       hash: request.hash,
       outputPath: sanitizeOutputPath(request.outputPath, request.hash),
       rawBytes: summary.serializedSize,
-    });
+    }, 5000);
 
     pushEvent("info", `Mock block download prepared for ${request.hash} at ${result.outputPath}.`);
     return result;

@@ -745,7 +745,7 @@ describe("App sidebar shell", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Block Explorer" }));
     await screen.findByDisplayValue("downloads/blk-00000000-8ce26f.dat");
-    fireEvent.click(screen.getByRole("button", { name: /Download to Host Path/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Download Block to Host Path/i }));
 
     expect(mockDownloadBlock).toHaveBeenCalledWith({
       node: "seed.bitnodes.io:8333",
@@ -753,6 +753,27 @@ describe("App sidebar shell", () => {
       outputPath: "downloads/blk-00000000-8ce26f.dat",
     });
     expect(await screen.findByText("blk-00000000-8ce26f.dat")).toBeTruthy();
+  });
+
+  it("keeps block errors independent and clears only the retried action", async () => {
+    mockGetBlock.mockRejectedValueOnce(new Error("peer disconnected")).mockResolvedValueOnce({
+      hash: "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f", txCount: 1, serializedSize: 285, coinbaseTxDetected: true,
+    });
+    mockDownloadBlock.mockRejectedValueOnce(new Error("path is not writable")).mockResolvedValueOnce({
+      hash: "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f", outputPath: "downloads/retry.dat", rawBytes: 285,
+    });
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Block Explorer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fetch Block" }));
+    expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Block fetch failed: peer disconnected");
+    fireEvent.click(screen.getByRole("button", { name: "Download Block to Host Path" }));
+    await waitFor(() => expect(screen.getAllByRole("alert")).toHaveLength(2));
+    fireEvent.click(screen.getByRole("button", { name: "Fetch Block" }));
+    expect(await screen.findByText("Serialized size")).toBeTruthy();
+    expect(screen.getByRole("alert")).toHaveProperty("textContent", "Block download failed: path is not writable");
+    fireEvent.click(screen.getByRole("button", { name: "Download Block to Host Path" }));
+    expect(await screen.findByText("downloads/retry.dat")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("logs human-readable services after a successful handshake", async () => {
