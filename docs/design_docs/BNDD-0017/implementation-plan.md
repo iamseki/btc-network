@@ -1,6 +1,6 @@
 # BNDD-0017 execution plan
 
-This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 the owner authorized phase 1: “ok so lets start phase 01 and let me know when I have to give feedback”. UI-01 through UI-14 have received approval, including Latest Snapshot round 2. UI-15 round 1, the isolated renderer comparison, is approved. UI-15 round 2 integrates the approved scene into the application and is ready for feedback. The gold-shine interaction review (UI-16) remains deferred to the end. Authorization to implement does not approve the resulting visual design or later interfaces.
+This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 the owner authorized phase 1: “ok so lets start phase 01 and let me know when I have to give feedback”. UI-01 through UI-14 have received approval, including Latest Snapshot round 2. UI-15 round 1, the isolated renderer comparison, is approved. UI-15 round 2, the integrated application renderer (`77beab7`), is approved. Physical GPU/mobile and native WebView verification remain outstanding. The gold-shine interaction review (UI-16) remains deferred to the end. Authorization to implement does not approve the resulting visual design or later interfaces.
 
 **Human feedback is required for every interface change.** Work on one review unit at a time, incorporate the owner's feedback, and wait for explicit approval of that unit before implementing the next page or shared interface. Acceptance of the overall plan is not blanket approval of subsequent designs.
 
@@ -27,7 +27,7 @@ This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 t
 | 0. Design and execution review | accepted | 2026-12-05 | feat/BNDD-0017-design-system | Owner gave phase 1 go-ahead after documentation and feedback workflow |
 | 1. Design system and representative page | complete | 2026-12-05 | [PR #42](https://github.com/iamseki/btc-network/pull/42) | UI-01 approved and merged into main |
 | 2. Remaining pages and shell | complete | 2026-12-06 | local main, approved UI-14 `e41c30e` | UI-02 through UI-14 individually approved; native WebView verification remains unperformed |
-| 3. R3F comparison and conditional migration | in_progress | 2026-12-06 | local main, after prototype `8a64332` | UI-15 integrated result ready for feedback; physical GPU/WebView acceptance remains unverified |
+| 3. R3F comparison and conditional migration | in_progress | 2026-12-06 | local main, approved integration `77beab7` | UI-15 visual review approved; phase remains in progress for outstanding hardware/browser/WebView verification |
 | 4. Educational architecture conventions | pending | 2026-12-05 | — | Boundaries and conventions only; no lesson implementation |
 | 5. Final interaction polish | pending | 2026-12-05 | — | UI-16: one-shot gold shine after activation; implement last and request feedback |
 
@@ -47,7 +47,7 @@ Technical fixes within the current unit can proceed without asking about each co
 
 ## Page and interface review queue
 
-This is the sequence after plan acceptance. UI-01 round 2, UI-02 round 4, UI-03 round 2, UI-04 round 1, UI-05 round 7, UI-06 round 1, UI-07 round 1, UI-08 round 1, UI-09 round 1, UI-10 round 2, UI-11 round 4, UI-12 round 1, UI-13 round 1 and UI-14 round 2 are approved; remaining interfaces do not inherit visual approval. Each row is a separate feedback checkpoint, not a batch to implement together. Interface approval does not authorize merging PRs or starting all remaining interfaces together.
+This is the sequence after plan acceptance. UI-01 round 2, UI-02 round 4, UI-03 round 2, UI-04 round 1, UI-05 round 7, UI-06 round 1, UI-07 round 1, UI-08 round 1, UI-09 round 1, UI-10 round 2, UI-11 round 4, UI-12 round 1, UI-13 round 1, UI-14 round 2 and UI-15 round 2 are approved; remaining interfaces do not inherit visual approval. Each row is a separate feedback checkpoint, not a batch to implement together. Interface approval does not authorize merging PRs or starting all remaining interfaces together.
 
 | Order / ID | Review unit | Main feedback focus | Review status |
 | --- | --- | --- | --- |
@@ -65,7 +65,7 @@ This is the sequence after plan acceptance. UI-01 round 2, UI-02 round 4, UI-03 
 | 12 / UI-12 | Chain Height page | Approved open scan progress, retained snapshot and waiting effect | approved |
 | 13 / UI-13 | Block Explorer page | Approved open lookup/download forms, validation and waiting effects | approved |
 | 14 / UI-14 | Latest Snapshot overlay | Approved open modal, shared information/action row and accessible dismissal | approved |
-| 15 / UI-15 | R3F globe candidate, if justified | Approved prototype; integration with analytics, replay and snapshot overlay | ready_for_feedback |
+| 15 / UI-15 | R3F globe candidate, if justified | Approved integration with analytics, replay and snapshot overlay | approved |
 | 16 / UI-16 | Final button and icon activation shine | Smooth, visible, one-shot gold-coin glint after activation; timing, restraint and reduced motion | pending |
 
 Use `in_progress` during implementation, `ready_for_feedback` when presented, `changes_requested` while revising, and `approved` only after explicit human approval. If the R3F candidate is rejected on evidence or feedback, record that outcome instead of forcing adoption. Any other new shared component treatment, visualization effect or future lesson interface must receive its own queue entry and feedback cycle.
@@ -216,6 +216,9 @@ UI-15 round 1 approval and integration authorization, 2026-12-06: owner said “
 
 
 UI-15, round 2 result, 2026-12-06: integrated the approved generic R3F country-rack scene behind the existing CountryGlobe adapter, preserving typed aggregate counts, anchors, replay timing/storage, live/archive speed and read-only snapshot preview. Explicit selection survives replay population; a refreshed dataset removes a pin only when its country disappears. Native controls and a bounded data table support keyboard/no-WebGL use. Kept the texture locally with its MIT notice, promoted the exact reviewed dependencies with install scripts disabled, and removed react-globe.gl. Background home drawing stops while the snapshot modal is open. Loading/error/retry/context recovery and viewport/document visibility are explicit; recovery checks exposed stale offscreen state, fixed by rebinding observers on renderer restart and ignoring disconnected callbacks. Frontend tests pass (179 tests, 29 files), production/demo builds pass, and real-scene Chromium checks pass at 1440/900/390/320px, including counts, keyboard selection, zoom/reset, preview height/dismissal, modal pause, reduced motion, offscreen resume, simulated visibility signal, context loss/recovery, missing WebGL and failed-texture retry. Retry also passed three consecutive isolated checks. Pinned samples submit zero draws; reduced-motion previews allow bounded frames for actual replay data updates. Lazy globe JavaScript drops from 1,820.36/514.08 kB minified/gzip to 943.96/255.17 kB. Full audit findings are unchanged at 26 inherited entries (including three critical), with no new vulnerable package and no suppression; unrelated upgrades are deferred. See the [evaluation](./renderer-evaluation.md) and preserved integration evidence/driver. Desktop/mobile screenshots and video live under artifacts/BNDD-0017/ui15-integrated-*. Physical GPU/mobile, genuine hidden-tab scheduling, other browsers/WebViews, live remote API behavior and long-run GPU resource plateaus remain unverified. Generated graph files and unrelated assets remain outside the commit. UI-15 round 2 is ready_for_feedback; phase 3 remains in progress. UI-16 remains pending. Local main commit only; no push/PR.
+
+
+UI-15 round 2 approval, 2026-12-06: owner explicitly replied “approved” to the integrated application renderer (`77beab7`). Mark UI-15 approved and retain the reviewed platinum racks, gold selection, real aggregate/replay adapter, native data controls and rendering lifecycle as accepted conventions. This approves the visible integration; it does not supply physical GPU/mobile, genuine hidden-tab, cross-browser/WebView or long-run resource evidence. Phase 3 retains those verification gaps. The next planned work is phase 4, documentation of educational architecture conventions; UI-16 activation shine follows that documentation and requires its own human review. No subsequent interface is approved or implemented by this record. Local documentation commit only; no push/PR.
 
 ## Phase 0: design and execution review
 
