@@ -353,7 +353,7 @@ function EmbeddedApiReference({
         </div>
       ) : null}
       {docsUiConfig && openApiDocument ? (
-        <section aria-label="Interactive API reference" className="api-reference panel-scrollbar h-[calc(100svh-12rem)] min-h-[28rem] min-w-0 overflow-auto overscroll-contain border-t border-border">
+        <section aria-label="Interactive API reference" data-activation-shine="off" className="api-reference panel-scrollbar h-[calc(100svh-12rem)] min-h-[28rem] min-w-0 overflow-auto overscroll-contain border-t border-border">
           <Suspense fallback={<p role="status" className="py-5 text-sm text-muted-foreground">Loading interactive reference shell.</p>}>
             <ScalarApiReference
               configuration={{

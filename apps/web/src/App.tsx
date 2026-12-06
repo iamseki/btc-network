@@ -10,6 +10,7 @@ import { LatestSnapshotDialog } from "./components/latest-snapshot-dialog";
 import { SessionLogPanel } from "./components/session-log-panel";
 import { TextInput } from "./components/ui/text-input";
 import { PixelIcon, type PixelIconName } from "./components/ui/pixel-icon";
+import { useActivationShine } from "./components/ui/use-activation-shine";
 import {
   Sidebar,
   SidebarContent,
@@ -106,6 +107,7 @@ function persistNavigationState(state: Required<StoredNavigationState>) {
 }
 
 export function App() {
+  const onActivationClick = useActivationShine();
   const [initialNav] = useState(initialNavigationState);
   const [selectedPage, setSelectedPage] = useState<AppPageId>(initialNav.selectedPage);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
@@ -461,7 +463,7 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground" onClickCapture={onActivationClick}>
       <div className={`relative min-h-screen md:grid md:w-full ${desktopShellClass}`}>
         {latestCrawlerPreview ? (
           <LatestSnapshotDialog
@@ -479,6 +481,7 @@ export function App() {
           <button
             type="button"
             aria-label="Close navigation overlay"
+            data-activation-shine="off"
             className="fixed inset-0 z-10 bg-background/65 backdrop-blur-sm md:hidden"
             onClick={() => setSidebarCollapsed(true)}
           />
@@ -550,6 +553,7 @@ export function App() {
                     : "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-left text-muted-foreground transition-colors hover:bg-muted hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 }
                 aria-label="Buy Me a Coffee"
+                data-activation-shine-control=""
                 title="Buy Me a Coffee and help fund analytics, research, and public infrastructure."
               >
                 <span className="flex size-6 shrink-0 items-center justify-center text-primary">

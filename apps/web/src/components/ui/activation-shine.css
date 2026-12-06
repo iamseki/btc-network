@@ -1,0 +1,35 @@
+@layer base {
+  [data-activation-shine="active"] {
+    position: relative;
+  }
+}
+
+/* A bounded background sweep keeps focus rings and children outside overflow clipping. */
+[data-activation-shine="active"]::after,
+.observatory-theme [data-activation-shine="active"][data-slot="button"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 43%, #f5b30130 47%, #fff5ce80 50%, #f5b30130 53%, transparent 57%);
+  background-size: 300% 100%;
+  background-repeat: no-repeat;
+  opacity: 0;
+  animation: activation-shine 600ms ease-in-out 1;
+}
+
+@keyframes activation-shine {
+  0% { background-position: 100% 0; opacity: 0; }
+  18% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { background-position: 0% 0; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-activation-shine="active"]::after,
+  .observatory-theme [data-activation-shine="active"][data-slot="button"]::after {
+    content: none;
+    animation: none;
+  }
+}
