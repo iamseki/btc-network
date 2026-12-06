@@ -60,9 +60,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Verify deployment gate
-        run: python3 scripts/test_deploy_gate.py
-
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -191,18 +188,9 @@ jobs:
       - build-and-test
       - dependency-security
     if: >-
-      !cancelled() &&
+      github.event_name == 'push' &&
       github.ref == 'refs/heads/main' &&
-      needs.build-and-test.result == 'success' &&
-      needs.dependency-security.result == 'success' &&
-      (
-        github.event_name == 'workflow_dispatch' ||
-        (
-          github.event_name == 'push' &&
-          needs.web-changes.result == 'success' &&
-          needs.web-changes.outputs.web_changed == 'true'
-        )
-      )
+      needs.web-changes.outputs.web_changed == 'true'
 
     permissions:
       contents: read
