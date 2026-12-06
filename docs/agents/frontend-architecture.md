@@ -2,6 +2,8 @@
 
 Web-first frontend, thin Tauri desktop adapter.
 
+Use Node.js 24.x for frontend installs, tests and builds, matching apps/web/package.json and all CI Node steps. The patched Scalar reference dependency tree requires newer Node releases; use the declared/tested runtime rather than ignoring engine warnings. Vitest 4.1.12 is pinned for the security fixes; the Vite 7 configuration and existing test contracts remain in place.
+
 ## Goals
 
 - Keep the core Bitcoin protocol implementation in Rust

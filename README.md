@@ -117,6 +117,8 @@ make desktop-dev
 
 Web app:
 
+Use Node.js 24.x, matching CI and the web package's declared engine requirement.
+
 ```bash
 make web-install
 make web-dev

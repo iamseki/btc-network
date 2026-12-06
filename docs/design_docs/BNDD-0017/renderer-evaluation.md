@@ -124,6 +124,8 @@ Integrated browser checks passed at 1440/900/390/320px, reduced motion at 900/39
 
 Browser verification uses the built demo with the real renderer and existing deterministic API adapter, fulfilling local files directly without a listening server or peer/API traffic. The integrated browser results and driver are preserved alongside the historical benchmarks. Physical GPU/mobile, genuine hidden-tab scheduling and other browser/Tauri WebView acceptance remain unperformed; the earlier software-rendered 50k result still exceeds the proposed frame-time budget. Those workloads are not added to the production view.
 
+The later owner-authorized security remediation updated the application dependency tree and reduced npm audit to zero findings; see the [execution-plan security record](./implementation-plan.md#feedback-record). The 26-finding comparison above remains historical evidence for the renderer-only commit.
+
 ## Reproduction and remaining limits
 
 Preserved raw results: [current renderer](./benchmark/renderer-baseline-2026-12-06.json), [R3F countries](./benchmark/r3f-countries-2026-12-06.json), [R3F synthetic scale](./benchmark/r3f-synthetic-2026-12-06.json) and [matching DPR](./benchmark/r3f-dpr2-2026-12-06.json). The [source patch](./benchmark/ui15-renderer-spike.patch) preserves all 19 fixture, scene, config, locked-package and browser-driver files without vendoring dependencies or bundles. Reverse apply-check passed against the measured local sources.
