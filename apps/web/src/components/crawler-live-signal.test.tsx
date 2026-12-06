@@ -311,15 +311,23 @@ describe("useCrawlerSignalPlayback", () => {
   it("renders a compact country-globe preview in the default variant", () => {
     render(<CrawlerLiveSignal detail={DETAIL} playback={PLAYBACK} countries={COUNTRIES} />);
 
-    expect(screen.getByText("Crawler Snapshot")).toBeTruthy();
+    expect(screen.getByText("Checkpoint replay")).toBeTruthy();
     expect(screen.getByRole("img", { name: "Interactive 3D globe of verified Bitcoin nodes aggregated by country" })).toBeTruthy();
-    expect(screen.getByText(/crawled ·/i)).toBeTruthy();
+    expect(screen.getByText("Crawled nodes")).toBeTruthy();
     expect(screen.getByText(/country buckets/i)).toBeTruthy();
     expect(screen.queryByText("Tracked")).toBeNull();
     expect(screen.queryByText("Yield")).toBeNull();
     expect(screen.queryByText("Map Focus")).toBeNull();
     expect(screen.queryByText("Top Locations")).toBeNull();
     expect(screen.queryByText("Top ASNs")).toBeNull();
+  });
+
+  it("describes a completed replay and missing country data without claiming a live feed", () => {
+    render(<CrawlerLiveSignal detail={DETAIL} playback={{ ...PLAYBACK, isLive: false }} />);
+    expect(screen.getByText(/Replay complete/)).toBeTruthy();
+    expect(screen.queryByText("Live", { exact: true })).toBeNull();
+    expect(screen.getByText("No country aggregates available for this snapshot.")).toBeTruthy();
+    expect(screen.getByText(PLAYBACK.playbackSnapshot.uniqueNodes.toLocaleString())).toBeTruthy();
   });
 });
 

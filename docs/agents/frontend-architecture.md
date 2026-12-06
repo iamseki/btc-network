@@ -136,7 +136,7 @@ Already in place:
 - analytics-first pages for `Crawler Runs` and `Network Analytics`
 - curated `Status` page at `/status` backed by `GET /api/nodes/status`
 - mocked `Network Risk API` landing page for commercial positioning in web builds only
-- global header `Latest Snapshot` entry point with a centered preview overlay for the latest crawler replay
+- global header `Latest Snapshot` entry point; UI-14 candidate uses a native modal dialog with open replay content, bounded scrolling, explicit provenance and keyboard/backdrop dismissal, preserving existing data reads and replay state
 - hosted snapshot replay state persisted in local storage so short reloads stay stable while longer absences can restart a fresh live cycle
 - score-first `Network Analytics` landing page with derived network-risk signals built from the current read-only contract
 - globe-first `Network Analytics` home composition with compact `Risk Brief` and a full-width `Risk Drivers` strip beneath the hero row

@@ -5,6 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "./App";
 
+// JSDOM lacks these native methods; browser checks cover modal focus and inertness.
+HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+HTMLDialogElement.prototype.close = function () { this.open = false; };
+
 const { mockGetAgentsGuideMarkdown, mockGetDocsUiConfig, mockGetOpenApiDocument } = vi.hoisted(() => ({
   mockGetAgentsGuideMarkdown: vi.fn(),
   mockGetDocsUiConfig: vi.fn(),
@@ -510,15 +514,46 @@ describe("App sidebar shell", () => {
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Show latest snapshot preview" }));
-    expect(await screen.findByText("Crawler Snapshot")).toBeTruthy();
+    expect(await screen.findByText("Checkpoint replay")).toBeTruthy();
     expect(mockListLastRunCountries).toHaveBeenCalledWith(32, { phase: "any" });
     expect((await screen.findAllByText("US")).length).toBeGreaterThan(0);
     expect(screen.queryByText("Seattle")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Close latest snapshot preview" }));
     await waitFor(() => {
-      expect(screen.queryByText("Crawler Snapshot")).toBeNull();
+      expect(screen.queryByText("Checkpoint replay")).toBeNull();
     });
+  });
+
+  it("dismisses native cancellation, restores scrolling and reopens without refetching", async () => {
+    mockCrawlerPreviewRun();
+    render(<App />);
+    const trigger = screen.getByRole("button", { name: "Show latest snapshot preview" });
+    await waitFor(() => expect(trigger).toHaveProperty("disabled", false));
+    const runReads = mockListCrawlRuns.mock.calls.length;
+    const countryReads = mockListLastRunCountries.mock.calls.length;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "scroll";
+    try {
+      fireEvent.click(trigger);
+      const dialog = screen.getByRole("dialog", { name: "Latest Snapshot" });
+      expect(document.body.style.overflow).toBe("hidden");
+      expect(screen.getByText("Checkpoint replay of the latest crawl. This is not a live peer feed.")).toBeTruthy();
+      const cancel = new Event("cancel", { cancelable: true });
+      fireEvent(dialog, cancel);
+      expect(cancel.defaultPrevented).toBe(true);
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(document.body.style.overflow).toBe("scroll");
+      expect(screen.queryByText("Checkpoint replay")).toBeNull();
+      fireEvent.click(trigger);
+      expect(screen.getByRole("dialog", { name: "Latest Snapshot" })).toBeTruthy();
+      expect(mockListCrawlRuns).toHaveBeenCalledTimes(runReads);
+      expect(mockListLastRunCountries).toHaveBeenCalledTimes(countryReads);
+      fireEvent.click(screen.getByRole("button", { name: "Close latest snapshot preview" }));
+      expect(document.body.style.overflow).toBe("scroll");
+    } finally {
+      document.body.style.overflow = previousOverflow;
+    }
   });
 
   it("persists the crawl pulse cycle anchor in local storage", async () => {
@@ -599,7 +634,7 @@ describe("App sidebar shell", () => {
     await waitFor(() => {
       expect(screen.getByRole("heading", { name: "Crawler Runs" })).toBeTruthy();
     });
-    expect(screen.queryByText("Crawler Snapshot")).toBeNull();
+    expect(screen.queryByText("Checkpoint replay")).toBeNull();
     expect(screen.queryByRole("button", { name: "Open Latest Snapshot" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Hide Latest Snapshot" })).toBeNull();
   });

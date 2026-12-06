@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import { appPages, type AppPageId } from "./app/page-registry";
 import { prependLogEvent } from "./app/log-events";
 import {
-  CrawlerLiveSignal,
   CrawlerPulseButton,
   useCrawlerSignalPlayback,
 } from "./components/crawler-live-signal";
+import { LatestSnapshotDialog } from "./components/latest-snapshot-dialog";
 import { SessionLogPanel } from "./components/session-log-panel";
 import { TextInput } from "./components/ui/text-input";
 import { PixelIcon, type PixelIconName } from "./components/ui/pixel-icon";
@@ -154,8 +154,6 @@ export function App() {
   const [riskTopicFilter, setRiskTopicFilter] = useState("");
   const [isLoadingCrawlerPreview, setIsLoadingCrawlerPreview] = useState(false);
   const [isCrawlerPreviewOpen, setIsCrawlerPreviewOpen] = useState(false);
-  const [isCrawlerPreviewRendered, setIsCrawlerPreviewRendered] = useState(false);
-  const [isCrawlerPreviewVisible, setIsCrawlerPreviewVisible] = useState(false);
 
   const page = appPages.find((entry) => entry.id === selectedPage)!;
   const currentPageIcon = pageIcons[selectedPage];
@@ -329,35 +327,6 @@ export function App() {
     };
   }, [client, showsNodeContext]);
 
-  useEffect(() => {
-    if (isCrawlerPreviewOpen) {
-      setIsCrawlerPreviewRendered(true);
-      setIsCrawlerPreviewVisible(false);
-
-      const timeout = window.setTimeout(() => {
-        setIsCrawlerPreviewVisible(true);
-      }, 24);
-
-      return () => {
-        window.clearTimeout(timeout);
-      };
-    }
-
-    setIsCrawlerPreviewVisible(false);
-
-    if (!isCrawlerPreviewRendered) {
-      return;
-    }
-
-    const timeout = window.setTimeout(() => {
-      setIsCrawlerPreviewRendered(false);
-    }, 220);
-
-    return () => {
-      window.clearTimeout(timeout);
-    };
-  }, [isCrawlerPreviewOpen, isCrawlerPreviewRendered]);
-
   function openNetworkAnalyticsFromPreview() {
     applySelectedPage("network-analytics");
     if (window.location.pathname !== "/") {
@@ -494,53 +463,16 @@ export function App() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className={`relative min-h-screen md:grid md:w-full ${desktopShellClass}`}>
-        {isCrawlerPreviewRendered && latestCrawlerPreview ? (
-          <div className="fixed inset-0 z-30 flex items-end justify-center p-2 sm:p-4 md:items-center md:p-6">
-            <button
-              type="button"
-              aria-label="Close latest snapshot preview"
-              className={`absolute inset-0 bg-background/55 backdrop-blur-sm transition-opacity duration-300 ${
-                isCrawlerPreviewVisible ? "opacity-100" : "opacity-0"
-              }`}
-              onClick={() => setIsCrawlerPreviewOpen(false)}
-            />
-            <div
-              className={`relative z-10 max-h-[calc(100svh-4.5rem)] w-full max-w-5xl overflow-y-auto rounded-t-[16px] border border-border/80 bg-card/96 p-2 shadow-[0_30px_80px_rgba(0,0,0,0.45)] transform-gpu transition-[opacity,transform,filter] duration-300 ease-out md:max-h-[calc(100vh-3rem)] md:rounded-[12px] ${
-                isCrawlerPreviewVisible
-                  ? "translate-y-0 scale-100 opacity-100 blur-0"
-                  : "translate-y-6 scale-[0.96] opacity-0 blur-[6px]"
-              }`}
-            >
-              <div className="flex items-center justify-between gap-3 px-2 py-2 md:hidden">
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                  Latest Snapshot Preview
-                </p>
-                <button
-                  type="button"
-                  aria-label="Back to current page"
-                  className="inline-flex h-8 items-center rounded-md border border-border/70 bg-background/60 px-3 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground"
-                  onClick={() => setIsCrawlerPreviewOpen(false)}
-                >
-                  Back
-                </button>
-              </div>
-              <CrawlerLiveSignal
-                detail={latestCrawlerPreview}
-                playback={crawlerPreviewPlayback}
-                countries={latestCrawlerPreviewCountries}
-              />
-              <div className="flex justify-end px-2 pb-2">
-                <button
-                  type="button"
-                  aria-label="Open network analytics from snapshot"
-                  className="inline-flex h-10 items-center rounded-lg border border-primary/25 bg-primary/10 px-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary shadow-[0_0_0_1px_rgba(245,158,11,0.10)] transition-colors hover:bg-primary/14"
-                  onClick={openNetworkAnalyticsFromPreview}
-                >
-                  Open Network Analytics
-                </button>
-              </div>
-            </div>
-          </div>
+        {latestCrawlerPreview ? (
+          <LatestSnapshotDialog
+            open={isCrawlerPreviewOpen}
+            detail={latestCrawlerPreview}
+            playback={crawlerPreviewPlayback}
+            countries={latestCrawlerPreviewCountries}
+            demo={isDemoModeEnabled()}
+            onClose={() => setIsCrawlerPreviewOpen(false)}
+            onOpenAnalytics={openNetworkAnalyticsFromPreview}
+          />
         ) : null}
 
         {isMobileSidebarOpen ? (

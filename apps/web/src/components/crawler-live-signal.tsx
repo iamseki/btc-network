@@ -521,27 +521,12 @@ export function CrawlerLiveSignal({
     }));
 
     return (
-      <section className={shellClass}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">
-              Crawler Snapshot
-            </p>
-            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-              Latest public window, reduced to the shortest useful read.
-            </p>
-          </div>
-          <div className="rounded-[8px] border border-border/70 bg-muted/35 px-3 py-2.5 text-right">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-              Sweep State
-            </p>
-            <p className="mt-1 font-mono text-sm text-foreground">
-              {signalPlayback.isLive ? "Live" : "Archived"}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {formatPhase(playbackSnapshot.phase)}
-            </p>
-          </div>
+      <section className="snapshot-replay space-y-5" aria-label="Crawler snapshot replay">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="snapshot-replay-heading">Checkpoint replay</p>
+          <p className="font-mono text-xs text-platinum">
+            {signalPlayback.isLive ? "Replaying" : "Replay complete"} · {formatPhase(playbackSnapshot.phase)}
+          </p>
         </div>
 
         <div className="mt-4">
@@ -554,8 +539,18 @@ export function CrawlerLiveSignal({
           />
         </div>
 
-        <p className="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-          {playbackSnapshot.uniqueNodes.toLocaleString()} crawled · {previewCountries.length} country buckets
+        <dl className="grid grid-cols-2 gap-6">
+          <div>
+            <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Crawled nodes</dt>
+            <dd className="mt-2 font-mono text-xl tabular-nums text-platinum-strong">{playbackSnapshot.uniqueNodes.toLocaleString()}</dd>
+          </div>
+          <div>
+            <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Country buckets</dt>
+            <dd className="mt-2 font-mono text-xl tabular-nums text-platinum-strong">{previewCountries.length}</dd>
+          </div>
+        </dl>
+        <p className="text-xs leading-5 text-muted-foreground">
+          {countries.length === 0 ? "No country aggregates available for this snapshot." : "Country totals use representative locations. Individual nodes and peer links are not shown."}
         </p>
 
       </section>
