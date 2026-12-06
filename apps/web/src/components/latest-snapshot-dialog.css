@@ -78,7 +78,7 @@
   color: var(--color-primary);
 }
 
-.snapshot-dialog .snapshot-replay [role="img"] {
+.snapshot-dialog .snapshot-replay [data-slot="globe-frame"] {
   min-height: clamp(192px, 38svh, 360px);
 }
 

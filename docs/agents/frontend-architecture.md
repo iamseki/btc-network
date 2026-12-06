@@ -11,7 +11,7 @@ Web-first frontend, thin Tauri desktop adapter.
 
 ## Visual Direction
 
-- [BNDD-0017](../design_docs/BNDD-0017/BNDD-0017.md) governs the incremental refactor. Network Analytics, sidebar, header, Status, Crawler Runs, Risk library/article, API/Agent Guide, Connection, Peer Tools (UI-11 round 4) and Chain Height (UI-12 round 1) are approved references. Block Explorer (UI-13 round 1) is also approved, with independent lookup/download forms, standard HTML hash constraints, shared waiting effects and inline errors. All four peer pages use the approved shared-log theme. Native requests and file writes stay behind the adapter boundary. Use the [design conventions](./frontend-design-system.md); remaining interfaces await their own human review before migration. The requested activation shine is deferred to final polish (UI-16). UI-15 has an [isolated R3F comparison](../design_docs/BNDD-0017/renderer-evaluation.md) ready for feedback; it does not change the production renderer or dependencies.
+- [BNDD-0017](../design_docs/BNDD-0017/BNDD-0017.md) governs the incremental refactor. Network Analytics, sidebar, header, Status, Crawler Runs, Risk library/article, API/Agent Guide, Connection, Peer Tools (UI-11 round 4) and Chain Height (UI-12 round 1) are approved references. Block Explorer (UI-13 round 1) is also approved, with independent lookup/download forms, standard HTML hash constraints, shared waiting effects and inline errors. All four peer pages use the approved shared-log theme. Native requests and file writes stay behind the adapter boundary. Use the [design conventions](./frontend-design-system.md); remaining interfaces await their own human review before migration. The requested activation shine is deferred to final polish (UI-16). UI-15 round 1 approved the isolated R3F prototype; round 2 integrates its [generic geographic scene](../design_docs/BNDD-0017/renderer-evaluation.md) behind CountryGlobe for review. Rendering imports no API DTO/client or Tauri API; analytics and replay remain in their existing adapters.
 
 - Keep the black / carbon base with restrained Bitcoin-gold highlights
 - Prefer a retro instrument-panel or terminal-console feel over a generic SaaS dashboard
@@ -58,6 +58,7 @@ apps/crawler/           Crawler orchestration
 apps/web/               Primary React frontend
   src/app/              App shell and page registry
   src/components/ui/    Shared UI primitives and sidebar shell pieces
+  src/components/rendering/  Lazy generic GPU scene, camera and render lifecycle
   src/pages/            Page-level screens
   src/lib/api/          App-facing client boundary
 

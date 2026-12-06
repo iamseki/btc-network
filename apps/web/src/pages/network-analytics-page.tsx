@@ -32,6 +32,7 @@ const LATEST_RUN_PHASE_FILTER = { phase: "any" as const };
 
 type NetworkAnalyticsPageProps = {
   client: BtcAppClient;
+  globePaused?: boolean;
   onOpenApiPage?: () => void;
   onOpenAgentGuidePage?: () => void;
   onOpenStatusPage?: () => void;
@@ -39,6 +40,7 @@ type NetworkAnalyticsPageProps = {
 
 export function NetworkAnalyticsPage({
   client,
+  globePaused = false,
   onOpenApiPage,
   onOpenAgentGuidePage,
   onOpenStatusPage,
@@ -263,6 +265,7 @@ export function NetworkAnalyticsPage({
                       <CountryGlobe
                         countries={latestRunCountries}
                         playback={playback}
+                        paused={globePaused}
                       />
                     ) : (
                       <StatusPanel message="No country buckets are available for globe replay." />

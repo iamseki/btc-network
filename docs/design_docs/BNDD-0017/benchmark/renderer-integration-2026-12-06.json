@@ -1,0 +1,158 @@
+{
+  "date": "2026-12-06",
+  "environment": {
+    "browser": "Chromium 156.0.8078.4 headless",
+    "renderer": "ANGLE Vulkan SwiftShader software renderer",
+    "realHardware": false,
+    "demoAdapter": true,
+    "listeningServer": false,
+    "externalRequests": "blocked"
+  },
+  "browserChecks": [
+    {
+      "width": 1440,
+      "reduced": false,
+      "animated": {
+        "draws": 216,
+        "clears": 72
+      },
+      "pinned": {
+        "draws": 0,
+        "clears": 0
+      },
+      "previewMotion": {
+        "draws": 63,
+        "clears": 21
+      },
+      "homePause": "passed",
+      "overlay": "passed",
+      "counts": "passed",
+      "zoom": "passed",
+      "visibilitySignal": "passed",
+      "contextRecovery": "passed",
+      "errors": []
+    },
+    {
+      "width": 900,
+      "reduced": true,
+      "animated": {
+        "draws": 0,
+        "clears": 0
+      },
+      "pinned": {
+        "draws": 0,
+        "clears": 0
+      },
+      "previewMotion": {
+        "draws": 6,
+        "clears": 2
+      },
+      "homePause": "passed",
+      "overlay": "passed",
+      "counts": "passed",
+      "zoom": "passed",
+      "visibilitySignal": "not repeated",
+      "contextRecovery": "not repeated",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "reduced": true,
+      "animated": {
+        "draws": 0,
+        "clears": 0
+      },
+      "pinned": {
+        "draws": 0,
+        "clears": 0
+      },
+      "previewMotion": {
+        "draws": 6,
+        "clears": 2
+      },
+      "homePause": "passed",
+      "overlay": "passed",
+      "counts": "passed",
+      "zoom": "passed",
+      "visibilitySignal": "not repeated",
+      "contextRecovery": "not repeated",
+      "errors": []
+    },
+    {
+      "width": 320,
+      "reduced": false,
+      "animated": {
+        "draws": 219,
+        "clears": 73
+      },
+      "pinned": {
+        "draws": 0,
+        "clears": 0
+      },
+      "previewMotion": {
+        "draws": 216,
+        "clears": 72
+      },
+      "homePause": "passed",
+      "overlay": "passed",
+      "counts": "passed",
+      "zoom": "passed",
+      "visibilitySignal": "not repeated",
+      "contextRecovery": "not repeated",
+      "errors": []
+    },
+    {
+      "mode": "fallback",
+      "dataSelection": "passed",
+      "retry": "not applicable"
+    },
+    {
+      "mode": "failure",
+      "dataSelection": "passed",
+      "retry": "passed"
+    }
+  ],
+  "textureRetryAdditionalConsecutivePasses": 3,
+  "frontendTests": {
+    "files": 29,
+    "passed": 179
+  },
+  "builds": {
+    "production": "passed",
+    "demo": "passed"
+  },
+  "globeChunkKb": {
+    "before": {
+      "minified": 1820.36,
+      "gzip": 514.08
+    },
+    "after": {
+      "minified": 943.96,
+      "gzip": 255.17
+    }
+  },
+  "audit": {
+    "before": {
+      "low": 7,
+      "moderate": 6,
+      "high": 10,
+      "critical": 3,
+      "total": 26
+    },
+    "after": {
+      "low": 7,
+      "moderate": 6,
+      "high": 10,
+      "critical": 3,
+      "total": 26
+    },
+    "newVulnerablePackages": []
+  },
+  "limits": [
+    "Software-rendered viewport emulation, not physical mobile/GPU acceptance",
+    "Visibility signal simulated; genuine hidden-tab scheduling unmeasured",
+    "Other browsers and Tauri WebViews untested",
+    "No long-run GPU memory plateau or end-to-end picking latency measured",
+    "Live remote API behavior not exercised"
+  ]
+}

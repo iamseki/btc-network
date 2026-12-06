@@ -692,6 +692,7 @@ export function App() {
                 ) : (
                   <NetworkAnalyticsPage
                     client={client}
+                    globePaused={isCrawlerPreviewOpen}
                     onOpenApiPage={() => selectPage("api")}
                     onOpenAgentGuidePage={() => {
                       selectPage("api");
