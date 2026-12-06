@@ -527,6 +527,7 @@ describe("App sidebar shell", () => {
 
   it("dismisses native cancellation, restores scrolling and reopens without refetching", async () => {
     mockCrawlerPreviewRun();
+    mockListLastRunCountries.mockResolvedValue([]);
     render(<App />);
     const trigger = screen.getByRole("button", { name: "Show latest snapshot preview" });
     await waitFor(() => expect(trigger).toHaveProperty("disabled", false));
@@ -539,6 +540,7 @@ describe("App sidebar shell", () => {
       const dialog = screen.getByRole("dialog", { name: "Latest Snapshot" });
       expect(document.body.style.overflow).toBe("hidden");
       expect(screen.getByText("Checkpoint replay of the latest crawl. This is not a live peer feed.")).toBeTruthy();
+      expect(screen.getByText("No country aggregates available for this snapshot.")).toBeTruthy();
       const cancel = new Event("cancel", { cancelable: true });
       fireEvent(dialog, cancel);
       expect(cancel.defaultPrevented).toBe(true);

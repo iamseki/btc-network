@@ -322,11 +322,10 @@ describe("useCrawlerSignalPlayback", () => {
     expect(screen.queryByText("Top ASNs")).toBeNull();
   });
 
-  it("describes a completed replay and missing country data without claiming a live feed", () => {
+  it("describes a completed replay without claiming a live feed", () => {
     render(<CrawlerLiveSignal detail={DETAIL} playback={{ ...PLAYBACK, isLive: false }} />);
     expect(screen.getByText(/Replay complete/)).toBeTruthy();
     expect(screen.queryByText("Live", { exact: true })).toBeNull();
-    expect(screen.getByText("No country aggregates available for this snapshot.")).toBeTruthy();
     expect(screen.getByText(PLAYBACK.playbackSnapshot.uniqueNodes.toLocaleString())).toBeTruthy();
   });
 });

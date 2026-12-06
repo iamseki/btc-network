@@ -549,10 +549,6 @@ export function CrawlerLiveSignal({
             <dd className="mt-2 font-mono text-xl tabular-nums text-platinum-strong">{previewCountries.length}</dd>
           </div>
         </dl>
-        <p className="text-xs leading-5 text-muted-foreground">
-          {countries.length === 0 ? "No country aggregates available for this snapshot." : "Country totals use representative locations. Individual nodes and peer links are not shown."}
-        </p>
-
       </section>
     );
   }

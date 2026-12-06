@@ -81,6 +81,9 @@ export function LatestSnapshotDialog({
             <CrawlerLiveSignal detail={detail} playback={playback} countries={countries} />
           </div>
           <footer className="snapshot-dialog-footer">
+            <p className="snapshot-dialog-note text-xs leading-5 text-muted-foreground">
+              {countries.length === 0 ? "No country aggregates available for this snapshot." : "Country totals use representative locations. Individual nodes and peer links are not shown."}
+            </p>
             <Button type="button" className="snapshot-dialog-action" aria-label="Open network analytics from snapshot" onClick={onOpenAnalytics}>
               <PixelIcon name="chart" className="size-4 shrink-0" />
               Network Analytics
