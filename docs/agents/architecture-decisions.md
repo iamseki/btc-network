@@ -109,6 +109,8 @@ Compact decision index for agents. Read this before rediscovering settled struct
 
 - Dependency auditing is the current security baseline
 - Use `make security`, `make security-rust`, and `make security-web`
+- Rust security targets refresh advisory databases by default, including when caches exist. `SECURITY_OFFLINE=1` explicitly uses cached databases without allowing stale data; it does not establish a current online audit. Run `python3 scripts/test_security_targets.py` after changing these targets; CI runs this regression check before auditing.
+- Owner-approved maintenance exceptions for Chrono and testcontainers' `astral-tokio-tar` are documented in `deny.toml`; neither has a patched release. Timestamp/SQLx codec migration and the testcontainers archive transition remain follow-ups. Do not broaden those exceptions to vulnerability or malicious advisories.
 - Do not expand dependency-audit work into SAST/DAST unless explicitly requested
 
 ## Editor and Workspace Rules

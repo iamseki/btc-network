@@ -6,6 +6,13 @@ all-features = true
 version = 2
 yanked = "warn"
 ignore = [
+  # Owner-approved maintenance exceptions (2026-12-06), not vulnerability waivers.
+  # Chrono has no patched release; replacing timestamp types and SQLx codecs is a
+  # separate migration. Remove this exception when the chrono graph is retired.
+  "RUSTSEC-2026-0543",
+  # Dev-only via testcontainers 0.27 / testcontainers-modules 0.15. Remove when
+  # upstream modules adopt a maintained archive implementation; no patched release.
+  "RUSTSEC-2026-0440",
   # Current desktop shell transitively depends on the Linux GTK3/WebKit stack through
   # Tauri/WRY on Linux. These crates are flagged as unmaintained upstream with no safe
   # replacement available within the current Tauri 2 dependency graph.

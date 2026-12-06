@@ -169,6 +169,9 @@ jobs:
           cargo audit --version
           cargo deny --version
 
+      - name: Verify security target freshness
+        run: python3 scripts/test_security_targets.py
+
       - name: Install web dependencies
         run: npm ci --prefix apps/web
 

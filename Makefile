@@ -95,7 +95,7 @@ MAKEFLAGS += --no-print-directory
 # is reproducible and does not depend on the developer's global machine state.
 LOCAL_CARGO_HOME := $(CURDIR)/.cargo-home
 LOCAL_ADVISORY_DB := $(LOCAL_CARGO_HOME)/advisory-db
-LOCAL_DENY_ADVISORY_DB := $(firstword $(wildcard $(LOCAL_CARGO_HOME)/advisory-dbs/*))
+SECURITY_OFFLINE ?= 0
 LOCAL_NPM_CACHE := $(CURDIR)/.npm-cache
 LOCAL_GIT_HOOKS_PATH := .githooks
 DOCKER_COMPOSE := docker compose -f docker-compose.yml
@@ -366,19 +366,11 @@ test: ## Run the repository test summary flow
 
 security-rust-audit: ## Audit Rust dependencies against RustSec
 	@mkdir -p "$(LOCAL_CARGO_HOME)"
-	@if test -d "$(LOCAL_ADVISORY_DB)/.git"; then \
-		CARGO_HOME="$(LOCAL_CARGO_HOME)" cargo audit --db "$(LOCAL_ADVISORY_DB)" --no-fetch --stale; \
-	else \
-		CARGO_HOME="$(LOCAL_CARGO_HOME)" cargo audit; \
-	fi
+	@CARGO_HOME="$(LOCAL_CARGO_HOME)" cargo audit --db "$(LOCAL_ADVISORY_DB)" $(if $(filter 1 true yes,$(SECURITY_OFFLINE)),--no-fetch,)
 
 security-rust-deny: ## Enforce Rust dependency policy for advisories, bans, and sources
 	@mkdir -p "$(LOCAL_CARGO_HOME)"
-	@if test -n "$(LOCAL_DENY_ADVISORY_DB)" && test -d "$(LOCAL_DENY_ADVISORY_DB)/.git"; then \
-		CARGO_HOME="$(LOCAL_CARGO_HOME)" cargo deny check advisories bans sources --disable-fetch; \
-	else \
-		CARGO_HOME="$(LOCAL_CARGO_HOME)" cargo deny check advisories bans sources; \
-	fi
+	@CARGO_HOME="$(LOCAL_CARGO_HOME)" cargo deny check advisories bans sources $(if $(filter 1 true yes,$(SECURITY_OFFLINE)),--disable-fetch,)
 
 security-rust: ## Run Rust dependency security checks
 	@$(MAKE) security-rust-audit

@@ -42,6 +42,14 @@ Run the full test suite:
 make test
 ```
 
+Run dependency security checks with refreshed Rust advisory data:
+
+```bash
+make security
+```
+
+Use `make security SECURITY_OFFLINE=1` only for an explicit cached check; it cannot confirm the latest advisories. The owner-approved maintenance exceptions and their removal conditions are documented in [deny.toml](deny.toml).
+
 List the repository helper commands:
 
 ```bash
