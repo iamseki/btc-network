@@ -84,13 +84,28 @@ describe("webClient", () => {
   });
 
   it("returns deterministic mock peer addresses", async () => {
-    const result = await webClient.getAddr("seed.bitnodes.io:8333");
+    vi.useFakeTimers();
+    const pending = webClient.getAddr("seed.bitnodes.io:8333");
+    await vi.runAllTimersAsync();
+    const result = await pending;
 
     expect(result.node).toBe("seed.bitnodes.io:8333");
     expect(result.addresses).toHaveLength(3);
     expect(result.addresses[0]?.network).toBe("ipv4");
     expect(result.addresses[1]?.network).toBe("ipv6");
     expect(result.addresses[2]?.network).toBe("torv3");
+  });
+
+  it.each(["ping", "getAddr"] as const)("keeps the mock %s request pending for five seconds", async (operation) => {
+    vi.useFakeTimers();
+    const pending = webClient[operation]("seed.bitnodes.io:8333");
+    const resolved = vi.fn();
+    void pending.then(resolved);
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(resolved).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect((await pending).node).toBe("seed.bitnodes.io:8333");
+    expect(resolved).toHaveBeenCalledTimes(1);
   });
 
   it("emits a realistic progress lifecycle for last block height", async () => {

@@ -1,0 +1,35 @@
+.peer-request-progress-lane {
+  position: relative;
+  flex: 1;
+  height: 16px;
+  overflow: hidden;
+}
+
+.peer-request-progress-lane::before {
+  content: "";
+  position: absolute;
+  inset: 7px 0;
+  background: repeating-linear-gradient(90deg, var(--color-border) 0 4px, transparent 4px 8px);
+}
+
+.peer-request-progress-packet {
+  position: absolute;
+  top: 5px;
+  width: 6px;
+  height: 6px;
+  background: var(--color-primary);
+  box-shadow: 8px 0 color-mix(in srgb, var(--color-primary) 50%, transparent), 16px 0 color-mix(in srgb, var(--color-primary) 20%, transparent);
+  animation: peer-request-travel 1.2s steps(14, end) infinite alternate;
+}
+
+@keyframes peer-request-travel {
+  from { left: 0; }
+  to { left: calc(100% - 22px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peer-request-progress-packet {
+    animation: none;
+    left: calc(50% - 11px);
+  }
+}

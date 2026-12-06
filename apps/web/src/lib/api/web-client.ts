@@ -949,7 +949,7 @@ export const webClient: BtcAppClient = {
       node,
       nonce: nonceFromSeed(seedFromText(`ping:${node}`)),
       echoedNonce: nonceFromSeed(seedFromText(`ping:${node}`)),
-    });
+    }, 5000);
 
     pushEvent("info", `Mock ping round-trip completed for ${node}.`);
     return result;
@@ -959,7 +959,7 @@ export const webClient: BtcAppClient = {
     const result = await delay({
       node,
       addresses: makePeerAddresses(node),
-    });
+    }, 5000);
 
     pushEvent("info", `Mock peer address lookup returned ${result.addresses.length} entries for ${node}.`);
     return result;

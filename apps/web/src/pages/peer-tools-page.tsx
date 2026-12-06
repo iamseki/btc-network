@@ -2,6 +2,7 @@ import { PeerAddressTable } from "@/components/peer-address-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DataList } from "@/components/ui/data-list";
+import { PeerRequestProgress } from "@/components/ui/peer-request-progress";
 import { PixelIcon } from "@/components/ui/pixel-icon";
 
 import type { AddrResult, PingResult } from "../lib/api/types";
@@ -37,7 +38,7 @@ export function PeerToolsPage({
         <Badge variant="muted">Peer diagnostics</Badge>
         <h1 id="peer-tools-title" className="peer-tools-title">Peer Tools</h1>
         <p className="max-w-2xl text-sm leading-6 text-muted-foreground">Send a ping or request the current peer’s address list.</p>
-        <p className="text-xs leading-5 text-muted-foreground">Browser builds use mock responses. Real peer requests run in the desktop app.</p>
+        <p className="text-xs leading-5 text-muted-foreground">Browser builds use five-second mock responses. Real peer requests run in the desktop app.</p>
       </header>
 
       <section aria-labelledby="peer-ping-title" className="observatory-section space-y-5" aria-busy={isPinging}>
@@ -48,7 +49,7 @@ export function PeerToolsPage({
             {isPinging ? "Pinging..." : "Ping Peer"}
           </Button>
         </div>
-        {isPinging ? <p role="status" className="text-sm text-muted-foreground">Waiting for ping response.</p> : null}
+        {isPinging ? <PeerRequestProgress label="Ping in progress" message="Waiting for ping response." /> : null}
         {pingError ? <p role="alert" className="peer-tools-notice text-sm leading-6 text-destructive">Ping failed: {pingError}</p> : null}
         {lastPing ? (
           <div className="space-y-4">
@@ -67,7 +68,7 @@ export function PeerToolsPage({
             {isGettingAddr ? "Fetching..." : "Fetch Addresses"}
           </Button>
         </div>
-        {isGettingAddr ? <p role="status" className="text-sm text-muted-foreground">Waiting for peer addresses.</p> : null}
+        {isGettingAddr ? <PeerRequestProgress label="Address discovery in progress" message="Waiting for peer addresses." /> : null}
         {addrError ? <p role="alert" className="peer-tools-notice text-sm leading-6 text-destructive">Peer address fetch failed: {addrError}</p> : null}
         {lastAddrResult ? (
           <div className="space-y-4">

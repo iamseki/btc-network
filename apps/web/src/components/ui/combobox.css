@@ -108,6 +108,54 @@
   pointer-events: none;
 }
 
+.retro-combobox-trigger[data-variant="subtle"] {
+  min-width: 64px;
+  min-height: 32px;
+  gap: 10px;
+  border-color: var(--color-border);
+  background: transparent;
+  color: var(--color-platinum);
+  font: 12px/16px var(--font-mono);
+  box-shadow: none;
+  transition: background-color 120ms;
+}
+
+.retro-combobox-trigger[data-variant="subtle"]:hover,
+.retro-combobox-trigger[data-variant="subtle"][aria-expanded="true"] {
+  background: var(--color-muted);
+}
+
+.retro-combobox-trigger[data-variant="subtle"]:active:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+}
+
+.retro-combobox-popup[data-variant="subtle"] {
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 4px;
+  box-shadow: 0 4px 12px #0006;
+}
+
+.retro-combobox-popup[data-variant="subtle"] [role="option"] {
+  font: 12px/16px var(--font-mono);
+}
+
+.retro-combobox-popup[data-variant="subtle"] [aria-selected="true"],
+.retro-combobox-popup[data-variant="subtle"] [role="option"] > svg {
+  color: var(--color-platinum-strong);
+}
+
+.retro-combobox-popup[data-variant="subtle"] [data-active="true"]::before {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .retro-combobox-trigger[data-variant="subtle"] {
+    min-height: 44px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .retro-combobox-trigger {
     transition: none;

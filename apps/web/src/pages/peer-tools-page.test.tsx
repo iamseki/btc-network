@@ -207,14 +207,26 @@ describe("PeerToolsPage", () => {
   it("keeps the other action available while one request is pending", () => {
     const props = { node: "peer.example:8333", lastPing: null, lastAddrResult: null, onPing: vi.fn(), onGetAddr: vi.fn() };
     const { rerender } = render(<PeerToolsPage {...props} isPinging isGettingAddr={false} />);
-    expect(screen.getByText("Waiting for ping response.").getAttribute("role")).toBe("status");
+    expect(screen.getByRole("progressbar", { name: "Ping in progress" }).hasAttribute("aria-valuenow")).toBe(false);
     expect(screen.getByRole("button", { name: "Ping peer.example:8333" }).hasAttribute("disabled")).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Fetch Peer Addresses peer.example:8333" }));
     expect(props.onGetAddr).toHaveBeenCalledTimes(1);
     rerender(<PeerToolsPage {...props} isPinging={false} isGettingAddr />);
-    expect(screen.getByText("Waiting for peer addresses.").getAttribute("role")).toBe("status");
+    expect(screen.getByRole("progressbar", { name: "Address discovery in progress" }).hasAttribute("aria-valuenow")).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "Ping peer.example:8333" }));
     expect(props.onPing).toHaveBeenCalledTimes(1);
+  });
+
+  it("removes each waiting effect when requests finish or fail", () => {
+    const props = { node: "peer.example:8333", onPing: vi.fn(), onGetAddr: vi.fn() };
+    const { rerender } = render(<PeerToolsPage {...props} lastPing={null} lastAddrResult={null} isPinging isGettingAddr />);
+    expect(screen.getAllByRole("progressbar")).toHaveLength(2);
+    rerender(<PeerToolsPage {...props} lastPing={{ node: props.node, nonce: "0x1234", echoedNonce: "0x1234" }} lastAddrResult={null} isPinging={false} isGettingAddr />);
+    expect(screen.queryByRole("progressbar", { name: "Ping in progress" })).toBeNull();
+    expect(screen.getByRole("progressbar", { name: "Address discovery in progress" })).toBeTruthy();
+    rerender(<PeerToolsPage {...props} lastPing={null} lastAddrResult={null} isPinging={false} isGettingAddr={false} pingError="ping failed" addrError="address request failed" />);
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect(screen.getAllByRole("alert")).toHaveLength(2);
   });
 
   it("retains and identifies the previous response when a refresh fails", () => {

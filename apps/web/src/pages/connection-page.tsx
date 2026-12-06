@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DataList } from "@/components/ui/data-list";
+import { PeerRequestProgress } from "@/components/ui/peer-request-progress";
 import { PixelIcon } from "@/components/ui/pixel-icon";
 import { TextInput } from "@/components/ui/text-input";
 
@@ -82,16 +83,7 @@ export function ConnectionPage({
       <section aria-labelledby="connection-summary-title" className="observatory-section space-y-5" aria-busy={isRunning}>
         <h2 id="connection-summary-title" className="connection-section-title">Peer summary</h2>
         {isRunning ? (
-          <div className="space-y-3">
-            <div role="progressbar" aria-label="Handshake in progress" className="connection-handshake flex max-w-md items-center gap-4">
-              <PixelIcon name="terminal" className="size-6 shrink-0 text-platinum" />
-              <div className="connection-handshake-lane" aria-hidden="true">
-                <span className="connection-handshake-packet" />
-              </div>
-              <PixelIcon name="antenna" className="size-6 shrink-0 text-platinum" />
-            </div>
-            <p className="text-sm leading-6 text-muted-foreground">Waiting for the peer response.</p>
-          </div>
+          <PeerRequestProgress label="Handshake in progress" message="Waiting for the peer response." />
         ) : lastHandshake ? (
           <DataList
             className="connection-summary"

@@ -8,12 +8,13 @@ import "./combobox.css";
 type ComboboxOption = { value: string; label: string };
 
 /** Compact select-only popup adapted from 8bitcn's ComboBox treatment. */
-export function Combobox({ label, options, value, onValueChange, disabled = false }: {
+export function Combobox({ label, options, value, onValueChange, disabled = false, variant = "default" }: {
   label: string;
   options: readonly ComboboxOption[];
   value: string;
   onValueChange: (value: string) => void;
   disabled?: boolean;
+  variant?: "default" | "subtle";
 }) {
   const id = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -51,7 +52,7 @@ export function Combobox({ label, options, value, onValueChange, disabled = fals
       const trigger = triggerRef.current?.getBoundingClientRect();
       const popup = popupRef.current;
       if (!trigger || !popup) return;
-      const width = Math.min(188, window.innerWidth - 24);
+      const width = Math.min(variant === "subtle" ? 96 : 188, window.innerWidth - 24);
       const centeredLeft = trigger.left + (trigger.width - width) / 2;
       const left = Math.max(12, Math.min(centeredLeft, window.innerWidth - width - 12));
       const height = popup.getBoundingClientRect().height;
@@ -74,7 +75,7 @@ export function Combobox({ label, options, value, onValueChange, disabled = fals
       window.removeEventListener("scroll", reposition, true);
       document.removeEventListener("pointerdown", dismiss);
     };
-  }, [visible, options.length]);
+  }, [visible, options.length, variant]);
 
   return (
     <>
@@ -89,6 +90,7 @@ export function Combobox({ label, options, value, onValueChange, disabled = fals
         aria-activedescendant={visible && options[activeIndex] ? `${id}-option-${activeIndex}` : undefined}
         disabled={disabled}
         className="retro-combobox-trigger"
+        data-variant={variant}
         onClick={() => visible ? close() : show()}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -115,7 +117,7 @@ export function Combobox({ label, options, value, onValueChange, disabled = fals
         <PixelIcon name="chevronsUpDown" className="size-4 shrink-0" />
       </button>
       {visible ? createPortal(
-        <div ref={popupRef} className="retro-combobox-popup" style={{ ...position, visibility: position ? "visible" : "hidden" }}>
+        <div ref={popupRef} className="retro-combobox-popup" data-variant={variant} style={{ ...position, visibility: position ? "visible" : "hidden" }}>
           <div id={`${id}-list`} role="listbox" aria-label={`${label} options`} className="retro-combobox-options">
             {options.map((option, index) => (
               <div
