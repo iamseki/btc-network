@@ -113,8 +113,17 @@ describe("webClient", () => {
   });
 
   it("emits a realistic progress lifecycle for last block height", async () => {
+    vi.useFakeTimers();
     const onProgress = vi.fn();
-    const result = await webClient.getLastBlockHeight("seed.bitnodes.io:8333", onProgress);
+    const pending = webClient.getLastBlockHeight("seed.bitnodes.io:8333", onProgress);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(onProgress.mock.calls.at(-1)?.[0].phase).toBe("handshaking");
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(onProgress.mock.calls.at(-1)?.[0].phase).toBe("requesting_headers");
+    await vi.advanceTimersByTimeAsync(2999);
+    expect(onProgress).toHaveBeenCalledTimes(3);
+    await vi.advanceTimersByTimeAsync(1);
+    const result = await pending;
 
     expect(result.height).toBeGreaterThan(0);
     expect(result.bestBlockHash).toMatch(/^[0-9a-f]{64}$/);

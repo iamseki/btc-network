@@ -992,7 +992,7 @@ export const webClient: BtcAppClient = {
       elapsedMs: 0,
     });
 
-    await delay(null, 80);
+    await delay(null, 1000);
 
     onProgress?.({
       operationId,
@@ -1005,7 +1005,7 @@ export const webClient: BtcAppClient = {
       elapsedMs: 90,
     });
 
-    await delay(null, 80);
+    await delay(null, 1000);
 
     onProgress?.({
       operationId,
@@ -1018,7 +1018,7 @@ export const webClient: BtcAppClient = {
       elapsedMs: totalElapsedMs - 200,
     });
 
-    await delay(null, 80);
+    await delay(null, 3000);
 
     onProgress?.({
       operationId,

@@ -136,6 +136,7 @@ export function App() {
   const [addrError, setAddrError] = useState<string | null>(null);
 
   const [lastBlockHeight, setLastBlockHeight] = useState<LastBlockHeightResult | null>(null);
+  const [heightError, setHeightError] = useState<string | null>(null);
   const [lastBlockHeightProgress, setLastBlockHeightProgress] =
     useState<LastBlockHeightProgress | null>(null);
   const [isLoadingLastBlockHeight, setIsLoadingLastBlockHeight] = useState(false);
@@ -387,6 +388,7 @@ export function App() {
 
   async function handleGetLastBlockHeight() {
     setIsLoadingLastBlockHeight(true);
+    setHeightError(null);
     setLastBlockHeightProgress(null);
     pushEvent("info", `Fetching last block height from ${node}`);
 
@@ -401,6 +403,7 @@ export function App() {
       );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
+      setHeightError(message);
       setLastBlockHeightProgress(null);
       pushEvent("error", `Last block height failed: ${message}`);
     } finally {
@@ -810,6 +813,7 @@ export function App() {
                   node={node}
                   lastBlockHeight={lastBlockHeight}
                   lastBlockHeightProgress={lastBlockHeightProgress}
+                  error={heightError}
                   isLoadingLastBlockHeight={isLoadingLastBlockHeight}
                   onGetLastBlockHeight={handleGetLastBlockHeight}
                 />
@@ -834,7 +838,7 @@ export function App() {
 
             {showsNodeContext ? (
               <SessionLogPanel
-                observatory={selectedPage === "connection" || selectedPage === "peer-tools"}
+                observatory={selectedPage === "connection" || selectedPage === "peer-tools" || selectedPage === "headers"}
                 events={events}
                 isOpen={isSessionLogOpen}
                 onToggle={() => setIsSessionLogOpen((current) => !current)}

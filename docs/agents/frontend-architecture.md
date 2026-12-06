@@ -11,7 +11,7 @@ Web-first frontend, thin Tauri desktop adapter.
 
 ## Visual Direction
 
-- [BNDD-0017](../design_docs/BNDD-0017/BNDD-0017.md) governs the incremental refactor. Network Analytics, sidebar, header, Status, Crawler Runs, Risk library/article, API/Agent Guide and Connection are approved references. Peer Tools is the UI-11 review candidate, including its address directory and opt-in shared-log theme. Chain Height and Block Explorer retain their current styling until reviewed. Use the [design conventions](./frontend-design-system.md); remaining interfaces await their own human review before migration. The requested activation shine is deferred to final polish (UI-16).
+- [BNDD-0017](../design_docs/BNDD-0017/BNDD-0017.md) governs the incremental refactor. Network Analytics, sidebar, header, Status, Crawler Runs, Risk library/article, API/Agent Guide and Connection are approved references. Peer Tools (UI-11 round 4) is also approved. Chain Height is the UI-12 review candidate, separating active progress from the retained tip snapshot and opting into the shared-log theme. Block Explorer retains its current styling until UI-13. Use the [design conventions](./frontend-design-system.md); remaining interfaces await their own human review before migration. The requested activation shine is deferred to final polish (UI-16).
 
 - Keep the black / carbon base with restrained Bitcoin-gold highlights
 - Prefer a retro instrument-panel or terminal-console feel over a generic SaaS dashboard

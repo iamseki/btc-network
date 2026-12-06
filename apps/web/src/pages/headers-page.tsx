@@ -1,19 +1,20 @@
-import { LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { DataList } from "@/components/ui/data-list";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { PeerRequestProgress } from "@/components/ui/peer-request-progress";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 
 import type { LastBlockHeightProgress, LastBlockHeightResult } from "../lib/api/types";
+
+import "./headers-page.css";
 
 export type HeadersPageProps = {
   node: string;
   lastBlockHeight: LastBlockHeightResult | null;
   lastBlockHeightProgress?: LastBlockHeightProgress | null;
   isLoadingLastBlockHeight?: boolean;
+  error?: string | null;
   onGetLastBlockHeight?: () => void;
 };
 
@@ -22,6 +23,7 @@ export function HeadersPage({
   lastBlockHeight,
   lastBlockHeightProgress = null,
   isLoadingLastBlockHeight = false,
+  error,
   onGetLastBlockHeight,
 }: HeadersPageProps) {
   const [loadingElapsedMs, setLoadingElapsedMs] = useState(0);
@@ -31,213 +33,84 @@ export function HeadersPage({
       setLoadingElapsedMs(0);
       return;
     }
-
     const startedAt = Date.now();
     setLoadingElapsedMs(0);
-
-    const intervalId = window.setInterval(() => {
-      setLoadingElapsedMs(Date.now() - startedAt);
-    }, 1000);
-
+    const intervalId = window.setInterval(() => setLoadingElapsedMs(Date.now() - startedAt), 1000);
     return () => window.clearInterval(intervalId);
   }, [isLoadingLastBlockHeight]);
 
-  const viewState = buildChainHeightViewState(
-    lastBlockHeight,
-    lastBlockHeightProgress,
-    isLoadingLastBlockHeight,
-    loadingElapsedMs,
-  );
+  const progress = lastBlockHeightProgress;
+  const previousSnapshot = isLoadingLastBlockHeight || Boolean(error);
+  const differentNode = lastBlockHeight?.node && lastBlockHeight.node !== node;
 
   return (
-    <Card>
-      <CardContent className="space-y-6 p-6">
-        <SectionHeading
-          eyebrow="Chain"
-          title="Chain Height"
-          description="Fetch the peer's current best-known block height and inspect the block hash that anchors it."
-          actions={<Badge>Best Known Tip</Badge>}
-        />
+    <section className="observatory-theme chain-height-page min-w-0 space-y-8" data-page="chain-height" aria-labelledby="chain-height-title">
+      <header className="space-y-3">
+        <Badge variant="muted">Chain scan</Badge>
+        <h1 id="chain-height-title" className="chain-height-title">Chain Height</h1>
+        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">Inspect the peer’s best-known block height and the hash that anchors it.</p>
+        <p className="text-xs leading-5 text-muted-foreground">Browser builds replay mock scan data over five seconds. Real peer scans run in the desktop app.</p>
+      </header>
 
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto]">
-          <div className="rounded-[8px] border border-border/80 bg-background/80 px-4 py-3 font-mono text-sm text-foreground">
-            {node}
-          </div>
-          <Button
-            type="button"
-            disabled={isLoadingLastBlockHeight}
-            onClick={onGetLastBlockHeight}
-            className="w-full sm:w-auto"
-          >
-            {isLoadingLastBlockHeight ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}
-            {isLoadingLastBlockHeight ? "Fetching..." : "Fetch Last Block Height"}
+      <section className="observatory-section space-y-5" aria-labelledby="chain-height-scan-title" aria-busy={isLoadingLastBlockHeight}>
+        <div className="flex items-center justify-between gap-4">
+          <h2 id="chain-height-scan-title" className="chain-height-section-title">Scan</h2>
+          <Button type="button" className="chain-height-action" disabled={isLoadingLastBlockHeight || !onGetLastBlockHeight} onClick={onGetLastBlockHeight} aria-label={isLoadingLastBlockHeight ? "Fetching..." : "Fetch Last Block Height"}>
+            <PixelIcon name="height" className="size-4 shrink-0" />
+            {isLoadingLastBlockHeight ? "Fetching..." : "Fetch Height"}
           </Button>
         </div>
+
         {isLoadingLastBlockHeight ? (
-          <div className="rounded-[8px] border border-primary/20 bg-primary/8 px-4 py-3 text-sm text-muted-foreground">
-            <p className="flex items-center gap-2 text-foreground">
-              <LoaderCircle className="h-4 w-4 animate-spin text-primary" />
-              Scanning the peer's best-known chain tip.
-            </p>
-            <p className="mt-2">
-              {viewState.liveElapsedSeconds !== null
-                ? `Active for ${viewState.liveElapsedSeconds}s. `
-                : null}
-              The workflow advances with repeated{" "}
-              <code className="font-mono text-xs text-foreground">getheaders</code> requests and
-              reports each processed batch back to the UI.
-            </p>
-            {lastBlockHeight ? (
-              <p className="mt-2">
-                Holding the last successful snapshot at height{" "}
-                <code className="font-mono text-xs text-foreground">{lastBlockHeight.height}</code>{" "}
-                while the current scan runs.
-              </p>
-            ) : null}
-            <a
-              className="mt-2 inline-flex text-xs font-medium text-primary underline-offset-4 hover:underline"
-              href="https://btcinformation.org/en/developer-guide#headers-first"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Read more: Bitcoin headers-first sync
-            </a>
+          <div className="space-y-5">
+            <PeerRequestProgress label="Chain height scan in progress" message={describeChainHeightPhase(progress?.phase)} />
+            <p className="font-mono text-xs tabular-nums text-muted-foreground">Active for {Math.floor(loadingElapsedMs / 1000)}s.</p>
+            {progress?.node && progress.node !== node ? <p className="chain-height-source text-xs text-muted-foreground">Scanning <span className="font-mono text-platinum">{progress.node}</span></p> : null}
+            <dl className="chain-height-metrics grid gap-6 sm:grid-cols-3">
+              <Metric label="Headers seen" value={progress?.headersSeen ?? "—"} />
+              <Metric label="Rounds" value={progress?.roundsCompleted ?? "—"} />
+              <Metric label="Last batch" value={progress?.lastBatchCount ?? "—"} />
+            </dl>
+            {progress?.bestBlockHash ? <div className="space-y-2"><p className="chain-height-label">Latest scan hash</p><p className="break-all font-mono text-sm text-platinum">{progress.bestBlockHash}</p></div> : null}
+            <a className="inline-flex min-h-11 items-center text-xs leading-5 text-platinum underline decoration-border underline-offset-4 hover:text-primary" href="https://btcinformation.org/en/developer-guide#headers-first" target="_blank" rel="noreferrer">Read more: Bitcoin headers-first sync</a>
           </div>
         ) : null}
+        {error ? <p role="alert" className="chain-height-notice text-sm leading-6 text-destructive">Chain height fetch failed: {error}</p> : null}
+      </section>
 
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">
-                Scan Summary
-              </p>
-              <Badge>{isLoadingLastBlockHeight ? "Updating" : "Ready"}</Badge>
+      <section className="observatory-section space-y-5" aria-labelledby="chain-height-snapshot-title">
+        <h2 id="chain-height-snapshot-title" className="chain-height-section-title">Tip snapshot</h2>
+        {lastBlockHeight ? (
+          <div className="space-y-6">
+            {previousSnapshot || differentNode ? <p className="chain-height-source text-xs leading-5 text-muted-foreground">{previousSnapshot ? "Previous snapshot" : "Snapshot from"}{lastBlockHeight.node ? <> · <span className="font-mono text-platinum">{lastBlockHeight.node}</span></> : null}</p> : null}
+            <dl className="chain-height-metrics grid gap-6 sm:grid-cols-3">
+              <Metric label="Height" value={lastBlockHeight.height} prominent />
+              <Metric label="Rounds" value={lastBlockHeight.rounds} />
+              <Metric label="Elapsed" value={`${lastBlockHeight.elapsedMs} ms`} />
+              {!previousSnapshot && progress?.phase === "completed" ? <Metric label="Last batch" value={progress.lastBatchCount} /> : null}
+            </dl>
+            <div className="space-y-2">
+              <p className="chain-height-label">Best block hash</p>
+              <p className="break-all font-mono text-sm text-platinum">{lastBlockHeight.bestBlockHash ?? "Not reported"}</p>
             </div>
-
-            <div className="grid gap-3 sm:grid-cols-3">
-              <MetricPanel label="Status" value={viewState.statusLabel} />
-              <MetricPanel label="Height" value={viewState.observedHeight ?? "n/a"} />
-              <MetricPanel
-                label="Elapsed"
-                value={viewState.elapsedMs !== null ? `${viewState.elapsedMs} ms` : "n/a"}
-              />
-            </div>
-            <p className="text-sm text-muted-foreground">
-              {isLoadingLastBlockHeight && viewState.liveElapsedSeconds !== null
-                ? `${viewState.liveElapsedSeconds}s into the current request.`
-                : "Ready to query the peer again."}
-            </p>
+            {!previousSnapshot ? <p role="status" className="sr-only">Tip snapshot updated.</p> : null}
           </div>
-
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">
-                Tip Snapshot
-              </p>
-              <Badge variant="muted">
-                {viewState.observedHash ? "Hash available" : "Waiting"}
-              </Badge>
-            </div>
-
-            {lastBlockHeight || lastBlockHeightProgress ? (
-              <div className="space-y-4">
-                <div className="rounded-[8px] border border-border/80 bg-background/80 p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                    Best block hash
-                  </p>
-                  <p className="mt-3 break-all font-mono text-sm text-foreground">
-                    {viewState.observedHash ?? "n/a"}
-                  </p>
-                </div>
-
-                <DataList
-                  items={[
-                    { label: "Rounds", value: viewState.observedRounds ?? "n/a" },
-                    { label: "Last batch", value: viewState.lastBatchCount ?? "n/a" },
-                  ]}
-                />
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Fetch the current chain height for this peer.
-              </p>
-            )}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+        ) : <p className="text-sm leading-6 text-muted-foreground">{isLoadingLastBlockHeight ? "No completed snapshot yet." : error ? "No snapshot received. Check the node and session log, then retry." : "Fetch the current chain height for this peer."}</p>}
+      </section>
+    </section>
   );
 }
 
-function MetricPanel({
-  label,
-  value,
-  detail,
-}: {
-  label: string;
-  value: string | number;
-  detail?: string;
-}) {
-  return (
-    <div className="rounded-[8px] border border-border/80 bg-background/80 p-4">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-        {label}
-      </p>
-      <p className="mt-3 font-mono text-base text-foreground">{value}</p>
-      {detail ? <p className="mt-2 text-sm text-muted-foreground">{detail}</p> : null}
-    </div>
-  );
+function Metric({ label, value, prominent = false }: { label: string; value: string | number; prominent?: boolean }) {
+  return <div className="min-w-0"><dt className="chain-height-label">{label}</dt><dd className={`mt-2 break-all font-mono tabular-nums ${prominent ? "text-3xl text-platinum-strong" : "text-base text-platinum"}`}>{value}</dd></div>;
 }
 
-type ChainHeightViewState = {
-  liveElapsedSeconds: number | null;
-  statusLabel: string;
-  observedHeight: number | null;
-  observedHash: string | null;
-  observedRounds: number | null;
-  lastBatchCount: number | null;
-  elapsedMs: number | null;
-};
-
-function buildChainHeightViewState(
-  lastBlockHeight: LastBlockHeightResult | null,
-  lastBlockHeightProgress: LastBlockHeightProgress | null,
-  isLoadingLastBlockHeight: boolean,
-  loadingElapsedMs: number,
-): ChainHeightViewState {
-  const elapsedMs = lastBlockHeightProgress?.elapsedMs ?? lastBlockHeight?.elapsedMs ?? null;
-
-  return {
-    liveElapsedSeconds: isLoadingLastBlockHeight
-      ? Math.max(1, Math.floor((lastBlockHeightProgress?.elapsedMs ?? loadingElapsedMs) / 1000))
-      : null,
-    statusLabel: describeChainHeightPhase(
-      lastBlockHeightProgress?.phase,
-      isLoadingLastBlockHeight,
-    ),
-    observedHeight: lastBlockHeightProgress?.headersSeen ?? lastBlockHeight?.height ?? null,
-    observedHash:
-      lastBlockHeightProgress?.bestBlockHash ?? lastBlockHeight?.bestBlockHash ?? null,
-    observedRounds: lastBlockHeightProgress?.roundsCompleted ?? lastBlockHeight?.rounds ?? null,
-    lastBatchCount: lastBlockHeightProgress?.lastBatchCount ?? null,
-    elapsedMs,
-  };
-}
-
-function describeChainHeightPhase(
-  phase: LastBlockHeightProgress["phase"] | undefined,
-  isLoadingLastBlockHeight: boolean,
-): string {
+function describeChainHeightPhase(phase: LastBlockHeightProgress["phase"] | undefined): string {
   switch (phase) {
-    case "connecting":
-      return "Connecting to peer";
-    case "handshaking":
-      return "Negotiating handshake";
-    case "requesting_headers":
-      return "Scanning headers";
-    case "completed":
-      return "Completed";
-    default:
-      return isLoadingLastBlockHeight ? "Starting scan" : "Standing by";
+    case "connecting": return "Connecting to peer";
+    case "handshaking": return "Negotiating handshake";
+    case "requesting_headers": return "Scanning headers";
+    case "completed": return "Finishing scan";
+    default: return "Starting scan";
   }
 }

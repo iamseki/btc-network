@@ -677,6 +677,23 @@ describe("App sidebar shell", () => {
     expect(await screen.findByText("Rounds")).toBeTruthy();
   });
 
+  it("retains the previous chain-height result after failure and clears the error on retry", async () => {
+    const snapshot = { node: "seed.bitnodes.io:8333", height: 938408, rounds: 470, elapsedMs: 545450, bestBlockHash: "0".repeat(64) };
+    mockGetLastBlockHeight.mockResolvedValueOnce(snapshot).mockRejectedValueOnce(new Error("peer unavailable")).mockResolvedValueOnce({ ...snapshot, height: 938409 });
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Chain Height" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fetch Last Block Height" }));
+    await screen.findByText("938408");
+    fireEvent.click(screen.getByRole("button", { name: "Fetch Last Block Height" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("peer unavailable");
+    expect(screen.getByText("938408")).toBeTruthy();
+    expect(screen.getByText(/Previous snapshot/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Fetch Last Block Height" }));
+    await screen.findByText("938409");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(mockGetLastBlockHeight).toHaveBeenLastCalledWith("seed.bitnodes.io:8333", expect.any(Function));
+  });
+
   it("fetches peer addresses from the peer tools page", async () => {
     mockGetAddr.mockResolvedValue({
       node: "seed.bitnodes.io:8333",
