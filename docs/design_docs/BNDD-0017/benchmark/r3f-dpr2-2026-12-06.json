@@ -1,0 +1,78 @@
+{
+  "browser": "156.0.8078.4",
+  "recordedAt": "2026-12-06T11:23:30.491Z",
+  "results": [
+    {
+      "width": 390,
+      "height": 1000,
+      "dpr": 2,
+      "reduced": false,
+      "hardware": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "buffer": [
+          1104,
+          986
+        ],
+        "context": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "countryMarkers": 0
+      },
+      "samples": [
+        {
+          "name": "rotating",
+          "sampleMs": 2037,
+          "clearCalls": 120,
+          "drawCalls": 360,
+          "medianClearIntervalMs": 16.7,
+          "p95ClearIntervalMs": 18.2,
+          "taskMs": 1944.05,
+          "layoutMs": 0,
+          "styleMs": 15.09,
+          "heapBytes": 8613160
+        },
+        {
+          "name": "pinned",
+          "sampleMs": 2007,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 0.98,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 9424552
+        },
+        {
+          "name": "offscreen",
+          "sampleMs": 2008,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 3.86,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 9587332
+        },
+        {
+          "name": "unmounted",
+          "sampleMs": 2008,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 1,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 10006880
+        }
+      ],
+      "cleanup": {
+        "remainingCanvases": 0,
+        "heapAfterGcBytes": 7247232
+      },
+      "errors": []
+    }
+  ]
+}

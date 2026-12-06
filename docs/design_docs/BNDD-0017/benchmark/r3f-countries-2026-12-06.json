@@ -1,0 +1,294 @@
+{
+  "browser": "156.0.8078.4",
+  "recordedAt": "2026-12-06T11:21:09.330Z",
+  "results": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "reduced": false,
+      "hardware": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "buffer": [
+          928,
+          544
+        ],
+        "context": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "countryMarkers": 0
+      },
+      "samples": [
+        {
+          "name": "rotating",
+          "sampleMs": 2019,
+          "clearCalls": 120,
+          "drawCalls": 360,
+          "medianClearIntervalMs": 16.7,
+          "p95ClearIntervalMs": 16.9,
+          "taskMs": 1145.23,
+          "layoutMs": 0,
+          "styleMs": 12.3,
+          "heapBytes": 8933148
+        },
+        {
+          "name": "pinned",
+          "sampleMs": 2005,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 0.89,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 9848372
+        },
+        {
+          "name": "offscreen",
+          "sampleMs": 2007,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 2.89,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 10057308
+        },
+        {
+          "name": "unmounted",
+          "sampleMs": 2008,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 1.31,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 10466324
+        }
+      ],
+      "cleanup": {
+        "remainingCanvases": 0,
+        "heapAfterGcBytes": 7199864
+      },
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "reduced": true,
+      "hardware": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "buffer": [
+          928,
+          544
+        ],
+        "context": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "countryMarkers": 0
+      },
+      "samples": [
+        {
+          "name": "rotating",
+          "sampleMs": 2008,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 1,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 9873188
+        },
+        {
+          "name": "pinned",
+          "sampleMs": 2006,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 0.85,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 8649592
+        },
+        {
+          "name": "offscreen",
+          "sampleMs": 2006,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 3.4,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 8864964
+        },
+        {
+          "name": "unmounted",
+          "sampleMs": 2007,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 0.92,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 9348992
+        }
+      ],
+      "cleanup": {
+        "remainingCanvases": 0,
+        "heapAfterGcBytes": 7053884
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 1000,
+      "dpr": 2,
+      "reduced": false,
+      "hardware": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "buffer": [
+          828,
+          739
+        ],
+        "context": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "countryMarkers": 0
+      },
+      "samples": [
+        {
+          "name": "rotating",
+          "sampleMs": 2017,
+          "clearCalls": 121,
+          "drawCalls": 363,
+          "medianClearIntervalMs": 16.7,
+          "p95ClearIntervalMs": 16.8,
+          "taskMs": 1309.77,
+          "layoutMs": 0,
+          "styleMs": 11.05,
+          "heapBytes": 10505144
+        },
+        {
+          "name": "pinned",
+          "sampleMs": 2008,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 0.89,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 8188540
+        },
+        {
+          "name": "offscreen",
+          "sampleMs": 2007,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 3.11,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 8351568
+        },
+        {
+          "name": "unmounted",
+          "sampleMs": 2008,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 1.04,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 8800776
+        }
+      ],
+      "cleanup": {
+        "remainingCanvases": 0,
+        "heapAfterGcBytes": 7305008
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 1000,
+      "dpr": 2,
+      "reduced": true,
+      "hardware": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "buffer": [
+          828,
+          739
+        ],
+        "context": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "countryMarkers": 0
+      },
+      "samples": [
+        {
+          "name": "rotating",
+          "sampleMs": 2008,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 0.91,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 9148732
+        },
+        {
+          "name": "pinned",
+          "sampleMs": 2007,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 0.79,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 7563664
+        },
+        {
+          "name": "offscreen",
+          "sampleMs": 2006,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 2.99,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 7728220
+        },
+        {
+          "name": "unmounted",
+          "sampleMs": 2007,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 1.24,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 8228052
+        }
+      ],
+      "cleanup": {
+        "remainingCanvases": 0,
+        "heapAfterGcBytes": 7136124
+      },
+      "errors": []
+    }
+  ]
+}

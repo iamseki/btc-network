@@ -1,0 +1,318 @@
+{
+  "browser": "156.0.8078.4",
+  "recordedAt": "2026-12-06T11:22:20.176Z",
+  "results": [
+    {
+      "count": 1000,
+      "picking": {
+        "medianMs": 0.5,
+        "p95Ms": 1.3999999910593033,
+        "description": "Synchronous pointer dispatch duration; excludes paint and physical-input latency"
+      },
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "reduced": false,
+      "hardware": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "buffer": [
+          928,
+          544
+        ],
+        "context": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "countryMarkers": 0
+      },
+      "samples": [
+        {
+          "name": "rotating",
+          "sampleMs": 2019,
+          "clearCalls": 120,
+          "drawCalls": 360,
+          "medianClearIntervalMs": 16.7,
+          "p95ClearIntervalMs": 16.9,
+          "taskMs": 1020.2,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 9593916
+        },
+        {
+          "name": "pinned",
+          "sampleMs": 2007,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 0.83,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 10661504
+        },
+        {
+          "name": "offscreen",
+          "sampleMs": 2007,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 2.84,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 10804036
+        },
+        {
+          "name": "unmounted",
+          "sampleMs": 2007,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 0.92,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 11188652
+        }
+      ],
+      "cleanup": {
+        "remainingCanvases": 0,
+        "heapAfterGcBytes": 7533848
+      },
+      "errors": []
+    },
+    {
+      "count": 10000,
+      "picking": {
+        "medianMs": 0.5999999940395355,
+        "p95Ms": 1.6000000089406967,
+        "description": "Synchronous pointer dispatch duration; excludes paint and physical-input latency"
+      },
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "reduced": false,
+      "hardware": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "buffer": [
+          928,
+          544
+        ],
+        "context": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "countryMarkers": 0
+      },
+      "samples": [
+        {
+          "name": "rotating",
+          "sampleMs": 2017,
+          "clearCalls": 121,
+          "drawCalls": 363,
+          "medianClearIntervalMs": 16.7,
+          "p95ClearIntervalMs": 16.9,
+          "taskMs": 1303.08,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 9696752
+        },
+        {
+          "name": "pinned",
+          "sampleMs": 2007,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 0.91,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 13331692
+        },
+        {
+          "name": "offscreen",
+          "sampleMs": 2006,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 2.78,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 10430632
+        },
+        {
+          "name": "unmounted",
+          "sampleMs": 2008,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 0.91,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 10825584
+        }
+      ],
+      "cleanup": {
+        "remainingCanvases": 0,
+        "heapAfterGcBytes": 8958336
+      },
+      "errors": []
+    },
+    {
+      "count": 50000,
+      "picking": {
+        "medianMs": 1.4000000059604645,
+        "p95Ms": 3.2999999970197678,
+        "description": "Synchronous pointer dispatch duration; excludes paint and physical-input latency"
+      },
+      "width": 1440,
+      "height": 1000,
+      "dpr": 1,
+      "reduced": false,
+      "hardware": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "buffer": [
+          928,
+          544
+        ],
+        "context": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "countryMarkers": 0
+      },
+      "samples": [
+        {
+          "name": "rotating",
+          "sampleMs": 2043,
+          "clearCalls": 86,
+          "drawCalls": 258,
+          "medianClearIntervalMs": 21.3,
+          "p95ClearIntervalMs": 35,
+          "taskMs": 2061.51,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 23027924
+        },
+        {
+          "name": "pinned",
+          "sampleMs": 2007,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 0.87,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 18320708
+        },
+        {
+          "name": "offscreen",
+          "sampleMs": 2007,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 2.35,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 18466020
+        },
+        {
+          "name": "unmounted",
+          "sampleMs": 2005,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 1,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 18871768
+        }
+      ],
+      "cleanup": {
+        "remainingCanvases": 0,
+        "heapAfterGcBytes": 15217988
+      },
+      "errors": []
+    },
+    {
+      "count": 50000,
+      "picking": {
+        "medianMs": 1.5999999940395355,
+        "p95Ms": 3.0999999940395355,
+        "description": "Synchronous pointer dispatch duration; excludes paint and physical-input latency"
+      },
+      "width": 390,
+      "height": 1000,
+      "dpr": 2,
+      "reduced": false,
+      "hardware": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "buffer": [
+          828,
+          739
+        ],
+        "context": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "countryMarkers": 0
+      },
+      "samples": [
+        {
+          "name": "rotating",
+          "sampleMs": 2025,
+          "clearCalls": 78,
+          "drawCalls": 234,
+          "medianClearIntervalMs": 23.9,
+          "p95ClearIntervalMs": 34.1,
+          "taskMs": 2044.23,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 22380128
+        },
+        {
+          "name": "pinned",
+          "sampleMs": 2006,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 1.03,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 18930384
+        },
+        {
+          "name": "offscreen",
+          "sampleMs": 2005,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 3.08,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 19066664
+        },
+        {
+          "name": "unmounted",
+          "sampleMs": 2008,
+          "clearCalls": 0,
+          "drawCalls": 0,
+          "medianClearIntervalMs": null,
+          "p95ClearIntervalMs": null,
+          "taskMs": 0.96,
+          "layoutMs": 0,
+          "styleMs": 0,
+          "heapBytes": 19466696
+        }
+      ],
+      "cleanup": {
+        "remainingCanvases": 0,
+        "heapAfterGcBytes": 15269196
+      },
+      "errors": []
+    }
+  ]
+}

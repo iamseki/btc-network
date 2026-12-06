@@ -11,7 +11,7 @@ Web-first frontend, thin Tauri desktop adapter.
 
 ## Visual Direction
 
-- [BNDD-0017](../design_docs/BNDD-0017/BNDD-0017.md) governs the incremental refactor. Network Analytics, sidebar, header, Status, Crawler Runs, Risk library/article, API/Agent Guide, Connection, Peer Tools (UI-11 round 4) and Chain Height (UI-12 round 1) are approved references. Block Explorer (UI-13 round 1) is also approved, with independent lookup/download forms, standard HTML hash constraints, shared waiting effects and inline errors. All four peer pages use the approved shared-log theme. Native requests and file writes stay behind the adapter boundary. Use the [design conventions](./frontend-design-system.md); remaining interfaces await their own human review before migration. The requested activation shine is deferred to final polish (UI-16).
+- [BNDD-0017](../design_docs/BNDD-0017/BNDD-0017.md) governs the incremental refactor. Network Analytics, sidebar, header, Status, Crawler Runs, Risk library/article, API/Agent Guide, Connection, Peer Tools (UI-11 round 4) and Chain Height (UI-12 round 1) are approved references. Block Explorer (UI-13 round 1) is also approved, with independent lookup/download forms, standard HTML hash constraints, shared waiting effects and inline errors. All four peer pages use the approved shared-log theme. Native requests and file writes stay behind the adapter boundary. Use the [design conventions](./frontend-design-system.md); remaining interfaces await their own human review before migration. The requested activation shine is deferred to final polish (UI-16). UI-15 has an [isolated R3F comparison](../design_docs/BNDD-0017/renderer-evaluation.md) ready for feedback; it does not change the production renderer or dependencies.
 
 - Keep the black / carbon base with restrained Bitcoin-gold highlights
 - Prefer a retro instrument-panel or terminal-console feel over a generic SaaS dashboard
@@ -136,7 +136,7 @@ Already in place:
 - analytics-first pages for `Crawler Runs` and `Network Analytics`
 - curated `Status` page at `/status` backed by `GET /api/nodes/status`
 - mocked `Network Risk API` landing page for commercial positioning in web builds only
-- global header `Latest Snapshot` entry point; UI-14 candidate uses a native modal dialog with open replay content, bounded scrolling, explicit provenance and keyboard/backdrop dismissal, preserving existing data reads and replay state
+- global header `Latest Snapshot` entry point; approved UI-14 overlay uses a native modal dialog with open replay content, bounded scrolling, explicit provenance and keyboard/backdrop dismissal, preserving existing data reads and replay state
 - hosted snapshot replay state persisted in local storage so short reloads stay stable while longer absences can restart a fresh live cycle
 - score-first `Network Analytics` landing page with derived network-risk signals built from the current read-only contract
 - globe-first `Network Analytics` home composition with compact `Risk Brief` and a full-width `Risk Drivers` strip beneath the hero row

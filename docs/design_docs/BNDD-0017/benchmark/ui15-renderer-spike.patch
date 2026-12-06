@@ -1,0 +1,1433 @@
+diff --git a/artifacts/BNDD-0017/ui15-baseline/index.html b/artifacts/BNDD-0017/ui15-baseline/index.html
+new file mode 100644
+--- /dev/null
++++ b/artifacts/BNDD-0017/ui15-baseline/index.html
+@@ -0,0 +1,1 @@
++<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>UI-15 renderer baseline</title></head><body><div id="root"></div><script type="module" src="/main.tsx"></script></body></html>
+diff --git a/artifacts/BNDD-0017/ui15-baseline/main.tsx b/artifacts/BNDD-0017/ui15-baseline/main.tsx
+new file mode 100644
+--- /dev/null
++++ b/artifacts/BNDD-0017/ui15-baseline/main.tsx
+@@ -0,0 +1,16 @@
++import { useState } from "react";
++import { createRoot } from "react-dom/client";
++import { CountryGlobe } from "@/components/analytics/country-globe";
++import "./style.css";
++
++const countries = "US DE FR NL CA GB BR AU JP IN SG HK FI SE NO DK PL CZ ES IT CH AT RU MX ZA AR NZ ID BE CL CO IE".split(" ").map((country, index) => ({ country, nodeCount: 1000 - index * 20 }));
++function Baseline() {
++  const [mounted, setMounted] = useState(true);
++  return <main className="observatory-theme" style={{ maxWidth: 960, margin: "auto", padding: 16 }}>
++    <h1>UI-15: existing renderer baseline</h1>
++    <p>Synthetic counts at 32 country aggregates. No peer observations or individual coordinates.</p>
++    <label><input id="mounted" type="checkbox" checked={mounted} onChange={event => setMounted(event.target.checked)} /> Mount globe</label>
++    <div style={{ height: 600 }}>{mounted ? <CountryGlobe countries={countries} playback={null} /> : null}</div>
++  </main>;
++}
++createRoot(document.getElementById("root")!).render(<Baseline />);
+diff --git a/artifacts/BNDD-0017/ui15-baseline/style.css b/artifacts/BNDD-0017/ui15-baseline/style.css
+new file mode 100644
+--- /dev/null
++++ b/artifacts/BNDD-0017/ui15-baseline/style.css
+@@ -0,0 +1,2 @@
++@import "../../../apps/web/src/styles.css";
++@source "../../../apps/web/src";
+diff --git a/artifacts/BNDD-0017/ui15-baseline.config.mts b/artifacts/BNDD-0017/ui15-baseline.config.mts
+new file mode 100644
+--- /dev/null
++++ b/artifacts/BNDD-0017/ui15-baseline.config.mts
+@@ -0,0 +1,13 @@
++import config from "../../apps/web/vite.config";
++import { fileURLToPath } from "node:url";
++export default {
++  ...config,
++  root: fileURLToPath(new URL("./ui15-baseline", import.meta.url)),
++  resolve: { alias: {
++    "@": fileURLToPath(new URL("../../apps/web/src", import.meta.url)),
++    "react": fileURLToPath(new URL("../../apps/web/node_modules/react", import.meta.url)),
++    "react-dom": fileURLToPath(new URL("../../apps/web/node_modules/react-dom", import.meta.url)),
++  } },
++  publicDir: fileURLToPath(new URL("../../apps/web/public", import.meta.url)),
++  build: { outDir: "dist" },
++};
+diff --git a/artifacts/BNDD-0017/ui15-baseline.mjs b/artifacts/BNDD-0017/ui15-baseline.mjs
+new file mode 100644
+--- /dev/null
++++ b/artifacts/BNDD-0017/ui15-baseline.mjs
+@@ -0,0 +1,88 @@
++import assert from "node:assert/strict";
++import { readFile, stat, writeFile } from "node:fs/promises";
++import path from "node:path";
++import { createRequire } from "node:module";
++const require = createRequire("/home/chseki/projects/personal/sekilabs/package.json");
++const { chromium } = require("playwright");
++const root = path.resolve("artifacts/BNDD-0017/ui15-baseline/dist");
++const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
++const browser = await chromium.launch({ headless: true });
++const results = [];
++try {
++  for (const [width, dpr, reduced] of [[1440,1,false],[1440,1,true],[390,2,false],[390,2,true]]) {
++    const context = await browser.newContext({ viewport: { width, height: 1000 }, deviceScaleFactor: dpr, isMobile: width < 768, hasTouch: width < 768, reducedMotion: reduced ? "reduce" : "no-preference" });
++    try {
++      await context.route("**/*", async route => {
++        const url = new URL(route.request().url());
++        if (url.origin !== "http://btc-network.test") return route.abort();
++        let file = path.resolve(root, `.${decodeURIComponent(url.pathname)}`);
++        if (file !== root && !file.startsWith(`${root}/`)) return route.abort();
++        if ((await stat(file)).isDirectory()) file = path.join(file, "index.html");
++        await route.fulfill({ body: await readFile(file), contentType: mime[path.extname(file)] ?? "application/octet-stream" });
++      });
++      await context.addInitScript(() => {
++        window.__bench = { recording: false, marks: [], draws: 0, contexts: [] };
++        const original = HTMLCanvasElement.prototype.getContext;
++        const seen = new WeakSet();
++        HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
++          const gl = original.call(this, kind, ...args);
++          if (!gl || !["webgl", "webgl2", "experimental-webgl"].includes(kind) || seen.has(gl)) return gl;
++          seen.add(gl);
++          window.__bench.contexts.push({ canvas: new WeakRef(this), gl: new WeakRef(gl) });
++          for (const name of ["clear", "drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) {
++            const method = gl[name].bind(gl);
++            gl[name] = (...params) => {
++              if (window.__bench.recording) {
++                if (name === "clear") window.__bench.marks.push(performance.now());
++                else window.__bench.draws++;
++              }
++              return method(...params);
++            };
++          }
++          return gl;
++        };
++      });
++      const page = await context.newPage();
++      const errors = []; page.on("pageerror", error => errors.push(error.message));
++      const cdp = await context.newCDPSession(page); await cdp.send("Performance.enable");
++      const metrics = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map(x => [x.name,x.value]));
++      async function sample(name) {
++        const before = await metrics();
++        await page.evaluate(() => { window.__bench.marks = []; window.__bench.draws = 0; window.__bench.recording = true; });
++        const started = Date.now(); await page.waitForTimeout(2000);
++        const raw = await page.evaluate(() => { window.__bench.recording = false; return { marks: window.__bench.marks, draws: window.__bench.draws }; });
++        const after = await metrics();
++        const intervals = raw.marks.slice(1).map((mark,i) => mark - raw.marks[i]).sort((a,b) => a-b);
++        const quantile = p => intervals.length ? +intervals[Math.min(intervals.length-1, Math.floor(intervals.length*p))].toFixed(2) : null;
++        return { name, sampleMs: Date.now()-started, clearCalls: raw.marks.length, drawCalls: raw.draws, medianClearIntervalMs: quantile(.5), p95ClearIntervalMs: quantile(.95), taskMs: +((after.TaskDuration-before.TaskDuration)*1000).toFixed(2), layoutMs: +((after.LayoutDuration-before.LayoutDuration)*1000).toFixed(2), styleMs: +((after.RecalcStyleDuration-before.RecalcStyleDuration)*1000).toFixed(2), heapBytes: after.JSHeapUsedSize };
++      }
++      await page.goto("http://btc-network.test/", { waitUntil: "networkidle" });
++      await page.locator("canvas").waitFor(); await page.waitForTimeout(1800);
++      const hardware = await page.evaluate(() => {
++        const entry = window.__bench.contexts.find(x => x.canvas.deref()?.isConnected);
++        const gl = entry?.gl.deref(); if (!gl) return null;
++        const debug = gl.getExtension("WEBGL_debug_renderer_info");
++        return { userAgent: navigator.userAgent, renderer: debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER), vendor: debug ? gl.getParameter(debug.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR), buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight], context: gl.getParameter(gl.VERSION), countryMarkers: document.querySelectorAll('[aria-label$="verified nodes"]').length };
++      });
++      assert(hardware); assert(hardware.countryMarkers > 0 && hardware.countryMarkers <= 64);
++      const samples = [await sample("rotating")];
++      await page.locator('[data-slot="country-shortcut"]').first().click(); await page.waitForTimeout(1500);
++      samples.push(await sample("pinned"));
++      await page.evaluate(() => { const spacer = document.createElement("div"); spacer.style.height = "2500px"; document.body.appendChild(spacer); window.scrollTo(0,document.body.scrollHeight); });
++      samples.push(await sample("offscreen"));
++      await page.evaluate(() => window.scrollTo(0,0));
++      await page.locator("#mounted").uncheck(); await page.waitForTimeout(500);
++      samples.push(await sample("unmounted"));
++      assert.equal(samples.at(-1).drawCalls,0);
++      for (let i=0;i<3;i++) { await page.locator("#mounted").check(); await page.locator("canvas").waitFor(); await page.waitForTimeout(600); await page.locator("#mounted").uncheck(); }
++      await cdp.send("HeapProfiler.collectGarbage");
++      const cleanup = { remainingCanvases: await page.locator("canvas").count(), heapAfterGcBytes: (await metrics()).JSHeapUsedSize };
++      assert.equal(cleanup.remainingCanvases,0); assert.deepEqual(errors,[]);
++      const result = { width, height: 1000, dpr, reduced, hardware, samples, cleanup, errors };
++      results.push(result); console.log(JSON.stringify(result));
++    } finally { await context.close(); }
++  }
++} finally {
++  await writeFile("artifacts/BNDD-0017/ui15-baseline-results.json", JSON.stringify({ browser: browser.version(), recordedAt: new Date().toISOString(), results }, null, 2));
++  await browser.close();
++}
+diff --git a/artifacts/BNDD-0017/ui15-r3f/index.html b/artifacts/BNDD-0017/ui15-r3f/index.html
+new file mode 100644
+--- /dev/null
++++ b/artifacts/BNDD-0017/ui15-r3f/index.html
+@@ -0,0 +1,1 @@
++<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>UI-15 isolated R3F comparison</title></head><body><div id="root"></div><script type="module" src="/main.tsx"></script></body></html>
+diff --git a/artifacts/BNDD-0017/ui15-r3f/main.tsx b/artifacts/BNDD-0017/ui15-r3f/main.tsx
+new file mode 100644
+--- /dev/null
++++ b/artifacts/BNDD-0017/ui15-r3f/main.tsx
+@@ -0,0 +1,123 @@
++import { useEffect, useMemo, useRef, useState } from "react";
++import { createRoot } from "react-dom/client";
++import { Button } from "@/components/ui/button";
++import { PixelIcon } from "@/components/ui/pixel-icon";
++import { getCountryGeoAnchor } from "@/lib/maps/world-map";
++import { GlobeScene, type Marker, type SceneControls } from "./scene";
++import "./style.css";
++
++const textureUrl = new URL("../../../apps/web/node_modules/three-globe/example/img/earth-day.jpg",import.meta.url).href;
++const countries = "US DE FR NL CA GB BR AU JP IN SG HK FI SE NO DK PL CZ ES IT CH AT RU MX ZA AR NZ ID BE CL CO IE".split(" ").map((country,index): Marker => {
++  const anchor = getCountryGeoAnchor(country)!;
++  return { id:country,label:country,lat:anchor.lat,lon:anchor.lon,value:1000-index*20 };
++});
++const query = new URLSearchParams(location.search);
++const count = [32,1000,10000,50000].includes(Number(query.get("count"))) ? Number(query.get("count")) : 32;
++const countryMode = count === 32;
++const dprCap = query.get("dpr") === "2" ? 2 : 1.5;
++
++function App() {
++  const [mounted,setMounted] = useState(true);
++  const [reduced,setReduced] = useState(matchMedia("(prefers-reduced-motion: reduce)").matches);
++  const [visible,setVisible] = useState(true);
++  const [pageVisible,setPageVisible] = useState(!document.hidden);
++  const [selected,setSelected] = useState<string|null>(null);
++  const [hovered,setHovered] = useState<string|null>(null);
++  const [contextLost,setContextLost] = useState(false);
++  const [replaying,setReplaying] = useState(false);
++  const [progress,setProgress] = useState(1);
++  const [preview,setPreview] = useState(query.get("preview")==="1");
++  const [width,setWidth] = useState(928);
++  const [canRender] = useState(()=>{
++    const canvas = document.createElement("canvas");
++    const gl = canvas.getContext("webgl2");
++    if(!gl) return false;
++    gl.getExtension("WEBGL_lose_context")?.loseContext(); return true;
++  });
++  const frame = useRef<HTMLDivElement>(null);
++  const labels = useRef<HTMLDivElement>(null);
++  const controls = useRef<SceneControls>(null);
++  const allMarkers = useMemo(()=>{
++    if(countryMode) return countries;
++    const angle = Math.PI*(3-Math.sqrt(5));
++    return Array.from({length:count},(_,i)=>({ id:`synthetic-${i}`, label:`Synthetic ${i}`, lat:Math.asin(1-2*(i+.5)/count)*180/Math.PI, lon:((i*angle*180/Math.PI)%360)-180, value:1 }));
++  },[]);
++  const index = useMemo(()=>new Map(allMarkers.map(marker=>[marker.id,marker])),[allMarkers]);
++  const revealed = useMemo(()=>allMarkers.slice(0,Math.max(1,Math.ceil(allMarkers.length*progress))),[allMarkers,progress]);
++  const focus = index.get(selected??hovered??"");
++  const compact = width<520;
++  const height = preview ? (compact ? 244 : 360) : compact ? 493 : 544;
++  const renderWidth = compact ? Math.max(width,Math.round(height*1.12)) : width;
++
++  useEffect(()=>{
++    const motion = matchMedia("(prefers-reduced-motion: reduce)");
++    const changed = ()=>setReduced(motion.matches);
++    const visibility = ()=>setPageVisible(!document.hidden);
++    motion.addEventListener("change",changed); document.addEventListener("visibilitychange",visibility);
++    return ()=>{motion.removeEventListener("change",changed);document.removeEventListener("visibilitychange",visibility);};
++  },[]);
++  useEffect(()=>{
++    const element = frame.current!;
++    const resize = new ResizeObserver(([entry])=>setWidth(Math.max(320,Math.round(entry.contentRect.width))));
++    const intersection = new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting));
++    resize.observe(element); intersection.observe(element);
++    return ()=>{resize.disconnect();intersection.disconnect();};
++  },[]);
++  useEffect(()=>{
++    if(!replaying) return;
++    const started = performance.now();
++    setProgress(.08);
++    const timer = setInterval(()=>{
++      const next = Math.min(1,.08+(performance.now()-started)/5000);
++      setProgress(next); if(next===1) setReplaying(false);
++    },100);
++    return ()=>clearInterval(timer);
++  },[replaying]);
++
++  return <main className="observatory-theme prototype">
++    <header className="prototype-header">
++      <div className="flex items-center gap-3"><PixelIcon name="chart" className="text-primary" /><h1>Globe lab</h1></div>
++      <p className="font-mono text-xs leading-5 text-muted-foreground">UI-15 · isolated comparison · synthetic data</p>
++    </header>
++    <nav aria-label="Synthetic workload" className="flex flex-wrap gap-2">
++      {[32,1000,10000,50000].map(value=><a key={value} href={`?count=${value}${dprCap===2?"&dpr=2":""}`} className="preset" aria-current={value===count?"page":undefined}>{value===32?"32 countries":`${value.toLocaleString()} points`}</a>)}
++    </nav>
++    <p className="text-sm leading-6 text-muted-foreground">{countryMode ? "Synthetic counts at representative country anchors." : "Synthetic point cloud for renderer testing. These are not observed Bitcoin nodes."}</p>
++    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs text-platinum">
++      <label><input id="mounted" type="checkbox" checked={mounted} onChange={event=>setMounted(event.target.checked)} /> Mount globe</label>
++      <label><input id="preview" type="checkbox" checked={preview} onChange={event=>setPreview(event.target.checked)} /> Preview</label>
++      <span>DPR cap {dprCap} · {reduced?"Reduced motion":"Motion enabled"}</span>
++      <Button className="lab-small-action" variant="secondary" onClick={()=>setReplaying(true)} disabled={replaying}>{replaying?"Replaying...":"Replay population"}</Button>
++    </div>
++    <section ref={frame} className="globe-frame" style={{height}} role="img" aria-label="R3F globe with synthetic geographic markers">
++      {mounted && canRender ? <>
++        <div className="canvas-host" style={{width:renderWidth,height}}>
++          <GlobeScene ref={controls} markers={revealed} selected={selected} active={visible&&pageVisible&&!contextLost} reduced={reduced} textureUrl={textureUrl} labels={labels} countryMode={countryMode} dprCap={dprCap} interactive={!preview} onSelect={setSelected} onHover={setHovered} onContext={setContextLost} compact={compact} />
++          <div ref={labels} className="label-layer" aria-hidden="true" />
++        </div>
++        {!preview ? <div className="globe-tools">
++          <Button variant="ghost" size="icon" aria-label="Zoom out globe" onClick={()=>controls.current?.zoom(1.12)}>−</Button>
++          <Button variant="ghost" size="icon" aria-label="Zoom in globe" onClick={()=>controls.current?.zoom(.88)}>+</Button>
++          <Button variant="ghost" size="icon" aria-label="Reset globe view" onClick={()=>{setSelected(null);controls.current?.reset();}}><PixelIcon name="refresh" className="size-4" /></Button>
++        </div> : null}
++      </> : <p className="fallback">{mounted?"WebGL unavailable. Country data and selection remain available below.":"Globe unmounted."}</p>}
++      {contextLost ? <p role="status" className="context-notice">Graphics context lost. Waiting for browser recovery; data remains available below.</p> : null}
++    </section>
++    <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-platinum" aria-live="polite">
++      <p>{revealed.length.toLocaleString()} / {allMarkers.length.toLocaleString()} {countryMode?"country buckets":"synthetic points"}</p>
++      <p>{focus?`${focus.label} · ${focus.value.toLocaleString()} ${countryMode?"synthetic nodes":"synthetic value"}`:"Hover a marker or select a location"}{selected?" · Pinned":""}</p>
++    </div>
++    <div className="grid grid-cols-3 gap-3">
++      {allMarkers.slice(0,3).map(marker=><Button key={marker.id} variant="ghost" aria-pressed={marker.id===selected} className="country-shortcut" data-slot="country-shortcut" onClick={()=>setSelected(marker.id)}>{marker.label}<br />{marker.value.toLocaleString()}</Button>)}
++    </div>
++    <details className="native-data">
++      <summary>{countryMode?"Country data and selection":"Synthetic data (first 100 points)"}</summary>
++      <div className="data-scroll" role="region" aria-label="Marker data" tabIndex={0}>
++        <table><thead><tr><th>Label</th><th>Value</th><th>Latitude</th><th>Longitude</th></tr></thead><tbody>
++          {allMarkers.slice(0,100).map(marker=><tr key={marker.id}><td><button onClick={()=>setSelected(marker.id)}>{marker.label}</button></td><td>{marker.value}</td><td>{marker.lat.toFixed(2)}</td><td>{marker.lon.toFixed(2)}</td></tr>)}
++        </tbody></table>
++      </div>
++    </details>
++  </main>;
++}
++createRoot(document.getElementById("root")!).render(<App />);
+diff --git a/artifacts/BNDD-0017/ui15-r3f/scene.tsx b/artifacts/BNDD-0017/ui15-r3f/scene.tsx
+new file mode 100644
+--- /dev/null
++++ b/artifacts/BNDD-0017/ui15-r3f/scene.tsx
+@@ -0,0 +1,225 @@
++import { forwardRef, Suspense, useEffect, useImperativeHandle, useMemo, useRef, type RefObject } from "react";
++import { Canvas, useFrame, useLoader, useThree, type ThreeEvent } from "@react-three/fiber";
++import { BackSide, BoxGeometry, BufferAttribute, BufferGeometry, Color, InstancedMesh, Object3D, Spherical, SRGBColorSpace, TextureLoader, Vector3 } from "three";
++import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
++import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
++
++export type Marker = { id: string; label: string; lat: number; lon: number; value: number };
++export type SceneControls = { zoom: (factor: number) => void; reset: () => void };
++type Props = {
++  markers: Marker[]; selected: string | null; active: boolean; reduced: boolean;
++  textureUrl: string; labels: RefObject<HTMLDivElement | null>; countryMode: boolean;
++  dprCap: number; interactive: boolean;
++  onSelect: (id: string | null) => void; onHover: (id: string | null) => void;
++  onContext: (lost: boolean) => void; compact: boolean;
++};
++
++export function geographicPosition(lat: number, lon: number, radius = 1.03) {
++  const phi = (90-lat)*Math.PI/180;
++  const theta = lon*Math.PI/180;
++  return new Vector3(radius*Math.sin(phi)*Math.sin(theta), radius*Math.cos(phi), radius*Math.sin(phi)*Math.cos(theta));
++}
++
++export const GlobeScene = forwardRef<SceneControls, Props>(function GlobeScene(props, ref) {
++  return <Canvas
++    camera={{ position: geographicPosition(18, -28, 3.35).toArray(), fov: 50, near: .01, far: 100 }}
++    dpr={[1, props.dprCap]} frameloop={props.active ? "demand" : "never"}
++    gl={{ antialias: true, alpha: false }}
++    onCreated={state => { state.raycaster.params.Points.threshold = .014; }}
++    onPointerMissed={() => { if(props.interactive) props.onSelect(null); }}
++  >
++    <color attach="background" args={["#000011"]} />
++    <CameraControls {...props} controlRef={ref} />
++    <Suspense fallback={null}>
++      <Earth textureUrl={props.textureUrl} onClear={()=>{if(props.interactive) props.onSelect(null);}} />
++      <MarkerLayer {...props} />
++      {props.countryMode ? <CountryLabels markers={props.markers} layer={props.labels} /> : null}
++    </Suspense>
++  </Canvas>;
++});
++
++function Earth({ textureUrl, onClear }: { textureUrl: string; onClear: () => void }) {
++  const texture = useLoader(TextureLoader, textureUrl);
++  texture.colorSpace = SRGBColorSpace;
++  return <>
++    <ambientLight intensity={2.4} />
++    <directionalLight position={[-3, 5, 4]} intensity={1.4} />
++    <mesh rotation={[0,-Math.PI/2,0]} onPointerMove={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();onClear();}}>
++      <sphereGeometry args={[1,90,45]} />
++      <meshPhongMaterial map={texture} shininess={2} />
++    </mesh>
++    <mesh scale={1.035}>
++      <sphereGeometry args={[1,64,32]} />
++      <shaderMaterial side={BackSide} transparent depthWrite={false}
++        uniforms={{}}
++        vertexShader="varying vec3 n; varying vec3 v; void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}"
++        fragmentShader="varying vec3 n; varying vec3 v; void main(){float a=pow(clamp(1.-abs(dot(n,v)),0.,1.),3.)*.34;gl_FragColor=vec4(.12,.42,.9,a);}"
++      />
++    </mesh>
++  </>;
++}
++
++function CameraControls({ selected, markers, active, reduced, compact, interactive, onContext, controlRef }: Props & { controlRef: React.ForwardedRef<SceneControls> }) {
++  const { camera, gl, invalidate } = useThree();
++  const controls = useRef<OrbitControls | null>(null);
++  const tween = useRef<{ start: Spherical; end: Spherical; at: number; duration: number } | null>(null);
++  const target = useRef(new Vector3());
++  const defaults = geographicPosition(compact ? 12 : 18, compact ? -18 : -28, compact ? 3.7 : 3.35);
++  const animateTo = (position: Vector3, duration = 760) => {
++    const start = new Spherical().setFromVector3(camera.position);
++    const end = new Spherical().setFromVector3(position);
++    while (end.theta-start.theta > Math.PI) end.theta -= 2*Math.PI;
++    while (end.theta-start.theta < -Math.PI) end.theta += 2*Math.PI;
++    tween.current = { start, end, at: performance.now(), duration: reduced ? 0 : duration };
++    invalidate();
++  };
++  useImperativeHandle(controlRef, () => ({
++    zoom: factor => animateTo(camera.position.clone().multiplyScalar(factor).clampLength(2.28,4.15),320),
++    reset: () => animateTo(defaults),
++  }));
++  useEffect(() => {
++    const instance = new OrbitControls(camera,gl.domElement);
++    instance.enableDamping = true; instance.dampingFactor = .08;
++    instance.minDistance = 2.28; instance.maxDistance = 5.2;
++    controls.current = instance;
++    const changed = () => { if(active) invalidate(); };
++    const interrupted = () => { tween.current = null; };
++    const lost = (event: Event) => { event.preventDefault(); onContext(true); };
++    const restored = () => { onContext(false); invalidate(); };
++    instance.addEventListener("change",changed);
++    instance.addEventListener("start",interrupted);
++    gl.domElement.addEventListener("webglcontextlost",lost);
++    gl.domElement.addEventListener("webglcontextrestored",restored);
++    camera.position.copy(defaults); camera.lookAt(target.current); invalidate();
++    return () => {
++      instance.removeEventListener("change",changed); instance.removeEventListener("start",interrupted); instance.dispose();
++      gl.domElement.removeEventListener("webglcontextlost",lost); gl.domElement.removeEventListener("webglcontextrestored",restored);
++      controls.current = null;
++    };
++  },[camera,gl]);
++  useEffect(() => {
++    const marker = markers.find(marker => marker.id === selected);
++    if(marker) animateTo(geographicPosition(marker.lat,marker.lon,2.25));
++    invalidate();
++  },[selected]);
++  useEffect(() => { invalidate(); },[active,reduced]);
++  useEffect(() => { if(controls.current) controls.current.enabled = interactive; },[interactive]);
++  useFrame((_,delta) => {
++    if(!active || !controls.current) return;
++    const move = tween.current;
++    if(move) {
++      const t = move.duration ? Math.min(1,(performance.now()-move.at)/move.duration) : 1;
++      const eased = 1-Math.pow(1-t,3);
++      const spherical = new Spherical(
++        move.start.radius+(move.end.radius-move.start.radius)*eased,
++        move.start.phi+(move.end.phi-move.start.phi)*eased,
++        move.start.theta+(move.end.theta-move.start.theta)*eased,
++      );
++      camera.position.setFromSpherical(spherical);
++      if(t===1) tween.current = null;
++      else invalidate();
++    }
++    controls.current.autoRotate = !reduced && !selected && !move;
++    controls.current.autoRotateSpeed = .14;
++    controls.current.update(Math.min(delta,.1));
++    if(controls.current.autoRotate) invalidate();
++  });
++  return null;
++}
++
++function rackGeometry() {
++  const parts: BufferGeometry[] = [];
++  for(const [size,position,color] of [
++    [[.10,.18,.065],[0,0,0],"#94a3b8"],
++    [[.074,.028,.008],[0,.048,.036],"#334155"],
++    [[.074,.028,.008],[0,0,.036],"#334155"],
++    [[.074,.028,.008],[0,-.048,.036],"#334155"],
++    [[.012,.012,.01],[.025,.048,.042],"#f5b301"],
++    [[.012,.012,.01],[.025,0,.042],"#f5b301"],
++    [[.012,.012,.01],[.025,-.048,.042],"#f5b301"],
++  ] as const) {
++    const part = new BoxGeometry(size[0],size[1],size[2]); part.translate(position[0],position[1],position[2]);
++    const rgb = new Color(color); const colors = new Float32Array(part.attributes.position.count*3);
++    for(let i=0;i<colors.length;i+=3) { colors[i]=rgb.r; colors[i+1]=rgb.g; colors[i+2]=rgb.b; }
++    part.setAttribute("color",new BufferAttribute(colors,3)); parts.push(part);
++  }
++  const result = mergeGeometries(parts)!; parts.forEach(part=>part.dispose()); return result;
++}
++
++function MarkerLayer({ markers, selected, countryMode, interactive, onSelect, onHover }: Props) {
++  const rack = useRef<InstancedMesh>(null);
++  const geometry = useMemo(() => countryMode ? rackGeometry() : null,[countryMode]);
++  useEffect(()=>()=>geometry?.dispose(),[geometry]);
++  const positions = useMemo(() => new Float32Array(markers.flatMap(marker=>geographicPosition(marker.lat,marker.lon).toArray())),[markers]);
++  const index = useMemo(() => new Map(markers.map((marker,i)=>[marker.id,i])),[markers]);
++  const colors = useMemo(() => {
++    const color = new Color("#cbd5e1");
++    return new Float32Array(markers.flatMap(()=>[color.r,color.g,color.b]));
++  },[markers]);
++  const colorAttribute = useRef<BufferAttribute>(null);
++  const previousSelected = useRef<number | undefined>(undefined);
++  useEffect(() => {
++    if(!countryMode || !rack.current) return;
++    const object = new Object3D();
++    const max = Math.max(...markers.map(marker=>marker.value),1);
++    markers.forEach((marker,i)=>{
++      const position = geographicPosition(marker.lat,marker.lon,1.075);
++      object.position.copy(position); object.lookAt(position.clone().multiplyScalar(2));
++      object.scale.setScalar(.42+Math.sqrt(marker.value/max)*.32); object.updateMatrix();
++      rack.current!.setMatrixAt(i,object.matrix);
++    });
++    rack.current.instanceMatrix.needsUpdate = true;
++    rack.current.computeBoundingSphere(); rack.current.computeBoundingBox();
++  },[markers,countryMode]);
++  useEffect(() => {
++    if(countryMode && rack.current) {
++      markers.forEach((marker,i)=>rack.current!.setColorAt(i,new Color(marker.id===selected ? "#ffb800" : "#ffffff")));
++      if(rack.current.instanceColor) rack.current.instanceColor.needsUpdate = true;
++    } else if(colorAttribute.current) {
++      const next = selected ? index.get(selected) : undefined;
++      for(const [i,hex] of [[previousSelected.current,"#cbd5e1"],[next,"#f5b301"]] as const) {
++        if(i===undefined) continue;
++        const color = new Color(hex); colorAttribute.current.setXYZ(i,color.r,color.g,color.b);
++        colorAttribute.current.addUpdateRange(i*3,3);
++      }
++      previousSelected.current = next; colorAttribute.current.needsUpdate = true;
++    }
++  },[selected,markers,countryMode,index]);
++  const markerFor = (event: ThreeEvent<PointerEvent|MouseEvent>) => markers[countryMode ? event.instanceId ?? -1 : event.index ?? -1];
++  const hover = (event: ThreeEvent<PointerEvent>) => { event.stopPropagation(); if(interactive) onHover(markerFor(event)?.id ?? null); };
++  const click = (event: ThreeEvent<MouseEvent>) => { event.stopPropagation(); if(interactive) onSelect(markerFor(event)?.id ?? null); };
++  if(countryMode) return <instancedMesh ref={rack} args={[geometry!,undefined,markers.length]} onPointerMove={hover} onPointerOut={()=>onHover(null)} onClick={click}>
++    <meshStandardMaterial vertexColors roughness={.72} metalness={.15} />
++  </instancedMesh>;
++  return <points onPointerMove={hover} onPointerOut={()=>onHover(null)} onClick={click}>
++    <bufferGeometry>
++      <bufferAttribute attach="attributes-position" args={[positions,3]} />
++      <bufferAttribute ref={colorAttribute} attach="attributes-color" args={[colors,3]} />
++    </bufferGeometry>
++    <pointsMaterial vertexColors size={.012} sizeAttenuation />
++  </points>;
++}
++
++function CountryLabels({ markers, layer }: { markers: Marker[]; layer: RefObject<HTMLDivElement | null> }) {
++  const elements = useRef<HTMLSpanElement[]>([]);
++  const vectors = useMemo(()=>markers.map(marker=>geographicPosition(marker.lat,marker.lon,1.065)),[markers]);
++  useEffect(()=>{
++    if(!layer.current) return;
++    elements.current = markers.map(marker=>{
++      const label = document.createElement("span"); label.textContent = marker.label; label.className = "country-label";
++      layer.current!.appendChild(label); return label;
++    });
++    return ()=>{ elements.current.forEach(el=>el.remove()); elements.current=[]; };
++  },[markers,layer]);
++  useFrame(({camera,size})=>{
++    vectors.forEach((position,i)=>{
++      const element = elements.current[i]; if(!element) return;
++      const visible = position.dot(camera.position) > 1.08;
++      element.style.display = visible ? "block" : "none";
++      if(!visible) return;
++      const projected = position.clone().project(camera);
++      element.style.transform = `translate(${(projected.x+1)*size.width/2}px,${(1-projected.y)*size.height/2+20}px) translate(-50%,-50%)`;
++    });
++  });
++  return null;
++}
+diff --git a/artifacts/BNDD-0017/ui15-r3f/style.css b/artifacts/BNDD-0017/ui15-r3f/style.css
+new file mode 100644
+--- /dev/null
++++ b/artifacts/BNDD-0017/ui15-r3f/style.css
+@@ -0,0 +1,23 @@
++@import "../../../apps/web/src/styles.css";
++@source "../../../apps/web/src";
++@source "./";
++html,body{background:#080808!important;background-image:none!important}
++.prototype{max-width:960px;margin:auto;padding:16px;display:grid;gap:20px}
++.prototype h1{font:14px/1.8 var(--font-display);color:var(--color-platinum-strong)}
++.prototype-header{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center}
++.preset{display:inline-flex;min-height:44px;align-items:center;padding:0 12px;border-radius:8px;font:9px/1.8 var(--font-display);color:var(--color-platinum)}
++.preset[aria-current]{background:var(--color-primary);color:#080808;box-shadow:0 3px 0 #8b6210}
++.lab-small-action{font:8px/1.8 var(--font-display)!important;letter-spacing:0!important;text-transform:none!important}
++.globe-frame{position:relative;overflow:hidden;min-width:0;border-radius:8px;background:#000011}
++.canvas-host{position:absolute;left:50%;transform:translateX(-50%)}
++.label-layer{position:absolute;inset:0;pointer-events:none}
++.country-label{position:absolute;left:0;top:0;padding:1px 5px;border:1px solid #d59b14;border-radius:6px;background:#080808dd;color:#f1f5f9;font:9px/1.5 var(--font-mono);will-change:transform}
++.globe-tools{position:absolute;top:8px;right:8px;display:flex;gap:4px;background:#080808aa;border-radius:8px}
++.context-notice,.fallback{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:#080808e8;text-align:center;font:12px/1.8 var(--font-mono)}
++.country-shortcut{height:auto!important;min-height:44px;font:11px/1.8 var(--font-mono)!important;letter-spacing:0!important}
++.country-shortcut[aria-pressed=true]{color:var(--color-primary)!important}
++.native-data summary{cursor:pointer;min-height:44px;font:11px/2 var(--font-mono);color:var(--color-platinum)}
++.data-scroll{max-height:360px;overflow:auto}
++.data-scroll table{width:100%;font:11px/1.8 var(--font-mono);text-align:left;border-collapse:collapse}
++.data-scroll th,.data-scroll td{padding:8px;border-bottom:1px solid var(--color-border)}
++.data-scroll button{min-height:44px;cursor:pointer;color:var(--color-primary)}
+diff --git a/artifacts/BNDD-0017/ui15-r3f/tsconfig.json b/artifacts/BNDD-0017/ui15-r3f/tsconfig.json
+new file mode 100644
+--- /dev/null
++++ b/artifacts/BNDD-0017/ui15-r3f/tsconfig.json
+@@ -0,0 +1,18 @@
++{
++  "extends": "../../../apps/web/tsconfig.app.json",
++  "compilerOptions": {
++    "types": [],
++    "paths": {
++      "@/*": [
++        "./src/*"
++      ],
++      "react-dom/client": [
++        "./node_modules/@types/react-dom/client.d.ts"
++      ]
++    }
++  },
++  "include": [
++    "main.tsx",
++    "scene.tsx"
++  ]
++}
+diff --git a/artifacts/BNDD-0017/ui15-r3f/package.json b/artifacts/BNDD-0017/ui15-r3f/package.json
+new file mode 100644
+--- /dev/null
++++ b/artifacts/BNDD-0017/ui15-r3f/package.json
+@@ -0,0 +1,12 @@
++{
++  "name": "btc-network-ui15-renderer-comparison",
++  "private": true,
++  "type": "module",
++  "dependencies": {
++    "@react-three/fiber": "9.8.2",
++    "@types/three": "0.184.1",
++    "react": "19.2.4",
++    "react-dom": "19.2.4",
++    "three": "0.184.0"
++  }
++}
+diff --git a/artifacts/BNDD-0017/ui15-r3f/package-lock.json b/artifacts/BNDD-0017/ui15-r3f/package-lock.json
+new file mode 100644
+--- /dev/null
++++ b/artifacts/BNDD-0017/ui15-r3f/package-lock.json
+@@ -0,0 +1,327 @@
++{
++  "name": "btc-network-ui15-renderer-comparison",
++  "lockfileVersion": 3,
++  "requires": true,
++  "packages": {
++    "": {
++      "name": "btc-network-ui15-renderer-comparison",
++      "dependencies": {
++        "@react-three/fiber": "9.8.2",
++        "@types/three": "0.184.1",
++        "react": "19.2.4",
++        "react-dom": "19.2.4",
++        "three": "0.184.0"
++      }
++    },
++    "node_modules/@babel/runtime": {
++      "version": "7.29.17",
++      "resolved": "https://registry.npmjs.org/@babel/runtime/-/runtime-7.29.17.tgz",
++      "integrity": "sha512-CvlZdpED5dsu21yK0DfpXksJWt1zeW09lY49hp7P9cA5Qedx/QkwEs1PfluSJjijH9i94oT9LmtgGWlPY8ISzw==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=6.9.0"
++      }
++    },
++    "node_modules/@dimforge/rapier3d-compat": {
++      "version": "0.12.0",
++      "resolved": "https://registry.npmjs.org/@dimforge/rapier3d-compat/-/rapier3d-compat-0.12.0.tgz",
++      "integrity": "sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow==",
++      "license": "Apache-2.0"
++    },
++    "node_modules/@react-three/fiber": {
++      "version": "9.8.2",
++      "resolved": "https://registry.npmjs.org/@react-three/fiber/-/fiber-9.8.2.tgz",
++      "integrity": "sha512-6s0ejw0bT1myQ/aLLugcil8/zBmNnnHw/AISWF1yfDLOxfX3yYaTS+0IkpJITEnm/SSMLtxje6CJDt0i5Wu1Sw==",
++      "license": "MIT",
++      "dependencies": {
++        "@babel/runtime": "^7.17.8",
++        "@types/webxr": "*",
++        "base64-js": "^1.5.1",
++        "buffer": "^6.0.3",
++        "its-fine": "^2.1.1",
++        "react-use-measure": "^2.1.7",
++        "scheduler": "^0.28.0",
++        "suspend-react": "^0.1.3",
++        "use-sync-external-store": "^1.4.0",
++        "zustand": "^5.0.3"
++      },
++      "peerDependencies": {
++        "expo": ">=43.0",
++        "expo-asset": ">=8.4",
++        "expo-file-system": ">=11.0",
++        "expo-gl": ">=11.0",
++        "react": ">=19 <19.4",
++        "react-dom": ">=19 <19.4",
++        "react-native": ">=0.78",
++        "three": ">=0.156"
++      },
++      "peerDependenciesMeta": {
++        "expo": {
++          "optional": true
++        },
++        "expo-asset": {
++          "optional": true
++        },
++        "expo-file-system": {
++          "optional": true
++        },
++        "expo-gl": {
++          "optional": true
++        },
++        "react-dom": {
++          "optional": true
++        },
++        "react-native": {
++          "optional": true
++        }
++      }
++    },
++    "node_modules/@tweenjs/tween.js": {
++      "version": "23.1.3",
++      "resolved": "https://registry.npmjs.org/@tweenjs/tween.js/-/tween.js-23.1.3.tgz",
++      "integrity": "sha512-vJmvvwFxYuGnF2axRtPYocag6Clbb5YS7kLL+SO/TeVFzHqDIWrNKYtcsPMibjDx9O+bu+psAy9NKfWklassUA==",
++      "license": "MIT"
++    },
++    "node_modules/@types/react": {
++      "version": "19.3.3",
++      "resolved": "https://registry.npmjs.org/@types/react/-/react-19.3.3.tgz",
++      "integrity": "sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==",
++      "license": "MIT",
++      "peer": true,
++      "dependencies": {
++        "csstype": "^3.2.2"
++      }
++    },
++    "node_modules/@types/react-reconciler": {
++      "version": "0.28.9",
++      "resolved": "https://registry.npmjs.org/@types/react-reconciler/-/react-reconciler-0.28.9.tgz",
++      "integrity": "sha512-HHM3nxyUZ3zAylX8ZEyrDNd2XZOnQ0D5XfunJF5FLQnZbHHYq4UWvW1QfelQNXv1ICNkwYhfxjwfnqivYB6bFg==",
++      "license": "MIT",
++      "peerDependencies": {
++        "@types/react": "*"
++      }
++    },
++    "node_modules/@types/stats.js": {
++      "version": "0.17.4",
++      "resolved": "https://registry.npmjs.org/@types/stats.js/-/stats.js-0.17.4.tgz",
++      "integrity": "sha512-jIBvWWShCvlBqBNIZt0KAshWpvSjhkwkEu4ZUcASoAvhmrgAUI2t1dXrjSL4xXVLB4FznPrIsX3nKXFl/Dt4vA==",
++      "license": "MIT"
++    },
++    "node_modules/@types/three": {
++      "version": "0.184.1",
++      "resolved": "https://registry.npmjs.org/@types/three/-/three-0.184.1.tgz",
++      "integrity": "sha512-6q4VdiqVsrTRqmk62/BnlcAvIrnDM0zf2ZDVKI5kZiniWrSaOHaQzmbp+BNzoggc/8tgW412pL//wZIxu2PPTA==",
++      "license": "MIT",
++      "dependencies": {
++        "@dimforge/rapier3d-compat": "~0.12.0",
++        "@tweenjs/tween.js": "~23.1.3",
++        "@types/stats.js": "*",
++        "@types/webxr": ">=0.5.17",
++        "fflate": "~0.8.2",
++        "meshoptimizer": "~1.1.1"
++      }
++    },
++    "node_modules/@types/webxr": {
++      "version": "0.5.24",
++      "resolved": "https://registry.npmjs.org/@types/webxr/-/webxr-0.5.24.tgz",
++      "integrity": "sha512-h8fgEd/DpoS9CBrjEQXR+dIDraopAEfu4wYVNY2tEPwk60stPWhvZMf4Foo5FakuQ7HFZoa8WceaWFervK2Ovg==",
++      "license": "MIT"
++    },
++    "node_modules/base64-js": {
++      "version": "1.5.1",
++      "resolved": "https://registry.npmjs.org/base64-js/-/base64-js-1.5.1.tgz",
++      "integrity": "sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==",
++      "funding": [
++        {
++          "type": "github",
++          "url": "https://github.com/sponsors/feross"
++        },
++        {
++          "type": "patreon",
++          "url": "https://www.patreon.com/feross"
++        },
++        {
++          "type": "consulting",
++          "url": "https://feross.org/support"
++        }
++      ],
++      "license": "MIT"
++    },
++    "node_modules/buffer": {
++      "version": "6.0.3",
++      "resolved": "https://registry.npmjs.org/buffer/-/buffer-6.0.3.tgz",
++      "integrity": "sha512-FTiCpNxtwiZZHEZbcbTIcZjERVICn9yq/pDFkTl95/AxzD1naBctN7YO68riM/gLSDY7sdrMby8hofADYuuqOA==",
++      "funding": [
++        {
++          "type": "github",
++          "url": "https://github.com/sponsors/feross"
++        },
++        {
++          "type": "patreon",
++          "url": "https://www.patreon.com/feross"
++        },
++        {
++          "type": "consulting",
++          "url": "https://feross.org/support"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "base64-js": "^1.3.1",
++        "ieee754": "^1.2.1"
++      }
++    },
++    "node_modules/csstype": {
++      "version": "3.2.4",
++      "resolved": "https://registry.npmjs.org/csstype/-/csstype-3.2.4.tgz",
++      "integrity": "sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==",
++      "license": "MIT",
++      "peer": true
++    },
++    "node_modules/fflate": {
++      "version": "0.8.3",
++      "resolved": "https://registry.npmjs.org/fflate/-/fflate-0.8.3.tgz",
++      "integrity": "sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==",
++      "license": "MIT"
++    },
++    "node_modules/ieee754": {
++      "version": "1.2.1",
++      "resolved": "https://registry.npmjs.org/ieee754/-/ieee754-1.2.1.tgz",
++      "integrity": "sha512-dcyqhDvX1C46lXZcVqCpK+FtMRQVdIMN6/Df5js2zouUsqG7I6sFxitIC+7KYK29KdXOLHdu9zL4sFnoVQnqaA==",
++      "funding": [
++        {
++          "type": "github",
++          "url": "https://github.com/sponsors/feross"
++        },
++        {
++          "type": "patreon",
++          "url": "https://www.patreon.com/feross"
++        },
++        {
++          "type": "consulting",
++          "url": "https://feross.org/support"
++        }
++      ],
++      "license": "BSD-3-Clause"
++    },
++    "node_modules/its-fine": {
++      "version": "2.1.1",
++      "resolved": "https://registry.npmjs.org/its-fine/-/its-fine-2.1.1.tgz",
++      "integrity": "sha512-C5ZoVkeqSt0Aje0tzESO+iT/EQpNFNL39GkP7mCACtoZUFD6GcyerFCr6kp0ZtiII4W9HoYkY48Soy5xE/uHKw==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/react-reconciler": "^0.28.9"
++      },
++      "peerDependencies": {
++        "react": "^19.0.0"
++      }
++    },
++    "node_modules/meshoptimizer": {
++      "version": "1.1.1",
++      "resolved": "https://registry.npmjs.org/meshoptimizer/-/meshoptimizer-1.1.1.tgz",
++      "integrity": "sha512-oRFNWJRDA/WTrVj7NWvqa5HqE1t9MYDj2VaWirQCzCCrAd2GHrqR/sQezCxiWATPNlKTcRaPRHPJwIRoPBAp5g==",
++      "license": "MIT"
++    },
++    "node_modules/react": {
++      "version": "19.2.4",
++      "resolved": "https://registry.npmjs.org/react/-/react-19.2.4.tgz",
++      "integrity": "sha512-9nfp2hYpCwOjAN+8TZFGhtWEwgvWHXqESH8qT89AT/lWklpLON22Lc8pEtnpsZz7VmawabSU0gCjnj8aC0euHQ==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=0.10.0"
++      }
++    },
++    "node_modules/react-dom": {
++      "version": "19.2.4",
++      "resolved": "https://registry.npmjs.org/react-dom/-/react-dom-19.2.4.tgz",
++      "integrity": "sha512-AXJdLo8kgMbimY95O2aKQqsz2iWi9jMgKJhRBAxECE4IFxfcazB2LmzloIoibJI3C12IlY20+KFaLv+71bUJeQ==",
++      "license": "MIT",
++      "dependencies": {
++        "scheduler": "^0.27.0"
++      },
++      "peerDependencies": {
++        "react": "^19.2.4"
++      }
++    },
++    "node_modules/react-dom/node_modules/scheduler": {
++      "version": "0.27.0",
++      "resolved": "https://registry.npmjs.org/scheduler/-/scheduler-0.27.0.tgz",
++      "integrity": "sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q==",
++      "license": "MIT"
++    },
++    "node_modules/react-use-measure": {
++      "version": "2.1.7",
++      "resolved": "https://registry.npmjs.org/react-use-measure/-/react-use-measure-2.1.7.tgz",
++      "integrity": "sha512-KrvcAo13I/60HpwGO5jpW7E9DfusKyLPLvuHlUyP5zqnmAPhNc6qTRjUQrdTADl0lpPpDVU2/Gg51UlOGHXbdg==",
++      "license": "MIT",
++      "peerDependencies": {
++        "react": ">=16.13",
++        "react-dom": ">=16.13"
++      },
++      "peerDependenciesMeta": {
++        "react-dom": {
++          "optional": true
++        }
++      }
++    },
++    "node_modules/scheduler": {
++      "version": "0.28.0",
++      "resolved": "https://registry.npmjs.org/scheduler/-/scheduler-0.28.0.tgz",
++      "integrity": "sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==",
++      "license": "MIT"
++    },
++    "node_modules/suspend-react": {
++      "version": "0.1.3",
++      "resolved": "https://registry.npmjs.org/suspend-react/-/suspend-react-0.1.3.tgz",
++      "integrity": "sha512-aqldKgX9aZqpoDp3e8/BZ8Dm7x1pJl+qI3ZKxDN0i/IQTWUwBx/ManmlVJ3wowqbno6c2bmiIfs+Um6LbsjJyQ==",
++      "license": "MIT",
++      "peerDependencies": {
++        "react": ">=17.0"
++      }
++    },
++    "node_modules/three": {
++      "version": "0.184.0",
++      "resolved": "https://registry.npmjs.org/three/-/three-0.184.0.tgz",
++      "integrity": "sha512-wtTRjG92pM5eUg/KuUnHsqSAlPM296brTOcLgMRqEeylYTh/CdtvKUvCyyCQTzFuStieWxvZb8mVTMvdPyUpxg==",
++      "license": "MIT"
++    },
++    "node_modules/use-sync-external-store": {
++      "version": "1.7.0",
++      "resolved": "https://registry.npmjs.org/use-sync-external-store/-/use-sync-external-store-1.7.0.tgz",
++      "integrity": "sha512-6L+EeigHMQhdaIPNIFUKwfWJSwWFQ8gJbJ2DLOs5sDIegTwR9fRxvnM3uciHKjIZhFz+KAv2emhWMRvDmMcY8A==",
++      "license": "MIT",
++      "peerDependencies": {
++        "react": "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0"
++      }
++    },
++    "node_modules/zustand": {
++      "version": "5.1.0",
++      "resolved": "https://registry.npmjs.org/zustand/-/zustand-5.1.0.tgz",
++      "integrity": "sha512-ciJZlP48M1PTQbVQq81CGVFxHTLpZNrFjKqwjtCU34AWuXTZT/jrF3p9+fI84Cf1eSCMLapxqBy/SNTfwOBuqA==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=12.20.0"
++      },
++      "peerDependencies": {
++        "@types/react": ">=18.0.0",
++        "immer": ">=9.0.6",
++        "react": ">=18.0.0",
++        "use-sync-external-store": ">=1.2.0"
++      },
++      "peerDependenciesMeta": {
++        "@types/react": {
++          "optional": true
++        },
++        "immer": {
++          "optional": true
++        },
++        "react": {
++          "optional": true
++        },
++        "use-sync-external-store": {
++          "optional": true
++        }
++      }
++    }
++  }
++}
+diff --git a/artifacts/BNDD-0017/ui15-r3f.config.mts b/artifacts/BNDD-0017/ui15-r3f.config.mts
+new file mode 100644
+--- /dev/null
++++ b/artifacts/BNDD-0017/ui15-r3f.config.mts
+@@ -0,0 +1,14 @@
++import config from "../../apps/web/vite.config";
++import { fileURLToPath } from "node:url";
++export default {
++  ...config,
++  root:fileURLToPath(new URL("./ui15-r3f",import.meta.url)),
++  publicDir:fileURLToPath(new URL("../../apps/web/public",import.meta.url)),
++  resolve:{alias:{
++    "@":fileURLToPath(new URL("../../apps/web/src",import.meta.url)),
++    "react":fileURLToPath(new URL("./ui15-r3f/node_modules/react",import.meta.url)),
++    "react-dom":fileURLToPath(new URL("./ui15-r3f/node_modules/react-dom",import.meta.url)),
++    "three":fileURLToPath(new URL("./ui15-r3f/node_modules/three",import.meta.url)),
++  }},
++  build:{outDir:"dist"},
++};
+diff --git a/artifacts/BNDD-0017/ui15-r3f-benchmark.mjs b/artifacts/BNDD-0017/ui15-r3f-benchmark.mjs
+new file mode 100644
+--- /dev/null
++++ b/artifacts/BNDD-0017/ui15-r3f-benchmark.mjs
+@@ -0,0 +1,88 @@
++import assert from "node:assert/strict";
++import { readFile, stat, writeFile } from "node:fs/promises";
++import path from "node:path";
++import { createRequire } from "node:module";
++const require = createRequire("/home/chseki/projects/personal/sekilabs/package.json");
++const { chromium } = require("playwright");
++const root = path.resolve("artifacts/BNDD-0017/ui15-r3f/dist");
++const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
++const browser = await chromium.launch({ headless: true });
++const results = [];
++try {
++  for (const [width, dpr, reduced] of [[1440,1,false],[1440,1,true],[390,2,false],[390,2,true]]) {
++    const context = await browser.newContext({ viewport: { width, height: 1000 }, deviceScaleFactor: dpr, isMobile: width < 768, hasTouch: width < 768, reducedMotion: reduced ? "reduce" : "no-preference" });
++    try {
++      await context.route("**/*", async route => {
++        const url = new URL(route.request().url());
++        if (url.origin !== "http://btc-network.test") return route.abort();
++        let file = path.resolve(root, `.${decodeURIComponent(url.pathname)}`);
++        if (file !== root && !file.startsWith(`${root}/`)) return route.abort();
++        if ((await stat(file)).isDirectory()) file = path.join(file, "index.html");
++        await route.fulfill({ body: await readFile(file), contentType: mime[path.extname(file)] ?? "application/octet-stream" });
++      });
++      await context.addInitScript(() => {
++        window.__bench = { recording: false, marks: [], draws: 0, contexts: [] };
++        const original = HTMLCanvasElement.prototype.getContext;
++        const seen = new WeakSet();
++        HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
++          const gl = original.call(this, kind, ...args);
++          if (!gl || !["webgl", "webgl2", "experimental-webgl"].includes(kind) || seen.has(gl)) return gl;
++          seen.add(gl);
++          window.__bench.contexts.push({ canvas: new WeakRef(this), gl: new WeakRef(gl) });
++          for (const name of ["clear", "drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) {
++            const method = gl[name].bind(gl);
++            gl[name] = (...params) => {
++              if (window.__bench.recording) {
++                if (name === "clear") window.__bench.marks.push(performance.now());
++                else window.__bench.draws++;
++              }
++              return method(...params);
++            };
++          }
++          return gl;
++        };
++      });
++      const page = await context.newPage();
++      const errors = []; page.on("pageerror", error => errors.push(error.message));
++      const cdp = await context.newCDPSession(page); await cdp.send("Performance.enable");
++      const metrics = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map(x => [x.name,x.value]));
++      async function sample(name) {
++        const before = await metrics();
++        await page.evaluate(() => { window.__bench.marks = []; window.__bench.draws = 0; window.__bench.recording = true; });
++        const started = Date.now(); await page.waitForTimeout(2000);
++        const raw = await page.evaluate(() => { window.__bench.recording = false; return { marks: window.__bench.marks, draws: window.__bench.draws }; });
++        const after = await metrics();
++        const intervals = raw.marks.slice(1).map((mark,i) => mark - raw.marks[i]).sort((a,b) => a-b);
++        const quantile = p => intervals.length ? +intervals[Math.min(intervals.length-1, Math.floor(intervals.length*p))].toFixed(2) : null;
++        return { name, sampleMs: Date.now()-started, clearCalls: raw.marks.length, drawCalls: raw.draws, medianClearIntervalMs: quantile(.5), p95ClearIntervalMs: quantile(.95), taskMs: +((after.TaskDuration-before.TaskDuration)*1000).toFixed(2), layoutMs: +((after.LayoutDuration-before.LayoutDuration)*1000).toFixed(2), styleMs: +((after.RecalcStyleDuration-before.RecalcStyleDuration)*1000).toFixed(2), heapBytes: after.JSHeapUsedSize };
++      }
++      await page.goto("http://btc-network.test/", { waitUntil: "networkidle" });
++      await page.locator("canvas").waitFor(); await page.waitForTimeout(1800);
++      const hardware = await page.evaluate(() => {
++        const entry = window.__bench.contexts.find(x => x.canvas.deref()?.isConnected);
++        const gl = entry?.gl.deref(); if (!gl) return null;
++        const debug = gl.getExtension("WEBGL_debug_renderer_info");
++        return { userAgent: navigator.userAgent, renderer: debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER), vendor: debug ? gl.getParameter(debug.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR), buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight], context: gl.getParameter(gl.VERSION), countryMarkers: document.querySelectorAll('[aria-label$="verified nodes"]').length };
++      });
++      assert(hardware); assert.equal(await page.locator(".country-label").count(),32);
++      const samples = [await sample("rotating")];
++      await page.locator('[data-slot="country-shortcut"]').first().click(); await page.waitForTimeout(2200);
++      samples.push(await sample("pinned"));
++      await page.evaluate(() => { const spacer = document.createElement("div"); spacer.style.height = "2500px"; document.body.appendChild(spacer); window.scrollTo(0,document.body.scrollHeight); });
++      samples.push(await sample("offscreen"));
++      await page.evaluate(() => window.scrollTo(0,0));
++      await page.locator("#mounted").uncheck(); await page.waitForTimeout(500);
++      samples.push(await sample("unmounted"));
++      assert.equal(samples.at(-1).drawCalls,0);
++      for (let i=0;i<3;i++) { await page.locator("#mounted").check(); await page.locator("canvas").waitFor(); await page.waitForTimeout(600); await page.locator("#mounted").uncheck(); }
++      await cdp.send("HeapProfiler.collectGarbage");
++      const cleanup = { remainingCanvases: await page.locator("canvas").count(), heapAfterGcBytes: (await metrics()).JSHeapUsedSize };
++      assert.equal(cleanup.remainingCanvases,0); assert.deepEqual(errors,[]);
++      const result = { width, height: 1000, dpr, reduced, hardware, samples, cleanup, errors };
++      results.push(result); console.log(JSON.stringify(result));
++    } finally { await context.close(); }
++  }
++} finally {
++  await writeFile("artifacts/BNDD-0017/ui15-r3f-results.json", JSON.stringify({ browser: browser.version(), recordedAt: new Date().toISOString(), results }, null, 2));
++  await browser.close();
++}
+diff --git a/artifacts/BNDD-0017/ui15-r3f-scale.mjs b/artifacts/BNDD-0017/ui15-r3f-scale.mjs
+new file mode 100644
+--- /dev/null
++++ b/artifacts/BNDD-0017/ui15-r3f-scale.mjs
+@@ -0,0 +1,97 @@
++import assert from "node:assert/strict";
++import { readFile, stat, writeFile } from "node:fs/promises";
++import path from "node:path";
++import { createRequire } from "node:module";
++const require = createRequire("/home/chseki/projects/personal/sekilabs/package.json");
++const { chromium } = require("playwright");
++const root = path.resolve("artifacts/BNDD-0017/ui15-r3f/dist");
++const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
++const browser = await chromium.launch({ headless: true });
++const results = [];
++try {
++  for (const [width, dpr, reduced, count] of [[1440,1,false,1000],[1440,1,false,10000],[1440,1,false,50000],[390,2,false,50000]]) {
++    const context = await browser.newContext({ viewport: { width, height: 1000 }, deviceScaleFactor: dpr, isMobile: width < 768, hasTouch: width < 768, reducedMotion: reduced ? "reduce" : "no-preference" });
++    try {
++      await context.route("**/*", async route => {
++        const url = new URL(route.request().url());
++        if (url.origin !== "http://btc-network.test") return route.abort();
++        let file = path.resolve(root, `.${decodeURIComponent(url.pathname)}`);
++        if (file !== root && !file.startsWith(`${root}/`)) return route.abort();
++        if ((await stat(file)).isDirectory()) file = path.join(file, "index.html");
++        await route.fulfill({ body: await readFile(file), contentType: mime[path.extname(file)] ?? "application/octet-stream" });
++      });
++      await context.addInitScript(() => {
++        window.__bench = { recording: false, marks: [], draws: 0, contexts: [] };
++        const original = HTMLCanvasElement.prototype.getContext;
++        const seen = new WeakSet();
++        HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
++          const gl = original.call(this, kind, ...args);
++          if (!gl || !["webgl", "webgl2", "experimental-webgl"].includes(kind) || seen.has(gl)) return gl;
++          seen.add(gl);
++          window.__bench.contexts.push({ canvas: new WeakRef(this), gl: new WeakRef(gl) });
++          for (const name of ["clear", "drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) {
++            const method = gl[name].bind(gl);
++            gl[name] = (...params) => {
++              if (window.__bench.recording) {
++                if (name === "clear") window.__bench.marks.push(performance.now());
++                else window.__bench.draws++;
++              }
++              return method(...params);
++            };
++          }
++          return gl;
++        };
++      });
++      const page = await context.newPage();
++      const errors = []; page.on("pageerror", error => errors.push(error.message));
++      const cdp = await context.newCDPSession(page); await cdp.send("Performance.enable");
++      const metrics = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map(x => [x.name,x.value]));
++      async function sample(name) {
++        const before = await metrics();
++        await page.evaluate(() => { window.__bench.marks = []; window.__bench.draws = 0; window.__bench.recording = true; });
++        const started = Date.now(); await page.waitForTimeout(2000);
++        const raw = await page.evaluate(() => { window.__bench.recording = false; return { marks: window.__bench.marks, draws: window.__bench.draws }; });
++        const after = await metrics();
++        const intervals = raw.marks.slice(1).map((mark,i) => mark - raw.marks[i]).sort((a,b) => a-b);
++        const quantile = p => intervals.length ? +intervals[Math.min(intervals.length-1, Math.floor(intervals.length*p))].toFixed(2) : null;
++        return { name, sampleMs: Date.now()-started, clearCalls: raw.marks.length, drawCalls: raw.draws, medianClearIntervalMs: quantile(.5), p95ClearIntervalMs: quantile(.95), taskMs: +((after.TaskDuration-before.TaskDuration)*1000).toFixed(2), layoutMs: +((after.LayoutDuration-before.LayoutDuration)*1000).toFixed(2), styleMs: +((after.RecalcStyleDuration-before.RecalcStyleDuration)*1000).toFixed(2), heapBytes: after.JSHeapUsedSize };
++      }
++      await page.goto(`http://btc-network.test/?count=${count}`, { waitUntil: "networkidle" });
++      await page.locator("canvas").waitFor(); await page.waitForTimeout(1800);
++      const hardware = await page.evaluate(() => {
++        const entry = window.__bench.contexts.find(x => x.canvas.deref()?.isConnected);
++        const gl = entry?.gl.deref(); if (!gl) return null;
++        const debug = gl.getExtension("WEBGL_debug_renderer_info");
++        return { userAgent: navigator.userAgent, renderer: debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER), vendor: debug ? gl.getParameter(debug.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR), buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight], context: gl.getParameter(gl.VERSION), countryMarkers: document.querySelectorAll('[aria-label$="verified nodes"]').length };
++      });
++      assert(hardware); assert.equal(await page.locator(".country-label").count(),0);
++      const samples = [await sample("rotating")];
++      const picking = await page.evaluate(async()=>{
++        const canvas=document.querySelector('canvas');const box=canvas.getBoundingClientRect();const samples=[];
++        for(let i=0;i<40;i++){
++          const started=performance.now();
++          canvas.dispatchEvent(new PointerEvent('pointermove',{clientX:box.x+box.width*(.25+.5*(i%10)/9),clientY:box.y+box.height*(.3+.4*Math.floor(i/10)/3),bubbles:true,pointerId:1,pointerType:'mouse'}));
++          samples.push(performance.now()-started);await new Promise(resolve=>setTimeout(resolve,20));
++        }
++        samples.sort((a,b)=>a-b);return {medianMs:samples[20],p95Ms:samples[38],description:'Synchronous pointer dispatch duration; excludes paint and physical-input latency'};
++      });
++      await page.locator('[data-slot="country-shortcut"]').first().click(); await page.waitForTimeout(2200);
++      samples.push(await sample("pinned"));
++      await page.evaluate(() => { const spacer = document.createElement("div"); spacer.style.height = "2500px"; document.body.appendChild(spacer); window.scrollTo(0,document.body.scrollHeight); });
++      samples.push(await sample("offscreen"));
++      await page.evaluate(() => window.scrollTo(0,0));
++      await page.locator("#mounted").uncheck(); await page.waitForTimeout(500);
++      samples.push(await sample("unmounted"));
++      assert.equal(samples.at(-1).drawCalls,0);
++      for (let i=0;i<3;i++) { await page.locator("#mounted").check(); await page.locator("canvas").waitFor(); await page.waitForTimeout(600); await page.locator("#mounted").uncheck(); }
++      await cdp.send("HeapProfiler.collectGarbage");
++      const cleanup = { remainingCanvases: await page.locator("canvas").count(), heapAfterGcBytes: (await metrics()).JSHeapUsedSize };
++      assert.equal(cleanup.remainingCanvases,0); assert.deepEqual(errors,[]);
++      const result = { count, picking, width, height: 1000, dpr, reduced, hardware, samples, cleanup, errors };
++      results.push(result); console.log(JSON.stringify(result));
++    } finally { await context.close(); }
++  }
++} finally {
++  await writeFile("artifacts/BNDD-0017/ui15-r3f-scale-results.json", JSON.stringify({ browser: browser.version(), recordedAt: new Date().toISOString(), results }, null, 2));
++  await browser.close();
++}
+diff --git a/artifacts/BNDD-0017/ui15-r3f-dpr2.mjs b/artifacts/BNDD-0017/ui15-r3f-dpr2.mjs
+new file mode 100644
+--- /dev/null
++++ b/artifacts/BNDD-0017/ui15-r3f-dpr2.mjs
+@@ -0,0 +1,88 @@
++import assert from "node:assert/strict";
++import { readFile, stat, writeFile } from "node:fs/promises";
++import path from "node:path";
++import { createRequire } from "node:module";
++const require = createRequire("/home/chseki/projects/personal/sekilabs/package.json");
++const { chromium } = require("playwright");
++const root = path.resolve("artifacts/BNDD-0017/ui15-r3f/dist");
++const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
++const browser = await chromium.launch({ headless: true });
++const results = [];
++try {
++  for (const [width, dpr, reduced] of [[390,2,false]]) {
++    const context = await browser.newContext({ viewport: { width, height: 1000 }, deviceScaleFactor: dpr, isMobile: width < 768, hasTouch: width < 768, reducedMotion: reduced ? "reduce" : "no-preference" });
++    try {
++      await context.route("**/*", async route => {
++        const url = new URL(route.request().url());
++        if (url.origin !== "http://btc-network.test") return route.abort();
++        let file = path.resolve(root, `.${decodeURIComponent(url.pathname)}`);
++        if (file !== root && !file.startsWith(`${root}/`)) return route.abort();
++        if ((await stat(file)).isDirectory()) file = path.join(file, "index.html");
++        await route.fulfill({ body: await readFile(file), contentType: mime[path.extname(file)] ?? "application/octet-stream" });
++      });
++      await context.addInitScript(() => {
++        window.__bench = { recording: false, marks: [], draws: 0, contexts: [] };
++        const original = HTMLCanvasElement.prototype.getContext;
++        const seen = new WeakSet();
++        HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
++          const gl = original.call(this, kind, ...args);
++          if (!gl || !["webgl", "webgl2", "experimental-webgl"].includes(kind) || seen.has(gl)) return gl;
++          seen.add(gl);
++          window.__bench.contexts.push({ canvas: new WeakRef(this), gl: new WeakRef(gl) });
++          for (const name of ["clear", "drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) {
++            const method = gl[name].bind(gl);
++            gl[name] = (...params) => {
++              if (window.__bench.recording) {
++                if (name === "clear") window.__bench.marks.push(performance.now());
++                else window.__bench.draws++;
++              }
++              return method(...params);
++            };
++          }
++          return gl;
++        };
++      });
++      const page = await context.newPage();
++      const errors = []; page.on("pageerror", error => errors.push(error.message));
++      const cdp = await context.newCDPSession(page); await cdp.send("Performance.enable");
++      const metrics = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map(x => [x.name,x.value]));
++      async function sample(name) {
++        const before = await metrics();
++        await page.evaluate(() => { window.__bench.marks = []; window.__bench.draws = 0; window.__bench.recording = true; });
++        const started = Date.now(); await page.waitForTimeout(2000);
++        const raw = await page.evaluate(() => { window.__bench.recording = false; return { marks: window.__bench.marks, draws: window.__bench.draws }; });
++        const after = await metrics();
++        const intervals = raw.marks.slice(1).map((mark,i) => mark - raw.marks[i]).sort((a,b) => a-b);
++        const quantile = p => intervals.length ? +intervals[Math.min(intervals.length-1, Math.floor(intervals.length*p))].toFixed(2) : null;
++        return { name, sampleMs: Date.now()-started, clearCalls: raw.marks.length, drawCalls: raw.draws, medianClearIntervalMs: quantile(.5), p95ClearIntervalMs: quantile(.95), taskMs: +((after.TaskDuration-before.TaskDuration)*1000).toFixed(2), layoutMs: +((after.LayoutDuration-before.LayoutDuration)*1000).toFixed(2), styleMs: +((after.RecalcStyleDuration-before.RecalcStyleDuration)*1000).toFixed(2), heapBytes: after.JSHeapUsedSize };
++      }
++      await page.goto("http://btc-network.test/?dpr=2", { waitUntil: "networkidle" });
++      await page.locator("canvas").waitFor(); await page.waitForTimeout(1800);
++      const hardware = await page.evaluate(() => {
++        const entry = window.__bench.contexts.find(x => x.canvas.deref()?.isConnected);
++        const gl = entry?.gl.deref(); if (!gl) return null;
++        const debug = gl.getExtension("WEBGL_debug_renderer_info");
++        return { userAgent: navigator.userAgent, renderer: debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER), vendor: debug ? gl.getParameter(debug.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR), buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight], context: gl.getParameter(gl.VERSION), countryMarkers: document.querySelectorAll('[aria-label$="verified nodes"]').length };
++      });
++      assert(hardware); assert.equal(await page.locator(".country-label").count(),32);
++      const samples = [await sample("rotating")];
++      await page.locator('[data-slot="country-shortcut"]').first().click(); await page.waitForTimeout(2200);
++      samples.push(await sample("pinned"));
++      await page.evaluate(() => { const spacer = document.createElement("div"); spacer.style.height = "2500px"; document.body.appendChild(spacer); window.scrollTo(0,document.body.scrollHeight); });
++      samples.push(await sample("offscreen"));
++      await page.evaluate(() => window.scrollTo(0,0));
++      await page.locator("#mounted").uncheck(); await page.waitForTimeout(500);
++      samples.push(await sample("unmounted"));
++      assert.equal(samples.at(-1).drawCalls,0);
++      for (let i=0;i<3;i++) { await page.locator("#mounted").check(); await page.locator("canvas").waitFor(); await page.waitForTimeout(600); await page.locator("#mounted").uncheck(); }
++      await cdp.send("HeapProfiler.collectGarbage");
++      const cleanup = { remainingCanvases: await page.locator("canvas").count(), heapAfterGcBytes: (await metrics()).JSHeapUsedSize };
++      assert.equal(cleanup.remainingCanvases,0); assert.deepEqual(errors,[]);
++      const result = { width, height: 1000, dpr, reduced, hardware, samples, cleanup, errors };
++      results.push(result); console.log(JSON.stringify(result));
++    } finally { await context.close(); }
++  }
++} finally {
++  await writeFile("artifacts/BNDD-0017/ui15-r3f-dpr2-results.json", JSON.stringify({ browser: browser.version(), recordedAt: new Date().toISOString(), results }, null, 2));
++  await browser.close();
++}
+diff --git a/artifacts/BNDD-0017/ui15-r3f-behavior.mjs b/artifacts/BNDD-0017/ui15-r3f-behavior.mjs
+new file mode 100644
+--- /dev/null
++++ b/artifacts/BNDD-0017/ui15-r3f-behavior.mjs
+@@ -0,0 +1,79 @@
++import assert from "node:assert/strict";
++import { readFile, stat } from "node:fs/promises";
++import path from "node:path";
++import { createRequire } from "node:module";
++const require=createRequire("/home/chseki/projects/personal/sekilabs/package.json");
++const {chromium}=require("playwright");
++const root=path.resolve("artifacts/BNDD-0017/ui15-r3f/dist");
++const mime={".html":"text/html",".js":"text/javascript",".css":"text/css",".jpg":"image/jpeg",".woff2":"font/woff2"};
++const browser=await chromium.launch({headless:true});
++try {
++  for(const width of [1440,900,390,320]) {
++    const context=await browser.newContext({viewport:{width,height:1000},deviceScaleFactor:width<768?2:1,hasTouch:width<768,isMobile:width<768,reducedMotion:width===900||width===390?"reduce":"no-preference",...(width===1440?{recordVideo:{dir:"artifacts/BNDD-0017/ui15-video",size:{width,height:1000}}}:{})});
++    let video;
++    try {
++      await context.route("**/*",async route=>{
++        const url=new URL(route.request().url()); if(url.origin!=="http://btc-network.test")return route.abort();
++        let file=path.resolve(root,`.${decodeURIComponent(url.pathname)}`); if(file!==root&&!file.startsWith(`${root}/`))return route.abort();
++        try{if((await stat(file)).isDirectory())file=path.join(file,"index.html");await route.fulfill({body:await readFile(file),contentType:mime[path.extname(file)]??"application/octet-stream"});}catch{return route.abort();}
++      });
++      await context.addInitScript(()=>{
++        window.__contexts=[];
++        const original=HTMLCanvasElement.prototype.getContext;
++        HTMLCanvasElement.prototype.getContext=function(kind,...args){const gl=original.call(this,kind,...args);if(gl&&kind==="webgl2")window.__contexts.push({canvas:new WeakRef(this),gl:new WeakRef(gl)});return gl;};
++      });
++      const page=await context.newPage();page.setDefaultTimeout(12000);if(width===1440)video=page.video();
++      const errors=[];page.on("pageerror",error=>errors.push(error.message));
++      await page.goto("http://btc-network.test/",{waitUntil:"networkidle"});await page.locator("canvas").waitFor();await page.waitForTimeout(1200);
++      assert.equal(await page.locator('.country-label').count(),32);
++      const shortcuts=page.locator('[data-slot="country-shortcut"]');
++      await shortcuts.first().focus();await shortcuts.first().press("Enter");await page.getByText(/US · 1,000 synthetic nodes · Pinned/).waitFor();
++      await page.waitForTimeout(900);
++      const label=page.locator('.country-label').filter({hasText:/^US$/});
++      const neighbor=page.locator(".country-label").filter({hasText:/^CA$/});
++      const before=await neighbor.getAttribute("style");await page.getByRole("button",{name:"Zoom out globe",exact:true}).click();await page.waitForTimeout(650);assert.notEqual(await neighbor.getAttribute("style"),before);
++      await page.getByRole("button",{name:"Zoom in globe",exact:true}).click();await page.waitForTimeout(650);
++      async function shot(state){await page.mouse.move(width-2,2);await page.evaluate(()=>document.activeElement?.blur());await page.screenshot({path:`artifacts/BNDD-0017/ui15-${state}-${width}.png`,fullPage:true});}
++      await shot("candidate");
++      if(width===1440){
++        const box=await neighbor.boundingBox();assert(box);
++        await page.mouse.click(box.x+box.width/2,box.y-20);
++        await page.getByText(/CA · 920 synthetic nodes · Pinned/).waitFor();
++        await page.waitForTimeout(900);
++        const frameBox=await page.getByRole('img').boundingBox();
++        const beforeDrag=await label.getAttribute('style');
++        await page.mouse.move(frameBox.x+frameBox.width*.6,frameBox.y+frameBox.height*.7);await page.mouse.down();await page.mouse.move(frameBox.x+frameBox.width*.7,frameBox.y+frameBox.height*.7,{steps:8});await page.mouse.up();await page.waitForTimeout(500);
++        assert.notEqual(await label.getAttribute('style'),beforeDrag);
++        await page.evaluate(()=>{
++          const item=window.__contexts.find(entry=>entry.canvas.deref()?.isConnected);
++          const ext=item.gl.deref().getExtension('WEBGL_lose_context');ext.loseContext();setTimeout(()=>ext.restoreContext(),800);
++        });
++        await page.getByRole('status').filter({hasText:'Graphics context lost'}).waitFor();
++        await page.getByRole('status').filter({hasText:'Graphics context lost'}).waitFor({state:'detached'});
++        await page.waitForTimeout(400);
++      }
++      await page.getByRole('button',{name:'Reset globe view',exact:true}).click();await page.waitForTimeout(900);
++      assert.equal(await page.getByText(/· Pinned/).count(),0);
++      await page.locator('#preview').check();assert.equal(await page.getByRole('button',{name:'Zoom in globe',exact:true}).count(),0);
++      await shot('preview');await page.locator('#preview').uncheck();
++      await page.getByRole('button',{name:'Replay population',exact:true}).click();await page.getByText(/3 \/ 32 country buckets/).waitFor();
++      await page.getByText('32 / 32 country buckets',{exact:true}).waitFor();
++      await page.getByText('Country data and selection',{exact:true}).click();
++      assert.equal(await page.getByRole('table').locator('tbody tr').count(),32);
++      await page.getByRole('table').getByRole('button',{name:'IE',exact:true}).click();await page.getByText(/IE · .* · Pinned/).waitFor();
++      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
++      await page.locator('#mounted').uncheck();assert.equal(await page.locator('canvas').count(),0);
++      await page.locator('#mounted').check();await page.locator('canvas').waitFor();
++      assert.deepEqual(errors,[]);
++      console.log(JSON.stringify({width,keyboardSelection:'passed',zoom:'passed',reset:'passed',preview:'passed',replay:'passed',dataTable:'passed',resize:'passed',contextRecovery:width===1440?'passed':'not repeated',overflow:'passed',errors}));
++    }finally{await context.close();if(video)await video.saveAs('artifacts/BNDD-0017/ui15-candidate-1440.webm');}
++  }
++  const fallback=await browser.newContext({viewport:{width:390,height:1000}});
++  try{
++    await fallback.route('**/*',async route=>{const url=new URL(route.request().url());if(url.origin!=='http://btc-network.test')return route.abort();let file=path.resolve(root,`.${decodeURIComponent(url.pathname)}`);if((await stat(file)).isDirectory())file=path.join(file,'index.html');await route.fulfill({body:await readFile(file),contentType:mime[path.extname(file)]??'application/octet-stream'});});
++    await fallback.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(kind,...args){if(kind.startsWith('webgl')||kind==='experimental-webgl')return null;return original.call(this,kind,...args);};});
++    const page=await fallback.newPage();await page.goto('http://btc-network.test/',{waitUntil:'networkidle'});await page.getByText('WebGL unavailable. Country data and selection remain available below.',{exact:true}).waitFor();
++    await page.locator('[data-slot="country-shortcut"]').first().click();await page.getByText(/US · 1,000 synthetic nodes · Pinned/).waitFor();
++    await page.screenshot({path:'artifacts/BNDD-0017/ui15-fallback-390.png',fullPage:true});console.log(JSON.stringify({fallback:'passed',selection:'passed'}));
++  }finally{await fallback.close();}
++}finally{await browser.close();}
+diff --git a/artifacts/BNDD-0017/ui15-gallery.mjs b/artifacts/BNDD-0017/ui15-gallery.mjs
+new file mode 100644
+--- /dev/null
++++ b/artifacts/BNDD-0017/ui15-gallery.mjs
+@@ -0,0 +1,34 @@
++import assert from "node:assert/strict";
++import { readFile, stat } from "node:fs/promises";
++import path from "node:path";
++import { createRequire } from "node:module";
++const require=createRequire("/home/chseki/projects/personal/sekilabs/package.json");
++const {chromium}=require("playwright");
++const root=path.resolve("artifacts/BNDD-0017/ui15-r3f/dist");
++const mime={".html":"text/html",".js":"text/javascript",".css":"text/css",".jpg":"image/jpeg",".woff2":"font/woff2"};
++const browser=await chromium.launch({headless:true});
++try {
++  for(const width of [1440,390]) {
++    const context=await browser.newContext({viewport:{width,height:1000},deviceScaleFactor:width<768?2:1,hasTouch:width<768,isMobile:width<768,reducedMotion:width===900||width===390?"reduce":"no-preference",...(width===1440?{recordVideo:{dir:"artifacts/BNDD-0017/ui15-video",size:{width,height:1000}}}:{})});
++    let video;
++    try {
++      await context.route("**/*",async route=>{
++        const url=new URL(route.request().url()); if(url.origin!=="http://btc-network.test")return route.abort();
++        let file=path.resolve(root,`.${decodeURIComponent(url.pathname)}`); if(file!==root&&!file.startsWith(`${root}/`))return route.abort();
++        try{if((await stat(file)).isDirectory())file=path.join(file,"index.html");await route.fulfill({body:await readFile(file),contentType:mime[path.extname(file)]??"application/octet-stream"});}catch{return route.abort();}
++      });
++      await context.addInitScript(()=>{
++        window.__contexts=[];
++        const original=HTMLCanvasElement.prototype.getContext;
++        HTMLCanvasElement.prototype.getContext=function(kind,...args){const gl=original.call(this,kind,...args);if(gl&&kind==="webgl2")window.__contexts.push({canvas:new WeakRef(this),gl:new WeakRef(gl)});return gl;};
++      });
++      const page=await context.newPage();page.setDefaultTimeout(12000);if(width===1440)video=page.video();
++      const errors=[];page.on("pageerror",error=>errors.push(error.message));
++      await page.goto("http://btc-network.test/",{waitUntil:"networkidle"});await page.locator("canvas").waitFor();await page.waitForTimeout(1200);
++      assert.equal(await page.locator('.country-label').count(),32);
++      await page.mouse.move(width-2,2);
++      await page.screenshot({path:`artifacts/BNDD-0017/ui15-overview-${width}.png`,fullPage:true});
++      if(width===1440){await page.goto('http://btc-network.test/?count=50000',{waitUntil:'networkidle'});await page.waitForTimeout(1500);await page.screenshot({path:'artifacts/BNDD-0017/ui15-50000-1440.png',fullPage:true});}
++    }finally{await context.close();if(video)await video.saveAs('artifacts/BNDD-0017/ui15-overview-1440.webm');}
++  }
++}finally{await browser.close();}
+diff --git a/artifacts/BNDD-0017/ui15-r3f-offscreen.mjs b/artifacts/BNDD-0017/ui15-r3f-offscreen.mjs
+new file mode 100644
+--- /dev/null
++++ b/artifacts/BNDD-0017/ui15-r3f-offscreen.mjs
+@@ -0,0 +1,89 @@
++import assert from "node:assert/strict";
++import { readFile, stat, writeFile } from "node:fs/promises";
++import path from "node:path";
++import { createRequire } from "node:module";
++const require = createRequire("/home/chseki/projects/personal/sekilabs/package.json");
++const { chromium } = require("playwright");
++const root = path.resolve("artifacts/BNDD-0017/ui15-r3f/dist");
++const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
++const browser = await chromium.launch({ headless: true });
++const results = [];
++try {
++  for (const [width, dpr, reduced] of [[1440,1,false],[390,2,false]]) {
++    const context = await browser.newContext({ viewport: { width, height: 1000 }, deviceScaleFactor: dpr, isMobile: width < 768, hasTouch: width < 768, reducedMotion: reduced ? "reduce" : "no-preference" });
++    try {
++      await context.route("**/*", async route => {
++        const url = new URL(route.request().url());
++        if (url.origin !== "http://btc-network.test") return route.abort();
++        let file = path.resolve(root, `.${decodeURIComponent(url.pathname)}`);
++        if (file !== root && !file.startsWith(`${root}/`)) return route.abort();
++        if ((await stat(file)).isDirectory()) file = path.join(file, "index.html");
++        await route.fulfill({ body: await readFile(file), contentType: mime[path.extname(file)] ?? "application/octet-stream" });
++      });
++      await context.addInitScript(() => {
++        window.__bench = { recording: false, marks: [], draws: 0, contexts: [] };
++        const original = HTMLCanvasElement.prototype.getContext;
++        const seen = new WeakSet();
++        HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
++          const gl = original.call(this, kind, ...args);
++          if (!gl || !["webgl", "webgl2", "experimental-webgl"].includes(kind) || seen.has(gl)) return gl;
++          seen.add(gl);
++          window.__bench.contexts.push({ canvas: new WeakRef(this), gl: new WeakRef(gl) });
++          for (const name of ["clear", "drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) {
++            const method = gl[name].bind(gl);
++            gl[name] = (...params) => {
++              if (window.__bench.recording) {
++                if (name === "clear") window.__bench.marks.push(performance.now());
++                else window.__bench.draws++;
++              }
++              return method(...params);
++            };
++          }
++          return gl;
++        };
++      });
++      const page = await context.newPage();
++      const errors = []; page.on("pageerror", error => errors.push(error.message));
++      const cdp = await context.newCDPSession(page); await cdp.send("Performance.enable");
++      const metrics = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map(x => [x.name,x.value]));
++      async function sample(name) {
++        const before = await metrics();
++        await page.evaluate(() => { window.__bench.marks = []; window.__bench.draws = 0; window.__bench.recording = true; });
++        const started = Date.now(); await page.waitForTimeout(2000);
++        const raw = await page.evaluate(() => { window.__bench.recording = false; return { marks: window.__bench.marks, draws: window.__bench.draws }; });
++        const after = await metrics();
++        const intervals = raw.marks.slice(1).map((mark,i) => mark - raw.marks[i]).sort((a,b) => a-b);
++        const quantile = p => intervals.length ? +intervals[Math.min(intervals.length-1, Math.floor(intervals.length*p))].toFixed(2) : null;
++        return { name, sampleMs: Date.now()-started, clearCalls: raw.marks.length, drawCalls: raw.draws, medianClearIntervalMs: quantile(.5), p95ClearIntervalMs: quantile(.95), taskMs: +((after.TaskDuration-before.TaskDuration)*1000).toFixed(2), layoutMs: +((after.LayoutDuration-before.LayoutDuration)*1000).toFixed(2), styleMs: +((after.RecalcStyleDuration-before.RecalcStyleDuration)*1000).toFixed(2), heapBytes: after.JSHeapUsedSize };
++      }
++      await page.goto("http://btc-network.test/", { waitUntil: "networkidle" });
++      await page.locator("canvas").waitFor(); await page.waitForTimeout(1800);
++      const hardware = await page.evaluate(() => {
++        const entry = window.__bench.contexts.find(x => x.canvas.deref()?.isConnected);
++        const gl = entry?.gl.deref(); if (!gl) return null;
++        const debug = gl.getExtension("WEBGL_debug_renderer_info");
++        return { userAgent: navigator.userAgent, renderer: debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER), vendor: debug ? gl.getParameter(debug.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR), buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight], context: gl.getParameter(gl.VERSION), countryMarkers: document.querySelectorAll('[aria-label$="verified nodes"]').length };
++      });
++      assert(hardware); assert.equal(await page.locator(".country-label").count(),32);
++      const samples = [await sample("rotating")];
++      await page.evaluate(() => { const spacer = document.createElement("div"); spacer.style.height = "2500px"; document.body.appendChild(spacer); window.scrollTo(0,document.body.scrollHeight); });
++      await page.waitForTimeout(300);
++      samples.push(await sample("offscreen"));
++      assert(samples[0].drawCalls > 0);
++      assert.equal(samples[1].drawCalls,0);
++      await page.evaluate(() => window.scrollTo(0,0));
++      await page.locator("#mounted").uncheck(); await page.waitForTimeout(500);
++      samples.push(await sample("unmounted"));
++      assert.equal(samples.at(-1).drawCalls,0);
++      for (let i=0;i<3;i++) { await page.locator("#mounted").check(); await page.locator("canvas").waitFor(); await page.waitForTimeout(600); await page.locator("#mounted").uncheck(); }
++      await cdp.send("HeapProfiler.collectGarbage");
++      const cleanup = { remainingCanvases: await page.locator("canvas").count(), heapAfterGcBytes: (await metrics()).JSHeapUsedSize };
++      assert.equal(cleanup.remainingCanvases,0); assert.deepEqual(errors,[]);
++      const result = { width, height: 1000, dpr, reduced, hardware, samples, cleanup, errors };
++      results.push(result); console.log(JSON.stringify(result));
++    } finally { await context.close(); }
++  }
++} finally {
++  await writeFile("artifacts/BNDD-0017/ui15-r3f-offscreen-results.json", JSON.stringify({ browser: browser.version(), recordedAt: new Date().toISOString(), results }, null, 2));
++  await browser.close();
++}
