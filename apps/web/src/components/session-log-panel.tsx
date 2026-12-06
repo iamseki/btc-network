@@ -41,6 +41,7 @@ export function SessionLogPanel({
           <button
             data-slot="session-log-trigger"
             type="button"
+            aria-label="Session log"
             className="flex min-w-0 w-full cursor-pointer items-start gap-3 rounded-[6px] border border-border/80 bg-background/70 px-3 py-2 text-left transition-colors hover:border-primary/40 hover:bg-muted/40 sm:items-center"
             aria-expanded={isOpen}
             aria-controls="session-log-panel"
@@ -83,7 +84,7 @@ export function SessionLogPanel({
                 {latestEvent.level}
               </Badge>
             ) : null}
-            {observatory ? <span className="hidden sm:contents">{disclosureIcon}</span> : disclosureIcon}
+            {disclosureIcon}
           </button>
 
           <div className="flex shrink-0 items-center justify-end gap-2">
@@ -97,18 +98,6 @@ export function SessionLogPanel({
             >
               {observatory ? <PixelIcon name="trash" className="size-4 shrink-0" /> : <Trash2 className="h-4 w-4" />}
               <span className="hidden sm:inline">Clear</span>
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              onClick={onToggle}
-              aria-label={isOpen ? "Collapse session log" : "Expand session log"}
-              aria-expanded={isOpen}
-              aria-controls="session-log-panel"
-            >
-              {observatory ? disclosureIcon : isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
-              <span className="hidden sm:inline">{isOpen ? "Collapse" : "Expand"}</span>
             </Button>
           </div>
         </div>

@@ -35,10 +35,6 @@
   color: var(--color-primary);
 }
 
-.connection-page .connection-state[data-state="received"] {
-  color: var(--color-chart-3);
-}
-
 .connection-page .connection-state[data-state="failed"] {
   color: var(--color-destructive);
 }
@@ -71,6 +67,42 @@
 .connection-page .connection-notice {
   border-left: 2px solid var(--color-destructive);
   padding-left: 1rem;
+}
+
+.connection-page .connection-handshake-lane {
+  position: relative;
+  flex: 1;
+  height: 16px;
+  overflow: hidden;
+}
+
+.connection-page .connection-handshake-lane::before {
+  content: "";
+  position: absolute;
+  inset: 7px 0;
+  background: repeating-linear-gradient(90deg, var(--color-border) 0 4px, transparent 4px 8px);
+}
+
+.connection-page .connection-handshake-packet {
+  position: absolute;
+  top: 5px;
+  width: 6px;
+  height: 6px;
+  background: var(--color-primary);
+  box-shadow: 8px 0 color-mix(in srgb, var(--color-primary) 50%, transparent), 16px 0 color-mix(in srgb, var(--color-primary) 20%, transparent);
+  animation: connection-handshake-travel 1.2s steps(14, end) infinite alternate;
+}
+
+@keyframes connection-handshake-travel {
+  from { left: 0; }
+  to { left: calc(100% - 22px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .connection-page .connection-handshake-packet {
+    animation: none;
+    left: calc(50% - 11px);
+  }
 }
 
 @media (min-width: 640px) {

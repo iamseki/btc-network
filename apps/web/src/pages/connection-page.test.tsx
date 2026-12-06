@@ -56,7 +56,8 @@ describe("ConnectionPage", () => {
     expect(screen.getByText("70016")).toBeTruthy();
     expect(screen.getByText("NODE_NETWORK, NODE_WITNESS")).toBeTruthy();
     expect(screen.getByText("/Satoshi:28.0.0/")).toBeTruthy();
-    expect(screen.getByRole("status").textContent).toBe("Response received");
+    expect(screen.queryByText("Response received")).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("Peer summary updated.");
   });
 
   it("blocks repeated submission and exposes pending feedback", () => {
@@ -66,8 +67,22 @@ describe("ConnectionPage", () => {
     expect(submit.hasAttribute("disabled")).toBe(true);
     expect(screen.getByRole("status").textContent).toBe("Handshaking");
     expect(screen.getByText("Waiting for the peer response.")).toBeTruthy();
+    expect(screen.getByRole("progressbar", { name: "Handshake in progress" }).hasAttribute("aria-valuenow")).toBe(false);
     fireEvent.submit(submit.closest("form")!);
     expect(onHandshake).not.toHaveBeenCalled();
+  });
+
+  it("ends the waiting effect as soon as a response or failure arrives", () => {
+    const props = { node: handshake.node, onNodeChange: vi.fn(), onHandshake: vi.fn() };
+    const { rerender } = render(<ConnectionPage {...props} lastHandshake={null} isRunning />);
+    expect(screen.getByRole("progressbar", { name: "Handshake in progress" })).toBeTruthy();
+    rerender(<ConnectionPage {...props} lastHandshake={handshake} isRunning={false} />);
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect(screen.queryByText("Response received")).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("Peer summary updated.");
+    rerender(<ConnectionPage {...props} lastHandshake={null} isRunning={false} error="peer unavailable" />);
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect(screen.getByRole("alert").textContent).toContain("peer unavailable");
   });
 
   it("shows an actionable failure while allowing another attempt", () => {

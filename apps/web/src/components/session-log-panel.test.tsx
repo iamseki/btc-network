@@ -14,11 +14,12 @@ describe("SessionLogPanel", () => {
     const events = [{ at: "2026-12-05T12:00:00Z", level: "error" as const, message: "Peer unavailable" }];
     const { rerender } = render(<SessionLogPanel events={events} isOpen={false} onToggle={onToggle} onClear={onClear} />);
     expect(screen.queryByRole("region", { name: "Session events" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Expand session log" }));
+    fireEvent.click(screen.getByRole("button", { name: "Session log" }));
     expect(onToggle).toHaveBeenCalledTimes(1);
     rerender(<SessionLogPanel observatory events={events} isOpen onToggle={onToggle} onClear={onClear} />);
     expect(screen.getByRole("region", { name: "Session events" }).getAttribute("tabindex")).toBe("0");
-    expect(screen.getByRole("button", { name: "Collapse session log" }).getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("button", { name: "Session log" }).getAttribute("aria-expanded")).toBe("true");
+    expect(screen.queryByRole("button", { name: /Expand session log|Collapse session log/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Clear session log" }));
     expect(onClear).toHaveBeenCalledTimes(1);
     rerender(<SessionLogPanel observatory events={[]} isOpen onToggle={onToggle} onClear={onClear} />);

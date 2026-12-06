@@ -32,8 +32,9 @@ export function ConnectionPage({
     if (!isRunning) void onHandshake();
   }
 
-  const state = isRunning ? "pending" : error ? "failed" : lastHandshake ? "received" : "ready";
-  const status = isRunning ? "Handshaking" : error ? "Failed" : lastHandshake ? "Response received" : "Ready";
+  const state = isRunning ? "pending" : error ? "failed" : "ready";
+  const status = isRunning ? "Handshaking" : error ? "Failed" : "Ready";
+  const hasResponse = lastHandshake !== null && !isRunning && !error;
 
   return (
     <section className="observatory-theme connection-page min-w-0 space-y-8" data-page="connection" aria-labelledby="connection-title">
@@ -41,13 +42,17 @@ export function ConnectionPage({
         <Badge variant="muted">Peer session</Badge>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 id="connection-title" className="connection-title">Connection</h1>
-          <p role="status" className="connection-state flex items-center gap-2 font-mono text-xs" data-state={state}>
-            <span aria-hidden="true" className="size-1.5 shrink-0" />
-            {status}
-          </p>
+          {hasResponse ? (
+            <p role="status" className="sr-only">Peer summary updated.</p>
+          ) : (
+            <p role="status" className="connection-state flex items-center gap-2 font-mono text-xs" data-state={state}>
+              <span aria-hidden="true" className="size-1.5 shrink-0" />
+              {status}
+            </p>
+          )}
         </div>
         <p className="max-w-2xl text-sm leading-6 text-muted-foreground">Connect to a peer and inspect its version metadata.</p>
-        <p className="text-xs leading-5 text-muted-foreground">Browser builds use mock responses. Real peer handshakes run in the desktop app.</p>
+        <p className="text-xs leading-5 text-muted-foreground">Browser builds use mock responses with a five-second preview. Real peer handshakes run in the desktop app.</p>
       </header>
 
       <form className="observatory-section space-y-3" onSubmit={handleSubmit} aria-busy={isRunning}>
@@ -76,7 +81,18 @@ export function ConnectionPage({
 
       <section aria-labelledby="connection-summary-title" className="observatory-section space-y-5" aria-busy={isRunning}>
         <h2 id="connection-summary-title" className="connection-section-title">Peer summary</h2>
-        {lastHandshake ? (
+        {isRunning ? (
+          <div className="space-y-3">
+            <div role="progressbar" aria-label="Handshake in progress" className="connection-handshake flex max-w-md items-center gap-4">
+              <PixelIcon name="terminal" className="size-6 shrink-0 text-platinum" />
+              <div className="connection-handshake-lane" aria-hidden="true">
+                <span className="connection-handshake-packet" />
+              </div>
+              <PixelIcon name="antenna" className="size-6 shrink-0 text-platinum" />
+            </div>
+            <p className="text-sm leading-6 text-muted-foreground">Waiting for the peer response.</p>
+          </div>
+        ) : lastHandshake ? (
           <DataList
             className="connection-summary"
             items={[
@@ -90,7 +106,7 @@ export function ConnectionPage({
           />
         ) : (
           <p className="text-sm leading-6 text-muted-foreground">
-            {isRunning ? "Waiting for the peer response." : error ? "No peer summary was received. Check the address and session log, then try again." : "No handshake result yet. Run a handshake to inspect the peer."}
+            {error ? "No peer summary was received. Check the address and session log, then try again." : "No handshake result yet. Run a handshake to inspect the peer."}
           </p>
         )}
       </section>

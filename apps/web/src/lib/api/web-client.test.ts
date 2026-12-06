@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { webClient } from "./web-client";
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
@@ -65,8 +66,15 @@ describe("webClient", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("returns a deterministic mock handshake response for the requested node", async () => {
-    const result = await webClient.handshake({ node: "seed.bitnodes.io:8333" });
+  it("keeps the deterministic mock handshake pending for five seconds", async () => {
+    vi.useFakeTimers();
+    const pending = webClient.handshake({ node: "seed.bitnodes.io:8333" });
+    const resolved = vi.fn();
+    void pending.then(resolved);
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(resolved).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    const result = await pending;
 
     expect(result.node).toBe("seed.bitnodes.io:8333");
     expect(result.protocolVersion).toBe(70016);
@@ -130,10 +138,17 @@ describe("webClient", () => {
   });
 
   it("records mock API activity in recent events", async () => {
-    await webClient.handshake({ node: "seed.bitnodes.io:8333" });
-    await webClient.ping("seed.bitnodes.io:8333");
+    vi.useFakeTimers();
+    const handshake = webClient.handshake({ node: "seed.bitnodes.io:8333" });
+    await vi.runAllTimersAsync();
+    await handshake;
+    const ping = webClient.ping("seed.bitnodes.io:8333");
+    await vi.runAllTimersAsync();
+    await ping;
 
-    const events = await webClient.getRecentEvents();
+    const recentEvents = webClient.getRecentEvents();
+    await vi.runAllTimersAsync();
+    const events = await recentEvents;
 
     expect(events.some((event) => event.message.includes("Mock ping round-trip completed"))).toBe(
       true,

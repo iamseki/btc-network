@@ -935,7 +935,7 @@ export const webClient: BtcAppClient = {
       userAgent: `/btc-network:web-mock-${(seed % 5) + 1}.0.0/`,
       startHeight: blockHeightFromSeed(seed),
       relay: services.relay,
-    });
+    }, 5000);
 
     pushEvent(
       "info",

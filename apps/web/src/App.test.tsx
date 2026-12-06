@@ -753,7 +753,7 @@ describe("App sidebar shell", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Connection" }));
     fireEvent.click(screen.getByRole("button", { name: "Run Handshake" }));
-    fireEvent.click(screen.getByRole("button", { name: "Expand session log" }));
+    fireEvent.click(screen.getByRole("button", { name: "Session log" }));
 
     expect(
       await screen.findAllByText(
@@ -808,7 +808,7 @@ describe("App sidebar shell", () => {
     render(<App />);
 
     fireEvent.click(screen.getByRole("button", { name: "Peer Tools" }));
-    fireEvent.click(screen.getByRole("button", { name: "Expand session log" }));
+    fireEvent.click(screen.getByRole("button", { name: "Session log" }));
 
     expect(
       screen.getAllByText(/Frontend loaded\. Desktop mode exposes real handshake/),
@@ -819,7 +819,7 @@ describe("App sidebar shell", () => {
     render(<App />);
 
     fireEvent.click(screen.getByRole("button", { name: "Connection" }));
-    fireEvent.click(screen.getByRole("button", { name: "Expand session log" }));
+    fireEvent.click(screen.getByRole("button", { name: "Session log" }));
     fireEvent.click(screen.getByRole("button", { name: "Clear session log" }));
 
     expect(screen.getByText("No events captured for this session yet.")).toBeTruthy();
