@@ -23,12 +23,16 @@ It:
 - runs the normal build/test and dependency-security jobs
 - ignores pushes and pull requests that only change `graphify-out/**`
 - runs `deploy-web` only after those jobs succeed
-- deploys only on pushes to `main`
-- deploys only when the push changes files under `apps/web/**`
+- deploys on pushes to `main` when files under `apps/web/**` change
+- also deploys on manual `workflow_dispatch` runs from `main`, without requiring new web changes
 - builds `apps/web`
 - deploys the built `dist/` artifact to Cloudflare Pages
 
 This keeps the deploy visible in the same GitHub commit checks as the rest of the pipeline while still gating production on the existing repository test and dependency-security checks.
+
+To deploy manually, open [Actions → CI/CD](https://github.com/iamseki/btc-network/actions/workflows/cicd.yml), choose **Run workflow**, select **main**, and run it. The workflow runs build/tests and security checks before deploying the current main commit. Failed, skipped or cancelled verification jobs block deployment; cancelling the workflow also blocks it. Other branches and pull requests cannot deploy.
+
+The deploy condition explicitly handles the skipped `web-changes` job on manual runs. Run `python3 scripts/test_deploy_gate.py` after changing that condition; CI runs the same gate regression check.
 
 ## GitHub Repository Setup
 
