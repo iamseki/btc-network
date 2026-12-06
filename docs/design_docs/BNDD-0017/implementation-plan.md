@@ -1,6 +1,6 @@
 # BNDD-0017 execution plan
 
-This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 the owner authorized phase 1: “ok so lets start phase 01 and let me know when I have to give feedback”. UI-01 through UI-12 have received approval, including Chain Height round 1. UI-13, Block Explorer, is ready for feedback; UI-14 remains pending. The gold-shine interaction review (UI-16) remains deferred to the end. Authorization to implement does not approve the resulting visual design or later interfaces.
+This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 the owner authorized phase 1: “ok so lets start phase 01 and let me know when I have to give feedback”. UI-01 through UI-13 have received approval, including Block Explorer round 1. UI-14 remains pending. The gold-shine interaction review (UI-16) remains deferred to the end. Authorization to implement does not approve the resulting visual design or later interfaces.
 
 **Human feedback is required for every interface change.** Work on one review unit at a time, incorporate the owner's feedback, and wait for explicit approval of that unit before implementing the next page or shared interface. Acceptance of the overall plan is not blanket approval of subsequent designs.
 
@@ -9,6 +9,7 @@ This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 t
 - [Progress](#progress)
 - [Human feedback cycle](#human-feedback-cycle)
 - [Page and interface review queue](#page-and-interface-review-queue)
+- [Deferred Block Explorer visualization](#deferred-block-explorer-visualization)
 - [Feedback record](#feedback-record)
 - [Phase 0: design and execution review](#phase-0-design-and-execution-review)
 - [Phase 1: design system and representative page](#phase-1-design-system-and-representative-page)
@@ -25,7 +26,7 @@ This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 t
 | --- | --- | --- | --- | --- |
 | 0. Design and execution review | accepted | 2026-12-05 | feat/BNDD-0017-design-system | Owner gave phase 1 go-ahead after documentation and feedback workflow |
 | 1. Design system and representative page | complete | 2026-12-05 | [PR #42](https://github.com/iamseki/btc-network/pull/42) | UI-01 approved and merged into main |
-| 2. Remaining pages and shell | in_progress | 2026-12-06 | local main, after approved UI-12 `cbb9d37` | UI-13 Block Explorer round 1 ready for feedback; local commits only, UI-14 pending |
+| 2. Remaining pages and shell | in_progress | 2026-12-06 | local main, approved UI-13 `4283240` | UI-13 round 1 approved; local commits only, UI-14 pending |
 | 3. R3F comparison and conditional migration | pending | 2026-12-05 | — | Replacement requires feature-parity and GPU evidence |
 | 4. Educational architecture conventions | pending | 2026-12-05 | — | Boundaries and conventions only; no lesson implementation |
 | 5. Final interaction polish | pending | 2026-12-05 | — | UI-16: one-shot gold shine after activation; implement last and request feedback |
@@ -46,7 +47,7 @@ Technical fixes within the current unit can proceed without asking about each co
 
 ## Page and interface review queue
 
-This is the sequence after plan acceptance. UI-01 round 2, UI-02 round 4, UI-03 round 2, UI-04 round 1, UI-05 round 7, UI-06 round 1, UI-07 round 1, UI-08 round 1, UI-09 round 1, UI-10 round 2, UI-11 round 4 and UI-12 round 1 are approved; remaining interfaces do not inherit visual approval. Each row is a separate feedback checkpoint, not a batch to implement together. Interface approval does not authorize merging PRs or starting all remaining interfaces together.
+This is the sequence after plan acceptance. UI-01 round 2, UI-02 round 4, UI-03 round 2, UI-04 round 1, UI-05 round 7, UI-06 round 1, UI-07 round 1, UI-08 round 1, UI-09 round 1, UI-10 round 2, UI-11 round 4, UI-12 round 1 and UI-13 round 1 are approved; remaining interfaces do not inherit visual approval. Each row is a separate feedback checkpoint, not a batch to implement together. Interface approval does not authorize merging PRs or starting all remaining interfaces together.
 
 | Order / ID | Review unit | Main feedback focus | Review status |
 | --- | --- | --- | --- |
@@ -62,7 +63,7 @@ This is the sequence after plan acceptance. UI-01 round 2, UI-02 round 4, UI-03 
 | 10 / UI-10 | Connection page | Approved open handshake flow, five-second browser effect and single log toggle | approved |
 | 11 / UI-11 | Peer Tools page | Approved open actions, waiting effects and single pagination footer | approved |
 | 12 / UI-12 | Chain Height page | Approved open scan progress, retained snapshot and waiting effect | approved |
-| 13 / UI-13 | Block Explorer page | Lookup/download actions, validation and block details | ready_for_feedback |
+| 13 / UI-13 | Block Explorer page | Approved open lookup/download forms, validation and waiting effects | approved |
 | 14 / UI-14 | Latest Snapshot overlay | Overlay framing, dismissal, replay labeling and navigation | pending |
 | 15 / UI-15 | R3F globe candidate, if justified | Feature parity, visual layers, interaction, accessibility and measured performance | pending |
 | 16 / UI-16 | Final button and icon activation shine | Smooth, visible, one-shot gold-coin glint after activation; timing, restraint and reduced motion | pending |
@@ -70,6 +71,12 @@ This is the sequence after plan acceptance. UI-01 round 2, UI-02 round 4, UI-03 
 Use `in_progress` during implementation, `ready_for_feedback` when presented, `changes_requested` while revising, and `approved` only after explicit human approval. If the R3F candidate is rejected on evidence or feedback, record that outcome instead of forcing adoption. Any other new shared component treatment, visualization effect or future lesson interface must receive its own queue entry and feedback cycle.
 
 The first page establishes a candidate design language. Later feedback can refine it; do not copy an early design across the remaining website before those pages are reviewed. An earlier approved page may need a separately reviewed follow-up when a later decision improves a shared convention.
+
+## Deferred Block Explorer visualization
+
+Owner request, 2026-12-06: explore a richer visualization of the chain of blocks using retro game-like scenes and interactions. Start from the latest visible block and let users explore its links to earlier blocks to understand the chain. Keep the distinction between retrieved data and any illustrative simulation clear.
+
+This is future work only, outside the current refactor queue. The owner approved the existing UI-13 interface without requiring this addition now. Define a separate design, execution plan and human review checkpoint when the follow-up is authorized; no renderer, data-fetching strategy or dependency choice is decided here.
 
 ## Feedback record
 
@@ -188,6 +195,8 @@ UI-12, round 1 result, 2026-12-06: replaced Chain Height card/metric/hash frames
 UI-12 approval and UI-13 authorization, 2026-12-06: owner said “approved, next one” after reviewing Chain Height (`cbb9d37`). Approve UI-12 round 1 and start Block Explorer only. Fetched origin; local main is twenty commits ahead with no remote work missing. Carry forward open sections, pixel headings/icons, equal 184px by 44px actions, five-second browser previews, shared pending effects, independent inline errors and no duplicate completion badges. Preserve lookup/download payloads, suggested/editable host paths, returned hashes/bytes and native file behavior. Use standard HTML hash constraints for immediate feedback while keeping backend validation authoritative. Distinguish simulated browser results from desktop file writes; no real download is executed during verification. Opt Block Explorer into the approved session-log theme. Keep UI-14/UI-16 pending, commit locally without push/PR and present UI-13 for feedback.
 
 UI-13, round 1 result, 2026-12-06: replaced nested cards and repeated node context with open Lookup/Download forms, short pixel headings/glyphs, functional result metrics and quiet detail rows. Both game controls stay 184px by 44px while pending; download's accessible name includes its visible Download Block label and host-path purpose. Both forms check the shared required 64-hex hash using native HTML constraints, without truncating pasted input or adding protocol parsing. Independent inline failures clear only on that action's retry; the other action stays available. Preserved exact request payloads, suggested-path updates, editable custom paths, returned hashes/counts/bytes and existing event logging. Results from an edited hash are explicitly marked; no redundant visible completion badge is added. Both browser mocks wait 5000ms and reuse the independent pixel-packet effect, static under reduced motion; unsigned mock seeds keep counts/sizes nonnegative. The page distinguishes simulated browser results from real desktop host writes. No native adapter/Rust changes or actual file downloads were performed. Block Explorer completes the four peer pages' opt-in to the approved log theme. Verification: all 166 frontend tests / 27 files and production/demo builds passed. Tests cover both invalid-hash guards, pending action independence/cleanup, unavailable callbacks, returned-hash attribution, independent failure/retry handling, exact mock five-second timing and custom paths. Chromium at 1440/900/390/320px passed empty/pending/result states, invalid/empty/overlong hash rejection without truncation, keyboard lookup/download submission, equal button sizing/pixel fonts, moving packets at 1440/320 and static reduced motion at 900/390, long paths/hash wrapping, previous-hash attribution, single log toggle/Clear and no document overflow/page exceptions. Inspected artifacts/BNDD-0017/ui13-{result-1440,pending-320,result-320}.png; empty/pending/result previews exist at all widths, and ui13-actions-1440.webm records the interaction. Graphify refreshed AST relationships; generated files remain outside the commit. Existing chart-size/bundle warnings remain. Live peers, native Tauri/WebView file writes and other browser engines were not exercised; failure/retry paths are covered by render/App integration tests. Decision: ready for human feedback, local commit only without push/PR; UI-14/UI-16 remain pending.
+
+UI-13 approval and deferred visualization request, 2026-12-06: owner approved Block Explorer round 1 (`4283240`) and asked to note a richer retro game-like visualization with interactions to understand the block chain, starting from the latest visible block. Explicitly deferred implementation: “dont need to do that right now, this one is approved”. Recorded the follow-up above and promoted UI-13 to an approved design reference. Documentation only; the previous 166-test/build/browser evidence remains the technical baseline. UI-14 stays pending; this message does not start the next interface. No push or PR.
 
 ## Phase 0: design and execution review
 
