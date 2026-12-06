@@ -815,6 +815,26 @@ describe("App sidebar shell", () => {
     ).toHaveLength(2);
   });
 
+  it("keeps peer-tool failures independent and clears each error on retry", async () => {
+    mockPing.mockRejectedValueOnce(new Error("ping timed out")).mockResolvedValueOnce({ node: "seed.bitnodes.io:8333", nonce: "0x1234", echoedNonce: "0x1234" });
+    mockGetAddr.mockRejectedValueOnce(new Error("address request failed")).mockResolvedValueOnce({ node: "seed.bitnodes.io:8333", addresses: [{ address: "192.0.2.1", network: "ipv4", port: 8333 }] });
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Peer Tools" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ping seed.bitnodes.io:8333" }));
+    await screen.findAllByText("Ping failed: ping timed out");
+    fireEvent.click(screen.getByRole("button", { name: "Fetch Peer Addresses seed.bitnodes.io:8333" }));
+    await screen.findAllByText("Peer address fetch failed: address request failed");
+    expect(screen.getAllByRole("alert")).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "Ping seed.bitnodes.io:8333" }));
+    await screen.findAllByText("0x1234");
+    expect(screen.getAllByRole("alert")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Fetch Peer Addresses seed.bitnodes.io:8333" }));
+    await screen.findByText("192.0.2.1");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(mockPing).toHaveBeenLastCalledWith("seed.bitnodes.io:8333");
+    expect(mockGetAddr).toHaveBeenLastCalledWith("seed.bitnodes.io:8333");
+  });
+
   it("clears the session log from the global panel", () => {
     render(<App />);
 

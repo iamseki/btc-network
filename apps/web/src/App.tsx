@@ -130,8 +130,10 @@ export function App() {
 
   const [lastPing, setLastPing] = useState<PingResult | null>(null);
   const [isPinging, setIsPinging] = useState(false);
+  const [pingError, setPingError] = useState<string | null>(null);
   const [lastAddrResult, setLastAddrResult] = useState<AddrResult | null>(null);
   const [isGettingAddr, setIsGettingAddr] = useState(false);
+  const [addrError, setAddrError] = useState<string | null>(null);
 
   const [lastBlockHeight, setLastBlockHeight] = useState<LastBlockHeightResult | null>(null);
   const [lastBlockHeightProgress, setLastBlockHeightProgress] =
@@ -408,6 +410,7 @@ export function App() {
 
   async function handlePing() {
     setIsPinging(true);
+    setPingError(null);
     pushEvent("info", `Sending ping to ${node}`);
 
     try {
@@ -416,6 +419,7 @@ export function App() {
       pushEvent("info", `Ping complete. Echoed nonce: ${result.echoedNonce}`);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
+      setPingError(message);
       pushEvent("error", `Ping failed: ${message}`);
     } finally {
       setIsPinging(false);
@@ -424,6 +428,7 @@ export function App() {
 
   async function handleGetAddr() {
     setIsGettingAddr(true);
+    setAddrError(null);
     pushEvent("info", `Fetching peer addresses from ${node}`);
 
     try {
@@ -432,6 +437,7 @@ export function App() {
       pushEvent("info", `Received ${result.addresses.length} peer addresses`);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
+      setAddrError(message);
       pushEvent("error", `Peer address fetch failed: ${message}`);
     } finally {
       setIsGettingAddr(false);
@@ -792,6 +798,8 @@ export function App() {
                   lastAddrResult={lastAddrResult}
                   isPinging={isPinging}
                   isGettingAddr={isGettingAddr}
+                  pingError={pingError}
+                  addrError={addrError}
                   onPing={handlePing}
                   onGetAddr={handleGetAddr}
                 />
@@ -826,7 +834,7 @@ export function App() {
 
             {showsNodeContext ? (
               <SessionLogPanel
-                observatory={selectedPage === "connection"}
+                observatory={selectedPage === "connection" || selectedPage === "peer-tools"}
                 events={events}
                 isOpen={isSessionLogOpen}
                 onToggle={() => setIsSessionLogOpen((current) => !current)}

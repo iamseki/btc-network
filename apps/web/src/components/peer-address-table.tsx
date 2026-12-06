@@ -1,11 +1,10 @@
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { useState } from "react";
 
 import type { PeerAddress } from "@/lib/api/types";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Combobox } from "@/components/ui/combobox";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import {
   Table,
   TableBody,
@@ -45,152 +44,62 @@ export function PeerAddressTable({ addresses }: PeerAddressTableProps) {
   const rangeStart = sortedAddresses.length === 0 ? 0 : startIndex + 1;
   const rangeEnd = sortedAddresses.length === 0 ? 0 : startIndex + paginatedAddresses.length;
 
+  function toggleSort(column: SortColumn) {
+    setSortDirection(sortColumn === column && sortDirection === "asc" ? "desc" : "asc");
+    setSortColumn(column);
+    setCurrentPage(1);
+  }
+
   return (
-    <Card className="border-border/80 bg-background/75">
-      <CardHeader className="space-y-4 border-b border-border/70 bg-muted/20">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
-            <div className="space-y-2">
-              <div className="flex items-center gap-3">
-                <CardTitle className="font-mono text-lg tracking-[0.18em] text-foreground">
-                  Peer Address Directory
-                </CardTitle>
-                <Badge variant="muted">{addresses.length} discovered</Badge>
-              </div>
-              <CardDescription>
-                A compact shadcn-style data panel with fixed pagination so large peer rosters stay
-                readable.
-              </CardDescription>
-            </div>
+    <div className="peer-address-directory min-w-0 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="font-mono text-xs text-muted-foreground">Rows</span>
+          <Combobox label="Rows per page" options={PAGE_SIZE_OPTIONS.map(option => ({ value: String(option), label: String(option) }))} value={String(pageSize)} onValueChange={value => { setPageSize(Number(value)); setCurrentPage(1); }} />
+        </div>
+        <p className="font-mono text-xs tabular-nums text-muted-foreground">Showing {rangeStart}-{rangeEnd} of {sortedAddresses.length}</p>
+      </div>
 
-            <div className="flex items-center gap-3">
-              <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Rows</span>
-              <div
-                className="flex items-center rounded-[6px] border border-border bg-background/80 p-1"
-                role="group"
-                aria-label="Rows per page"
-              >
-                {PAGE_SIZE_OPTIONS.map((option) => (
-                  <Button
-                    key={option}
-                    type="button"
-                    size="sm"
-                    variant={pageSize === option ? "secondary" : "ghost"}
-                    className="min-w-11"
-                    onClick={() => {
-                      setPageSize(option);
-                      setCurrentPage(1);
-                    }}
-                  >
-                    {option}
-                  </Button>
+      {addresses.length === 0 ? (
+        <p role="status" className="text-sm text-muted-foreground">No peer addresses yet.</p>
+      ) : (
+        <div role="region" aria-label="Peer address directory" tabIndex={0} className="panel-scrollbar max-h-[26rem] overflow-auto">
+          <Table className="table-fixed">
+            <caption className="sr-only">Discovered peer addresses</caption>
+            <TableHeader className="sticky top-0 z-10 bg-background/95">
+              <tr>
+                {(["network", "address", "port"] as const).map(column => (
+                  <TableHead key={column} className={column === "network" ? "w-28" : column === "port" ? "w-20" : undefined} aria-sort={sortColumn === column ? sortDirection === "asc" ? "ascending" : "descending" : "none"}>
+                    <SortHeader column={column} label={column === "network" ? "Network" : column === "address" ? "Address" : "Port"} activeColumn={sortColumn} direction={sortDirection} onToggle={toggleSort} />
+                  </TableHead>
                 ))}
-              </div>
-            </div>
-          </div>
+              </tr>
+            </TableHeader>
+            <TableBody>
+              {paginatedAddresses.map(entry => (
+                <TableRow key={`${entry.network}-${entry.address}-${entry.port}`}>
+                  <TableCell className="text-muted-foreground">{entry.network}</TableCell>
+                  <TableCell className="break-all font-mono text-platinum">{entry.address}</TableCell>
+                  <TableCell className="font-mono text-platinum">{entry.port}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </div>
+      )}
 
-        <div className="flex flex-col gap-3 text-xs uppercase tracking-[0.2em] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            Showing {rangeStart}-{rangeEnd} of {sortedAddresses.length}
-          </p>
-          <div className="flex items-center gap-2">
-            <span>Page {safeCurrentPage} of {totalPages}</span>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-              disabled={safeCurrentPage === 1}
-            >
-              Previous
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
-              disabled={safeCurrentPage === totalPages}
-            >
-              Next
-            </Button>
-          </div>
+      <nav aria-label="Peer address pages" className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-mono text-xs tabular-nums text-muted-foreground">Page {safeCurrentPage} of {totalPages}</p>
+        <div className="flex items-center gap-2">
+          <Button type="button" variant="ghost" size="icon" aria-label="Previous page" onClick={() => setCurrentPage(page => Math.max(1, page - 1))} disabled={safeCurrentPage === 1}>
+            <PixelIcon name="chevronLeft" className="size-4" />
+          </Button>
+          <Button type="button" variant="secondary" size="icon" aria-label="Next page" onClick={() => setCurrentPage(page => Math.min(totalPages, page + 1))} disabled={safeCurrentPage === totalPages}>
+            <PixelIcon name="chevronRight" className="size-4" />
+          </Button>
         </div>
-      </CardHeader>
-
-      <CardContent className="p-0">
-        {addresses.length === 0 ? (
-          <div className="px-6 py-10 text-sm text-muted-foreground">No peer addresses yet.</div>
-        ) : (
-          <>
-            <div className="panel-scrollbar max-h-[26rem] overflow-auto">
-              <Table>
-                <TableHeader className="sticky top-0 z-10 bg-muted/95 backdrop-blur-sm">
-                  <tr>
-                    <TableHead>
-                      <SortHeader
-                        column="network"
-                        label="Network"
-                        activeColumn={sortColumn}
-                        direction={sortDirection}
-                        onToggle={(column) => {
-                          const nextDirection =
-                            sortColumn === column && sortDirection === "asc" ? "desc" : "asc";
-                          setSortColumn(column);
-                          setSortDirection(nextDirection);
-                          setCurrentPage(1);
-                        }}
-                      />
-                    </TableHead>
-                    <TableHead>
-                      <SortHeader
-                        column="address"
-                        label="Address"
-                        activeColumn={sortColumn}
-                        direction={sortDirection}
-                        onToggle={(column) => {
-                          const nextDirection =
-                            sortColumn === column && sortDirection === "asc" ? "desc" : "asc";
-                          setSortColumn(column);
-                          setSortDirection(nextDirection);
-                          setCurrentPage(1);
-                        }}
-                      />
-                    </TableHead>
-                    <TableHead>
-                      <SortHeader
-                        column="port"
-                        label="Port"
-                        activeColumn={sortColumn}
-                        direction={sortDirection}
-                        onToggle={(column) => {
-                          const nextDirection =
-                            sortColumn === column && sortDirection === "asc" ? "desc" : "asc";
-                          setSortColumn(column);
-                          setSortDirection(nextDirection);
-                          setCurrentPage(1);
-                        }}
-                      />
-                    </TableHead>
-                  </tr>
-                </TableHeader>
-                <TableBody>
-                  {paginatedAddresses.map((entry) => (
-                    <TableRow key={`${entry.network}-${entry.address}-${entry.port}`}>
-                      <TableCell className="text-muted-foreground">{entry.network}</TableCell>
-                      <TableCell className="break-all font-mono text-foreground">
-                        {entry.address}
-                      </TableCell>
-                      <TableCell className="font-mono text-foreground">{entry.port}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </>
-        )}
-      </CardContent>
-    </Card>
+      </nav>
+    </div>
   );
 }
 
@@ -208,20 +117,12 @@ function SortHeader({ column, label, activeColumn, direction, onToggle }: SortHe
   return (
     <button
       type="button"
-      className="group inline-flex cursor-pointer items-center gap-2 text-left text-[11px] uppercase tracking-[0.22em] text-inherit transition-colors hover:text-foreground"
+      className="peer-address-sort inline-flex min-h-11 cursor-pointer items-center gap-2 text-left text-inherit transition-colors hover:text-foreground"
       onClick={() => onToggle(column)}
       aria-label={`Sort by ${label}`}
     >
       <span>{label}</span>
-      {isActive ? (
-        direction === "asc" ? (
-          <ArrowUp className="h-3.5 w-3.5 transition-colors group-hover:text-foreground" />
-        ) : (
-          <ArrowDown className="h-3.5 w-3.5 transition-colors group-hover:text-foreground" />
-        )
-      ) : (
-        <ArrowUpDown className="h-3.5 w-3.5 opacity-60 transition-all group-hover:opacity-100 group-hover:text-foreground" />
-      )}
+      <PixelIcon name={isActive ? "chevronRight" : "chevronsUpDown"} className={`size-3 shrink-0 ${isActive ? direction === "asc" ? "-rotate-90 text-primary" : "rotate-90 text-primary" : "text-platinum"}`} />
     </button>
   );
 }

@@ -1,0 +1,68 @@
+.peer-tools-page .peer-tools-title {
+  font: 12px/1.8 var(--font-display);
+  color: var(--color-platinum-strong);
+}
+
+.peer-tools-page .peer-tools-section-title {
+  font: 10px/1.8 var(--font-display);
+  color: var(--color-primary);
+}
+
+.peer-tools-page [data-slot="button"].peer-tools-action {
+  font: 8px/1.8 var(--font-display);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.peer-tools-page .peer-tools-notice {
+  border-left: 2px solid var(--color-destructive);
+  padding-left: 1rem;
+}
+
+.peer-tools-page .peer-tools-source {
+  overflow-wrap: anywhere;
+}
+
+.peer-tools-page .peer-ping-result {
+  gap: 1.5rem;
+}
+
+.peer-tools-page .peer-ping-result > div {
+  min-width: 0;
+  display: block;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.peer-tools-page .peer-ping-result dd {
+  margin-top: 0.5rem;
+  color: var(--color-platinum);
+}
+
+.peer-tools-page .peer-address-sort {
+  font: 8px/1.8 var(--font-display);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.peer-tools-page .peer-address-directory th,
+.peer-tools-page .peer-address-directory td {
+  padding: 0.75rem 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .peer-tools-page .peer-tools-title {
+    font-size: 16px;
+  }
+
+  .peer-tools-page .peer-ping-result {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .peer-tools-page .peer-address-directory th,
+  .peer-tools-page .peer-address-directory td {
+    padding-inline: 0.75rem;
+  }
+}

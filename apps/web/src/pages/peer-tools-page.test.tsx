@@ -118,7 +118,8 @@ describe("PeerToolsPage", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "25" }));
+    fireEvent.click(screen.getByRole("combobox", { name: "Rows per page" }));
+    fireEvent.click(screen.getByRole("option", { name: "25" }));
 
     expect(screen.getByText("172.16.0.12")).toBeTruthy();
     expect(screen.getByText("Showing 1-12 of 12")).toBeTruthy();
@@ -179,6 +180,7 @@ describe("PeerToolsPage", () => {
       .map((row) => row.textContent);
     expect(rowsAfterNetworkDesc[0]).toContain("torv3");
     expect(rowsAfterNetworkDesc[2]).toContain("ipv4");
+    expect(screen.getByRole("columnheader", { name: /Network/ }).getAttribute("aria-sort")).toBe("descending");
   });
 
   it("shows the empty address state without rendering the table", () => {
@@ -200,5 +202,42 @@ describe("PeerToolsPage", () => {
     expect(screen.getByText("No peer addresses yet.")).toBeTruthy();
     expect(screen.getByRole("button", { name: /previous/i }).hasAttribute("disabled")).toBe(true);
     expect(screen.getByRole("button", { name: /next/i }).hasAttribute("disabled")).toBe(true);
+  });
+
+  it("keeps the other action available while one request is pending", () => {
+    const props = { node: "peer.example:8333", lastPing: null, lastAddrResult: null, onPing: vi.fn(), onGetAddr: vi.fn() };
+    const { rerender } = render(<PeerToolsPage {...props} isPinging isGettingAddr={false} />);
+    expect(screen.getByText("Waiting for ping response.").getAttribute("role")).toBe("status");
+    expect(screen.getByRole("button", { name: "Ping peer.example:8333" }).hasAttribute("disabled")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Fetch Peer Addresses peer.example:8333" }));
+    expect(props.onGetAddr).toHaveBeenCalledTimes(1);
+    rerender(<PeerToolsPage {...props} isPinging={false} isGettingAddr />);
+    expect(screen.getByText("Waiting for peer addresses.").getAttribute("role")).toBe("status");
+    fireEvent.click(screen.getByRole("button", { name: "Ping peer.example:8333" }));
+    expect(props.onPing).toHaveBeenCalledTimes(1);
+  });
+
+  it("retains and identifies the previous response when a refresh fails", () => {
+    render(<PeerToolsPage node="new-peer.example:8333" lastPing={{ node: "old-peer.example:8333", nonce: "0x1234", echoedNonce: "0x1234" }} lastAddrResult={null} isPinging={false} pingError="timed out" onPing={vi.fn()} onGetAddr={vi.fn()} />);
+    expect(screen.getByRole("alert").textContent).toContain("Ping failed: timed out");
+    expect(screen.getByText("old-peer.example:8333").parentElement?.textContent).toContain("Previous result from");
+    expect(screen.getAllByText("0x1234")).toHaveLength(2);
+  });
+
+  it("disables address discovery when no callback is supplied", () => {
+    render(<PeerToolsPage node="peer.example:8333" lastPing={null} lastAddrResult={null} isPinging={false} onPing={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Fetch Peer Addresses peer.example:8333" }).hasAttribute("disabled")).toBe(true);
+  });
+
+  it("clamps the current page when a new address result is smaller", () => {
+    const props = { node: "peer.example:8333", lastPing: null, isPinging: false, onPing: vi.fn(), onGetAddr: vi.fn() };
+    const addresses = Array.from({ length: 12 }, (_, index) => ({ address: `10.0.0.${index + 1}`, network: "ipv4" as const, port: 8333 }));
+    const { rerender } = render(<PeerToolsPage {...props} lastAddrResult={{ node: props.node, addresses }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(screen.getByText("Page 2 of 2")).toBeTruthy();
+    rerender(<PeerToolsPage {...props} lastAddrResult={{ node: props.node, addresses: addresses.slice(0, 2) }} />);
+    expect(screen.getByText("Showing 1-2 of 2")).toBeTruthy();
+    expect(screen.getByText("Page 1 of 1")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Peer address directory" }).getAttribute("tabindex")).toBe("0");
   });
 });
