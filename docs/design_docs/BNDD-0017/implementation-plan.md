@@ -28,7 +28,7 @@ This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 t
 | 1. Design system and representative page | complete | 2026-12-05 | [PR #42](https://github.com/iamseki/btc-network/pull/42) | UI-01 approved and merged into main |
 | 2. Remaining pages and shell | complete | 2026-12-06 | local main, approved UI-14 `e41c30e` | UI-02 through UI-14 individually approved; native WebView verification remains unperformed |
 | 3. R3F comparison and conditional migration | in_progress | 2026-12-06 | local main, approved integration `77beab7` | UI-15 visual review approved; phase remains in progress for outstanding hardware/browser/WebView verification |
-| 4. Educational architecture conventions | pending | 2026-12-05 | — | Boundaries and conventions only; no lesson implementation |
+| 4. Educational architecture conventions | complete | 2026-12-06 | local main, after `d566568` | Agent guidance documents deterministic local simulation models, provenance, adapter boundaries and dependency criteria; no lesson implementation |
 | 5. Final interaction polish | pending | 2026-12-05 | — | UI-16: one-shot gold shine after activation; implement last and request feedback |
 
 ## Human feedback cycle
@@ -219,6 +219,9 @@ UI-15, round 2 result, 2026-12-06: integrated the approved generic R3F country-r
 
 
 UI-15 round 2 approval, 2026-12-06: owner explicitly replied “approved” to the integrated application renderer (`77beab7`). Mark UI-15 approved and retain the reviewed platinum racks, gold selection, real aggregate/replay adapter, native data controls and rendering lifecycle as accepted conventions. This approves the visible integration; it does not supply physical GPU/mobile, genuine hidden-tab, cross-browser/WebView or long-run resource evidence. Phase 3 retains those verification gaps. The next planned work is phase 4, documentation of educational architecture conventions; UI-16 activation shine follows that documentation and requires its own human review. No subsequent interface is approved or implemented by this record. Local documentation commit only; no push/PR.
+
+
+Phase 4 result and UI-16 authorization, 2026-12-06: after UI-15 approval was recorded (`d566568`), the owner said “go ahead” to the next planned architecture documentation and final activation-shine work. Added future education conventions to frontend-architecture.md and its agent-doc routing: local deterministic state/actions, explicit seed/time inputs, rendering from state, visible simulation provenance, isolated live adapters/protocol parsing, textual/keyboard/reduced-motion alternatives and concrete criteria for Motion/React Flow. Created no feature scaffold, dependency or lesson UI. Phase 4 documentation is complete. Proceed to UI-16 as the final bounded visual unit, with one smooth gold-to-pale activation pass, shared mouse/touch/keyboard behavior, rapid-restart/cleanup and reduced-motion checks, then request human feedback. UI-15 hardware/browser/WebView gaps remain recorded independently.
 
 ## Phase 0: design and execution review
 

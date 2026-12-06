@@ -12,6 +12,7 @@ Compact routing docs for coding agents.
 
 - Frontend shell or page task: `frontend-architecture.md`, [design-system pilot](./frontend-design-system.md) for BNDD-0017 work, then the specific page or component
 - Analytics UI refinement: `frontend-architecture.md`; read [BNDD-0006](../design_docs/BNDD-0006/BNDD-0006.md) and [BNDD-0007](../design_docs/BNDD-0007/BNDD-0007.md) only for product shape, deployment, or storage-adapter changes
+- Future educational lesson or simulation: [education boundaries](./frontend-architecture.md#future-educational-experiences), then its separately approved design; keep simulation models isolated from observed analytics
 - Frontend API or runtime task: `architecture-decisions.md`, then `apps/web/src/lib/api/`
 - Shared Rust protocol or session task: `architecture-decisions.md`, then the target module and its tests
 - Desktop bridge task: `architecture-decisions.md`, then `apps/desktop/src-tauri/src/commands.rs`

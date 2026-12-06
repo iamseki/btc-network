@@ -90,6 +90,20 @@ Current real desktop-backed commands:
 
 These commands are implemented in the desktop shell and mapped from the shared Rust client workflow layer in `crates/btc-network/src/client/peer.rs`.
 
+## Future educational experiences
+
+BNDD-0017 phase 4 defines placement and boundaries only. Create `src/features/education/` when the first separately approved lesson is implemented; do not create empty directories, a lesson registry or a global store now.
+
+A lesson owns its local state and explicit actions. Start with `useState`; use a pure `useReducer` when several actions affect the same model. Given the same initial state and action sequence, the model must produce the same result. Supply any seed or elapsed-time step explicitly rather than reading randomness, clocks or live clients inside state transitions. Rendering and animation consume model state; an animation finishing does not establish a Bitcoin protocol fact. Test meaningful state transitions independently of the renderer.
+
+Keep protocol parsing and authoritative validation in Rust, transport and API calls behind `lib/api/`, and observed aggregate orchestration in analytics. Reuse neutral UI, visualization and rendering components for presentation. A lesson model must not import live analytics clients, Tauri APIs or protocol parsers. An explicit setup adapter may pass a bounded immutable snapshot into a simulation; simulated outcomes must never update observed analytics or invoke peer actions implicitly.
+
+Use `DataProvenance kind="simulation"` visibly beside the experience, including when seeded from observed aggregates. Explain what is illustrative, what the inputs represent and which outcomes are simulated. Keep demo replay, simulation and observed measurements distinct. Shared country/ASN, discovery and co-occurrence do not prove peer connections; observed edges require a real observation contract with source/time bounds. Provide readable state/step descriptions, native keyboard controls and a reduced-motion presentation alongside any scene.
+
+Start fixed sequences and small diagrams with existing HTML/SVG and CSS. Consider Motion only when an approved lesson needs coordinated transitions that existing CSS cannot maintain simply. Consider React Flow only for a concrete interaction requiring a navigable or editable node/edge diagram beyond a small fixed sequence. Before adding either, inspect the dependency, obtain installation authorization and compare payload, accessibility and interaction costs against the implemented workload. Neither dependency is installed for these conventions.
+
+Handshake lessons, propagation simulations, challenges, achievements and richer retro block-chain exploration remain separate future work with their own design and human feedback checkpoints. These conventions authorize no lesson UI or dependency installation.
+
 ## Initial Pages
 
 These pages map directly to the current CLI commands in `apps/cli/src/main.rs`.
