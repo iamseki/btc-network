@@ -55,6 +55,22 @@
   padding: 0.75rem 0.5rem;
 }
 
+.peer-tools-page .peer-address-footer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+}
+
+@media (max-width: 639px) {
+  .peer-tools-page .peer-address-footer .retro-combobox-trigger[data-variant="subtle"] {
+    min-width: 56px;
+    gap: 4px;
+    padding-inline: 6px;
+    font-size: 11px;
+  }
+}
+
 @media (min-width: 640px) {
   .peer-tools-page .peer-tools-title {
     font-size: 16px;
@@ -67,5 +83,9 @@
   .peer-tools-page .peer-address-directory th,
   .peer-tools-page .peer-address-directory td {
     padding-inline: 0.75rem;
+  }
+
+  .peer-tools-page .peer-address-footer {
+    gap: 12px;
   }
 }

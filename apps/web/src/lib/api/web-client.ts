@@ -143,16 +143,21 @@ function sanitizeOutputPath(path: string | undefined, hash: string): string {
 }
 
 function makePeerAddresses(node: string): AddrResult["addresses"] {
-  const seed = seedFromText(node);
-  const octet2 = ((seed >> 8) % 253) + 1;
-  const octet3 = ((seed >> 16) % 253) + 1;
-  const octet4 = ((seed >> 24) % 253) + 1;
+  const seed = seedFromText(node) >>> 0;
+  const octet2 = ((seed >>> 8) % 253) + 1;
+  const octet3 = ((seed >>> 16) % 253) + 1;
+  const octet4 = ((seed >>> 24) % 253) + 1;
   const ipv6Suffix = (seed & 0xffff).toString(16);
 
   return [
     { address: `34.${octet2}.${octet3}.${octet4}`, port: 8333, network: "ipv4" },
     { address: `2001:db8::${ipv6Suffix}`, port: 8333, network: "ipv6" },
     { address: "v26qxw6b6h3v6x2n.onion", port: 8333, network: "torv3" },
+    ...Array.from({ length: 47 }, (_, index) => ({
+      address: `192.0.2.${index + 1}`,
+      port: 8333,
+      network: "ipv4" as const,
+    })),
   ];
 }
 

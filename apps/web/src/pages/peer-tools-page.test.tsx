@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PeerToolsPage } from "./peer-tools-page";
@@ -123,7 +123,7 @@ describe("PeerToolsPage", () => {
 
     expect(screen.getByText("172.16.0.12")).toBeTruthy();
     expect(screen.getByText("Showing 1-12 of 12")).toBeTruthy();
-    expect(screen.getByText("Page 1 of 1")).toBeTruthy();
+    expect(screen.queryByText(/Page \d+ of \d+/)).toBeNull();
   });
 
   it("sorts the address table by clicking the column headers", () => {
@@ -246,10 +246,31 @@ describe("PeerToolsPage", () => {
     const addresses = Array.from({ length: 12 }, (_, index) => ({ address: `10.0.0.${index + 1}`, network: "ipv4" as const, port: 8333 }));
     const { rerender } = render(<PeerToolsPage {...props} lastAddrResult={{ node: props.node, addresses }} />);
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
-    expect(screen.getByText("Page 2 of 2")).toBeTruthy();
+    expect(screen.getByText("Showing 11-12 of 12")).toBeTruthy();
     rerender(<PeerToolsPage {...props} lastAddrResult={{ node: props.node, addresses: addresses.slice(0, 2) }} />);
     expect(screen.getByText("Showing 1-2 of 2")).toBeTruthy();
-    expect(screen.getByText("Page 1 of 1")).toBeTruthy();
+    expect(screen.queryByText(/Page \d+ of \d+/)).toBeNull();
     expect(screen.getByRole("region", { name: "Peer address directory" }).getAttribute("tabindex")).toBe("0");
   });
+  it("keeps a single footer range while paging through a 50-address example", () => {
+    const node = "peer.example:8333";
+    const addresses = Array.from({ length: 50 }, (_, index) => ({ address: `192.0.2.${index + 1}`, port: 8333, network: "ipv4" as const }));
+    render(<PeerToolsPage node={node} lastPing={null} lastAddrResult={{ node, addresses }} isPinging={false} onPing={vi.fn()} onGetAddr={vi.fn()} />);
+    const footer = screen.getByRole("navigation", { name: "Peer address pages" });
+    expect(within(footer).getByText("Showing 1-10 of 50")).toBeTruthy();
+    expect(screen.queryByText(/Page \d+ of \d+/)).toBeNull();
+    fireEvent.click(within(footer).getByRole("button", { name: "Next page" }));
+    expect(within(footer).getByText("Showing 11-20 of 50")).toBeTruthy();
+    fireEvent.click(within(footer).getByRole("combobox", { name: "Rows per page" }));
+    fireEvent.click(screen.getByRole("option", { name: "25" }));
+    expect(within(footer).getByText("Showing 1-25 of 50")).toBeTruthy();
+    fireEvent.click(within(footer).getByRole("button", { name: "Next page" }));
+    expect(within(footer).getByText("Showing 26-50 of 50")).toBeTruthy();
+    expect(within(footer).getByRole("button", { name: "Next page" }).hasAttribute("disabled")).toBe(true);
+    fireEvent.click(within(footer).getByRole("combobox", { name: "Rows per page" }));
+    fireEvent.click(screen.getByRole("option", { name: "50" }));
+    expect(within(footer).getByText("Showing 1-50 of 50")).toBeTruthy();
+    expect(within(footer).getByRole("button", { name: "Previous page" }).hasAttribute("disabled")).toBe(true);
+  });
+
 });

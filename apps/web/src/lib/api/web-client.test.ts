@@ -90,10 +90,14 @@ describe("webClient", () => {
     const result = await pending;
 
     expect(result.node).toBe("seed.bitnodes.io:8333");
-    expect(result.addresses).toHaveLength(3);
+    expect(result.addresses).toHaveLength(50);
+    expect(new Set(result.addresses.map(entry => `${entry.network}:${entry.address}:${entry.port}`)).size).toBe(50);
     expect(result.addresses[0]?.network).toBe("ipv4");
     expect(result.addresses[1]?.network).toBe("ipv6");
     expect(result.addresses[2]?.network).toBe("torv3");
+    for (const entry of result.addresses.filter(entry => entry.network === "ipv4")) {
+      expect(entry.address.split(".").every(part => /^\d+$/.test(part) && Number(part) <= 255)).toBe(true);
+    }
   });
 
   it.each(["ping", "getAddr"] as const)("keeps the mock %s request pending for five seconds", async (operation) => {

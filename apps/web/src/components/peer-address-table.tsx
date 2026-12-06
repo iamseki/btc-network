@@ -52,11 +52,6 @@ export function PeerAddressTable({ addresses }: PeerAddressTableProps) {
 
   return (
     <div className="peer-address-directory min-w-0 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="font-mono text-xs tabular-nums text-muted-foreground">Showing {rangeStart}-{rangeEnd} of {sortedAddresses.length}</p>
-        <p className="font-mono text-xs tabular-nums text-muted-foreground">Page {safeCurrentPage} of {totalPages}</p>
-      </div>
-
       {addresses.length === 0 ? (
         <p role="status" className="text-sm text-muted-foreground">No peer addresses yet.</p>
       ) : (
@@ -85,12 +80,13 @@ export function PeerAddressTable({ addresses }: PeerAddressTableProps) {
         </div>
       )}
 
-      <nav aria-label="Peer address pages" className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-xs text-muted-foreground">Rows</span>
+      <nav aria-label="Peer address pages" className="peer-address-footer">
+        <div className="peer-address-page-size flex items-center gap-1 sm:gap-2">
+          <span className="font-mono text-[10px] text-muted-foreground sm:text-xs">Rows</span>
           <Combobox variant="subtle" label="Rows per page" options={PAGE_SIZE_OPTIONS.map(option => ({ value: String(option), label: String(option) }))} value={String(pageSize)} onValueChange={value => { setPageSize(Number(value)); setCurrentPage(1); }} />
         </div>
-        <div className="flex items-center gap-2">
+        <p className="min-w-0 text-center font-mono text-[10px] tabular-nums text-muted-foreground sm:text-xs">Showing {rangeStart}-{rangeEnd} of {sortedAddresses.length}</p>
+        <div className="flex items-center gap-0 sm:gap-2">
           <Button type="button" variant="ghost" size="icon" aria-label="Previous page" onClick={() => setCurrentPage(page => Math.max(1, page - 1))} disabled={safeCurrentPage === 1}>
             <PixelIcon name="chevronLeft" className="size-4" />
           </Button>
