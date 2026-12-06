@@ -11,7 +11,7 @@ Web-first frontend, thin Tauri desktop adapter.
 
 ## Visual Direction
 
-- [BNDD-0017](../design_docs/BNDD-0017/BNDD-0017.md) governs the incremental refactor. Network Analytics, sidebar, header, Status, Crawler Runs, Risk library/article and API/Agent Guide are approved references. Connection is the UI-10 review candidate, including an explicit opt-in for the shared session log; other peer pages retain their current styling. Use the [design conventions](./frontend-design-system.md); remaining interfaces await their own human review before migration. The requested activation shine is deferred to final polish (UI-16).
+- [BNDD-0017](../design_docs/BNDD-0017/BNDD-0017.md) governs the incremental refactor. Network Analytics, sidebar, header, Status, Crawler Runs, Risk library/article and API/Agent Guide are approved references. Connection (UI-10 round 2) is also approved, including an explicit opt-in for the shared session-log theme and a pending-handshake effect. Peer Tools (UI-11) is next; other peer pages retain their current styling until reviewed. Use the [design conventions](./frontend-design-system.md); remaining interfaces await their own human review before migration. The requested activation shine is deferred to final polish (UI-16).
 
 - Keep the black / carbon base with restrained Bitcoin-gold highlights
 - Prefer a retro instrument-panel or terminal-console feel over a generic SaaS dashboard

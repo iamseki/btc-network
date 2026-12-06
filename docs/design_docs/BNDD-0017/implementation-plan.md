@@ -1,6 +1,6 @@
 # BNDD-0017 execution plan
 
-This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 the owner authorized phase 1: “ok so lets start phase 01 and let me know when I have to give feedback”. UI-01 through UI-09 have since received approval, including the API/Agent Guide result after the requested alignment. UI-10, Connection round 2, is ready for feedback; UI-11 remains pending. The gold-shine interaction review (UI-16) remains deferred to the end. Authorization to implement does not approve the resulting visual design or later interfaces.
+This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 the owner authorized phase 1: “ok so lets start phase 01 and let me know when I have to give feedback”. UI-01 through UI-10 have received approval, including Connection round 2. UI-11, Peer Tools, is next and remains pending. The gold-shine interaction review (UI-16) remains deferred to the end. Authorization to implement does not approve the resulting visual design or later interfaces.
 
 **Human feedback is required for every interface change.** Work on one review unit at a time, incorporate the owner's feedback, and wait for explicit approval of that unit before implementing the next page or shared interface. Acceptance of the overall plan is not blanket approval of subsequent designs.
 
@@ -25,7 +25,7 @@ This plan accompanies the [accepted design doc](./BNDD-0017.md). On 2026-12-05 t
 | --- | --- | --- | --- | --- |
 | 0. Design and execution review | accepted | 2026-12-05 | feat/BNDD-0017-design-system | Owner gave phase 1 go-ahead after documentation and feedback workflow |
 | 1. Design system and representative page | complete | 2026-12-05 | [PR #42](https://github.com/iamseki/btc-network/pull/42) | UI-01 approved and merged into main |
-| 2. Remaining pages and shell | in_progress | 2026-12-05 | local main, UI-10 revision after `09aeef4` | UI-10 round 2 ready for feedback; local commits only, UI-11 pending |
+| 2. Remaining pages and shell | in_progress | 2026-12-05 | local main, approved UI-10 `1498c73` | UI-10 round 2 approved; local commits only, UI-11 pending |
 | 3. R3F comparison and conditional migration | pending | 2026-12-05 | — | Replacement requires feature-parity and GPU evidence |
 | 4. Educational architecture conventions | pending | 2026-12-05 | — | Boundaries and conventions only; no lesson implementation |
 | 5. Final interaction polish | pending | 2026-12-05 | — | UI-16: one-shot gold shine after activation; implement last and request feedback |
@@ -46,7 +46,7 @@ Technical fixes within the current unit can proceed without asking about each co
 
 ## Page and interface review queue
 
-This is the sequence after plan acceptance. UI-01 round 2, UI-02 round 4, UI-03 round 2, UI-04 round 1, UI-05 round 7, UI-06 round 1, UI-07 round 1, UI-08 round 1 and UI-09 round 1 are approved; remaining interfaces do not inherit visual approval. Each row is a separate feedback checkpoint, not a batch to implement together. Interface approval does not authorize merging PRs or starting all remaining interfaces together.
+This is the sequence after plan acceptance. UI-01 round 2, UI-02 round 4, UI-03 round 2, UI-04 round 1, UI-05 round 7, UI-06 round 1, UI-07 round 1, UI-08 round 1, UI-09 round 1 and UI-10 round 2 are approved; remaining interfaces do not inherit visual approval. Each row is a separate feedback checkpoint, not a batch to implement together. Interface approval does not authorize merging PRs or starting all remaining interfaces together.
 
 | Order / ID | Review unit | Main feedback focus | Review status |
 | --- | --- | --- | --- |
@@ -59,7 +59,7 @@ This is the sequence after plan acceptance. UI-01 round 2, UI-02 round 4, UI-03 
 | 07 / UI-07 | Risk article/detail interface | Approved open reading/evidence layout and responsive section navigation | approved |
 | 08 / UI-08 | API page | Approved open reference/preview panels and explicit commercial proposals | approved |
 | 09 / UI-09 | Agent Guide page | Approved matching theme, readable raw Markdown and copy actions | approved |
-| 10 / UI-10 | Connection page | Node input, handshake action, response and session log | ready_for_feedback |
+| 10 / UI-10 | Connection page | Approved open handshake flow, five-second browser effect and single log toggle | approved |
 | 11 / UI-11 | Peer Tools page | Ping/address workflows, tables and result readability | pending |
 | 12 / UI-12 | Chain Height page | Action, loading/progress and result hierarchy | pending |
 | 13 / UI-13 | Block Explorer page | Lookup/download actions, validation and block details | pending |
@@ -162,6 +162,8 @@ UI-10 browser-demo timing preference, 2026-12-05: owner chose “Make the browse
 UI-10 round 2 additional feedback, 2026-12-05: owner identified the visible “Response received” status as redundant. Remove the visible completion label and let the populated peer summary show the result. Retain a screen-reader-only summary-update announcement so asynchronous completion remains accessible. Include this adjustment in the current revision, with no next-page work.
 
 UI-10, round 2 result, 2026-12-05: removed the redundant standalone Expand/Collapse control from the shared log; its named native header remains the sole toggle, retaining disclosure/expanded semantics, keyboard operation and the separate Clear action. Added a small gold pixel-packet waiting effect between decorative terminal/antenna glyphs, with indeterminate progress semantics. The indicator is driven by isRunning and disappears on response/failure; reduced motion shows a static marker. At the owner’s explicit preference, only the browser mock handshake waits 5000ms; real desktop request timing remains unchanged. Removed the visible Response received completion label; the peer summary conveys the result, with a screen-reader-only summary-update announcement. Verification: all 146 frontend tests / 27 files and production/demo builds passed. Fake timers verify the browser response remains pending at 4999ms and resolves at 5000ms. Render tests verify indicator cleanup on response/failure; shared-log and App tests cover the header toggle after removing duplicate controls. Chromium at 1440/900/390/320px passed five-second waiting, visible packet movement at 1440/320, static reduced-motion at 900/390, immediate indicator removal, absent completion label, keyboard submission/toggling, Clear, long-address wrapping, theme boundaries and no document overflow/page exceptions. Inspected artifacts/BNDD-0017/ui10-r2-{pending-1440,result-320}.png; screenshots at all four widths and ui10-r2-handshake-1440.webm show the revised interaction. Graphify refreshed AST relationships; generated files remain outside the commit. Existing chart-size/bundle warnings remain; live peer/native Tauri/WebView and other browser-engine checks were not performed. Decision: ready for owner review; local commit only, no push/PR. UI-11 and the separate UI-16 activation shine remain pending.
+
+UI-10 approval, 2026-12-05: owner explicitly said “cool, approved” after reviewing round 2 (`1498c73`). Decision: approve the open Connection interface, the shared header as the sole log toggle, removal of the visible completion notification, and the retro waiting indicator with five-second browser mock/static reduced-motion behavior. Carry these conventions forward while preserving actual desktop response timing. Existing 146-test/build/responsive evidence remains the technical baseline; this approval record changes documentation only. UI-11 (Peer Tools) is next and remains pending; no next-page implementation, push or PR is part of this record.
 
 ## Phase 0: design and execution review
 
